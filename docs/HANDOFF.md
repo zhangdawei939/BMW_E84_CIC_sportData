@@ -178,6 +178,18 @@ sha256sum -c handoff-baseline.sha256
 | 旋钮无响应 | 分别检查宿主串口事件、guest `/dev/ser2`、MTP 控制器注册和当前显示权；PDC 时应由原厂 HMI 响应 |
 | FFS3 已挂载但写入返回只读 | 确认第二个 pflash 是独立工作层，核对 256 KiB CFI 扇区几何和挂载点；仅对验收副本运行 `mount -uw /mnt/logistics` |
 | 原厂 ATA 驱动退出 | 已知其依赖 Harman FPGA。本次已验收的文件系统走第二个 CFI NOR，不依赖该 ATA 驱动 |
+
+## 9. 双进程分离与主题插件 `.so` 扩展
+
+- 后端守护进程 `e84_telemetry_d` 唯一写入 `/dev/shmem/e84_telemetry_v1`（SeqLock），前端 `e84_dash_ui` 仅以 `PROT_READ` 只读映射并动态 `dlopen` `themes/*.so`（详见 [architecture.md](architecture.md)）。
+- 仅新增或更新单个前端主题时，无需重编或重启后端：
+  ```bash
+  LC_ALL=C bash instrument/deploy/audit_sh4_elf.sh path/to/new_theme.so
+  bash instrument/deploy/install_theme.sh --themes-dir /mnt/hbdebug/e84_dash/themes path/to/new_theme.so
+  ```
+- 双进程启动入口：`instrument/deploy/watchdog_boot_dual.sh`（自动先拉起 `e84_telemetry_d`，再执行 `e84_dash_ui`）。
+- 宿主全量验证：`LC_ALL=C make -C instrument verify-all test-plugins`。
+- SH-4 实机交叉编译务必保持 `fpchg == 0`；`audit_sh4_elf.sh` 已内置 `LC_ALL=C` 与 `qnx6-sh4-objdump` 的 `fpchg` 强门禁。
 | 看门狗拒绝启动 | 先保存 `boot_try.lock` 与 `disabled.flag`。通过回滚或创建干净工作层恢复，避免先手工清标志破坏证据 |
 | Git 大文件或敏感数据 | 发布前检查暂存清单和文件大小。原厂 dump、SDK、含固件的 IFS、快照、完整串口日志留在本地。自有可分发附件附 SHA‑256 |
 

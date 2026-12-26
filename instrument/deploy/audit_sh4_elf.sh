@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export LC_ALL=C
 
 # BMW E84 CIC HIGH (QNX 6.3.2 / SH7785 shle) Fail-Closed ELF & NOR Quota Auditor (D04 / R2-19)
 ALLOW_HOST_SIM=0
+REQUIRE_FPCHG=0
 NOR_DIR=""
 BIN=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --allow-host-sim) ALLOW_HOST_SIM=1; shift ;;
+    --require-fpchg)  REQUIRE_FPCHG=1; shift ;;
     --nor-dir)        NOR_DIR="${2:-}"; shift 2 ;;
     -*)               echo "[FAIL] Unknown option: $1" >&2; exit 2 ;;
     *)                BIN="$1"; shift ;;
@@ -99,6 +102,23 @@ fi
 if echo "$PHDR" | grep "GNU_STACK" | grep -q "RWE"; then
   echo "[FAIL] Executable GNU_STACK (RWE) detected" >&2
   exit 1
+fi
+
+# 4b. SH-4A QNX 6.3.2 fpchg prohibition (SIGILL rc=132 on single-precision float ABI transitions)
+if [[ "$ALLOW_HOST_SIM" -eq 0 ]]; then
+  SH4_OBJDUMP="${OBJDUMP:-$(command -v qnx6-sh4-objdump || true)}"
+  if [[ -n "$SH4_OBJDUMP" ]]; then
+    FPCHG_CNT="$("$SH4_OBJDUMP" -d "$BIN" 2>/dev/null | grep -cE '\bfpchg\b' || true)"
+    if [[ "${FPCHG_CNT:-0}" -gt 0 ]]; then
+      echo "[FAIL] Forbidden SH-4 fpchg instruction detected ($FPCHG_CNT occurrences) in $BIN" >&2
+      exit 1
+    fi
+  elif [[ "$REQUIRE_FPCHG" -eq 1 ]]; then
+    echo "[FAIL] qnx6-sh4-objdump not found in PATH (--require-fpchg enabled)" >&2
+    exit 1
+  else
+    echo "[WARN] qnx6-sh4-objdump not found in PATH; fpchg instruction audit skipped (set OBJDUMP or pass --require-fpchg inside SH-4 toolchain)" >&2
+  fi
 fi
 
 # 5. Optional recursive NOR quota check (<= 24576 bytes, ONLY regular files & dirs; reject symlinks/FIFOs/devices)

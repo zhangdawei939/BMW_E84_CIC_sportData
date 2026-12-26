@@ -21,6 +21,10 @@ void f1_config_defaults(f1_config_t *cfg) {
     cfg->safe_margin_right    = 56u;
     cfg->safe_margin_top      = 32u;
     cfg->safe_margin_bottom   = 32u;
+    snprintf(cfg->themes_dir, sizeof(cfg->themes_dir), "/mnt/hbdebug/e84_dash/themes");
+    cfg->target_fps           = 60u;
+    cfg->slow_period_ms       = 1000u;
+    cfg->show_perf_hud        = false;
 }
 
 static char *trim_ws(char *s) {
@@ -117,6 +121,14 @@ bool f1_config_load(f1_config_t *cfg, const char *path) {
             if (parse_u32_exact(v, &uv)) cfg->safe_margin_top = (uint16_t)(uv > 72u ? 72u : uv);
         } else if (strcmp(k, "safe_margin_bottom") == 0) {
             if (parse_u32_exact(v, &uv)) cfg->safe_margin_bottom = (uint16_t)(uv > 72u ? 72u : uv);
+        } else if (strcmp(k, "themes_dir") == 0) {
+            if (v[0] != '\0') snprintf(cfg->themes_dir, sizeof(cfg->themes_dir), "%s", v);
+        } else if (strcmp(k, "target_fps") == 0) {
+            if (parse_u32_exact(v, &uv)) cfg->target_fps = (uv == 30u) ? 30u : 60u;
+        } else if (strcmp(k, "slow_period_ms") == 0) {
+            if (parse_u32_exact(v, &uv) && uv >= 500u && uv <= 5000u) cfg->slow_period_ms = uv;
+        } else if (strcmp(k, "show_perf_hud") == 0) {
+            cfg->show_perf_hud = (strcmp(v, "1") == 0 || strcmp(v, "true") == 0);
         }
     }
     fclose(fp);

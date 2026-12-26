@@ -16,12 +16,39 @@ EMU_SRCS := \
 	cic_emu/emu_v850_bus.c \
 	cic_emu/emu_cic_os.c
 
-.PHONY: all smoke ut ut-cov test uat qa-fixes qa-r2 vm coverage asan tsan rollback-test verify-all clean
+BACKEND_SRCS := \
+	src/f1_config.c \
+	src/mem_pool.c \
+	src/f1_collector.c \
+	src/e84_shm_telemetry.c \
+	cic_emu/emu_v850_bus.c \
+	cic_emu/emu_cic_os.c
 
-all: build/test_smoke build/test_ut_suite build/test_f1_v2 build/test_e2e_uat build/test_qa_round1_fixes build/test_qa_round2_fixes build/cic_host_vm
+UI_SRCS := \
+	src/f1_config.c \
+	src/e84_shm_telemetry.c \
+	src/f1_aa_font.c \
+	src/f1_host_gfx.c \
+	src/f1_theme_mgr.c \
+	src/f1_menu.c
+
+THEME_SOS := \
+	build/themes/01_bmw_id7.so \
+	build/themes/04_amg_super.so \
+	build/themes/06_gt3_noon.so \
+	build/themes/07_audi_runway.so \
+	build/themes/08_lfa_bezel.so \
+	build/themes/09_mclaren.so \
+	build/themes/10_gtr_mfd.so \
+	build/themes/13_amg_engine.so \
+	build/themes/16_bmw_live.so
+
+.PHONY: all smoke ut ut-cov test uat qa-fixes qa-r2 vm coverage asan tsan rollback-test verify-all themes dual test-plugins clean
+
+all: build/test_smoke build/test_ut_suite build/test_f1_v2 build/test_e2e_uat build/test_qa_round1_fixes build/test_qa_round2_fixes build/cic_host_vm dual
 
 build:
-	mkdir -p build/frames build/cov build/obj
+	mkdir -p build/frames build/cov build/obj build/themes build/bad_plugins
 
 build/test_smoke: $(CORE_SRCS) $(EMU_SRCS) tests/test_smoke.c | build
 	$(CC) $(CFLAGS) $(CORE_SRCS) $(EMU_SRCS) tests/test_smoke.c -o $@ $(LDFLAGS)
@@ -43,6 +70,35 @@ build/test_qa_round2_fixes: $(CORE_SRCS) $(EMU_SRCS) tests/test_qa_round2_fixes.
 
 build/cic_host_vm: $(CORE_SRCS) $(EMU_SRCS) cic_emu/cic_host_vm.c | build
 	$(CC) $(CFLAGS) $(CORE_SRCS) $(EMU_SRCS) cic_emu/cic_host_vm.c -o $@ $(LDFLAGS)
+
+build/themes:
+	mkdir -p build/themes
+
+build/bad_plugins:
+	mkdir -p build/bad_plugins
+
+# Dual-process decoupled backend + hot-pluggable frontend + 9 theme .so plugins
+build/themes/%.so: themes/theme_%.c include/e84_theme_abi.h include/f1_host_gfx.h | build/themes
+	$(CC) $(CFLAGS) -fPIC -shared $< -o $@ -lm
+
+build/bad_plugins/99_wrong_abi.so: tests/bad_abi_plugin.c include/e84_theme_abi.h | build/bad_plugins
+	$(CC) $(CFLAGS) -fPIC -shared $< -o $@ -lm
+
+build/e84_telemetry_d: $(BACKEND_SRCS) src/e84_telemetry_d.c | build
+	$(CC) $(CFLAGS) $(BACKEND_SRCS) src/e84_telemetry_d.c -o $@ $(LDFLAGS)
+
+build/e84_dash_ui: $(UI_SRCS) src/e84_dash_ui.c | build
+	$(CC) $(CFLAGS) $(UI_SRCS) src/e84_dash_ui.c -o $@ $(LDFLAGS) -ldl
+
+build/test_theme_plugins_menu: $(UI_SRCS) tests/test_theme_plugins_menu.c | build
+	$(CC) $(CFLAGS) $(UI_SRCS) tests/test_theme_plugins_menu.c -o $@ $(LDFLAGS) -ldl
+
+themes: $(THEME_SOS) build/bad_plugins/99_wrong_abi.so
+
+dual: build/e84_telemetry_d build/e84_dash_ui themes
+
+test-plugins: dual build/test_theme_plugins_menu
+	./build/test_theme_plugins_menu
 
 # Tier 1: Fast 6-Gate Smoke Test (< 2s)
 smoke: build/test_smoke build/cic_host_vm

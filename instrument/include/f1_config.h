@@ -19,6 +19,11 @@ typedef struct {
     uint16_t   safe_margin_right;   /* Default 56 px (~4.4%) */
     uint16_t   safe_margin_top;     /* Default 32 px (~6.7%) */
     uint16_t   safe_margin_bottom;  /* Default 32 px (~6.7%) */
+    /* Decoupled plugin frontend settings */
+    char       themes_dir[128];
+    uint16_t   target_fps;          /* 30 or 60 Hz */
+    uint32_t   slow_period_ms;      /* 500..5000 ms thermal refresh cadence */
+    bool       show_perf_hud;
 } f1_config_t;
 
 void f1_config_defaults(f1_config_t *cfg);
