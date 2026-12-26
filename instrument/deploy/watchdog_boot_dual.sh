@@ -7,13 +7,14 @@ set -euo pipefail
 # Frontend restarts/crashes/theme updates NEVER stop or touch e84_telemetry_d!
 
 ROOT=""
-SIM_DEMO=0
+SIM_DEMO=1
 EXTRA_UI_ARGS=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --sim-root) ROOT="$2"; shift 2 ;;
     --sim-demo) SIM_DEMO=1; shift ;;
+    --real-bus) SIM_DEMO=0; shift ;;
     *)          EXTRA_UI_ARGS+=("$1"); shift ;;
   esac
 done
