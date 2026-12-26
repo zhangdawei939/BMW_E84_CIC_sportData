@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BMW CIC Thin NOR Shim (<= 24 KB hard limit; core binary lives on HDD /mnt/hbdebug/e84_dash/) -->
+<plugin name="RDL" version="2.0" platform="QNX632_SHLE_CIC_HIGH">
+  <connector>
+    <id>0</id>
+    <coexist>CarPlay,AndroidAuto</coexist>
+  </connector>
+  <entry>
+    <binary>/mnt/hbdebug/e84_dash/watchdog_boot.sh</binary>
+    <require_coding>REMOTE_HMI=aktiv</require_coding>
+  </entry>
+</plugin>

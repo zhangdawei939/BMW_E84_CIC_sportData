@@ -1,0 +1,14 @@
+**/build/
+**/__pycache__/
+CICDUMP/
+firmware/local/
+baseline/
+prepared/
+*.img
+*.raw
+*.qcow2
+*.ifs
+*.iso
+*.jar
+*.zip
+*.log
