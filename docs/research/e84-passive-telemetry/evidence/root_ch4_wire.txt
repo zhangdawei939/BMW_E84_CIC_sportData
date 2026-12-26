@@ -1,0 +1,339 @@
+=== transmitTelegram string xrefs: [(137906756, [(137906688, 5)])] ===
+--- around 0x8384a00 ---
+083849a0: 1f d1      mov.l	0x8384a20,r1	! 806dc48  ; =0x806dc48
+083849a2: fc 7f      add	#-4,r15
+083849a4: f3 6e      mov	r15,r14
+083849a6: 1f d5      mov.l	0x8384a24,r5	! 84dacec  ; =0x84dacec
+083849a8: 0b 41      jsr	@r1  => CALL 0x806dc48
+083849aa: e3 64      mov	r14,r4
+083849ac: 88 28      tst	r8,r8
+083849ae: 2a 89      bt	0x8384a06
+083849b0: 90 61      mov.b	@r9,r1
+083849b2: 13 62      mov	r1,r2
+083849b4: 01 72      add	#1,r2
+083849b6: 20 29      mov.b	r2,@r9
+083849b8: 10 28      mov.b	r1,@r8
+083849ba: 83 61      mov	r8,r1
+083849bc: 01 71      add	#1,r1
+083849be: a0 21      mov.b	r10,@r1
+083849c0: 19 d0      mov.l	0x8384a28,r0	! 838455c  ; =0x838455c
+083849c2: 83 65      mov	r8,r5
+083849c4: 91 54      mov.l	@(4,r9),r4
+083849c6: 0b 40      jsr	@r0  => CALL 0x838455c
+083849c8: b3 66      mov	r11,r6
+083849ca: ff 88      cmp/eq	#-1,r0
+083849cc: 1b 8b      bf	0x8384a06
+083849ce: 17 d0      mov.l	0x8384a2c,r0	! 804746c  ; =__get_errno_ptr
+083849d0: 0b 40      jsr	@r0  => CALL __get_errno_ptr
+083849d2: 09 00      nop
+083849d4: 02 60      mov.l	@r0,r0
+083849d6: 0c 88      cmp/eq	#12,r0
+083849d8: 05 8f      bf.s	0x83849e6
+083849da: 04 88      cmp/eq	#4,r0
+083849dc: 14 d1      mov.l	0x8384a30,r1	! 8074618  ; =0x8074618
+083849de: 0b 41      jsr	@r1  => CALL 0x8074618
+083849e0: 0a e4      mov	#10,r4
+083849e2: ed af      bra	0x83849c0
+083849e4: 09 00      nop
+083849e6: 06 8f      bf.s	0x83849f6
+083849e8: 03 64      mov	r0,r4
+083849ea: 12 d1      mov.l	0x8384a34,r1	! 806e238  ; =0x806e238
+083849ec: 12 d5      mov.l	0x8384a38,r5	! 8490b04  ; 'CHBIpcDecoder::write - EINTR in writing to IPC, retrieing write operation'
+083849ee: 0b 41      jsr	@r1  => CALL 0x806e238
+083849f0: e3 64      mov	r14,r4
+083849f2: e5 af      bra	0x83849c0
+083849f4: 09 00      nop
+083849f6: 11 d0      mov.l	0x8384a3c,r0	! 8047434  ; =strerror
+083849f8: 0b 40      jsr	@r0  => CALL strerror
+083849fa: 09 00      nop
+083849fc: 10 d1      mov.l	0x8384a40,r1	! 806e0b0  ; =0x806e0b0
+083849fe: e3 64      mov	r14,r4
+08384a00: 10 d5      mov.l	0x8384a44,r5	! 8490b50  ; 'CHBIpcProtocol::transmitTelegram - error in writting to IPC driver (%s)'
+08384a02: 0b 41      jsr	@r1  => CALL 0x806e0b0
+08384a04: 03 66      mov	r0,r6
+08384a06: 10 d1      mov.l	0x8384a48,r1	! 806dbf4  ; =0x806dbf4
+08384a08: 0b 41      jsr	@r1  => CALL 0x806dbf4
+08384a0a: e3 64      mov	r14,r4
+08384a0c: 04 7e      add	#4,r14
+08384a0e: e3 6f      mov	r14,r15
+08384a10: 26 4f      lds.l	@r15+,pr
+08384a12: f6 6e      mov.l	@r15+,r14
+08384a14: f6 6b      mov.l	@r15+,r11
+08384a16: f6 6a      mov.l	@r15+,r10
+08384a18: f6 69      mov.l	@r15+,r9
+08384a1a: 0b 00      rts
+08384a1c: f6 68      mov.l	@r15+,r8
+08384a1e: 09 00      nop
+08384a20: 48 dc      mov.l	0x8384b44,r12  ; =0x2eed129
+08384a22: 06 08      mov.l	r0,@(r0,r8)
+08384a24: ec ac      bra	0x8384400
+08384a26: 4d 08      mov.w	@(r0,r4),r8
+08384a28: 5c 45      shad	r5,r5
+08384a2a: 38 08      .word 0x0838
+08384a2c: 6c 74      add	#108,r4
+08384a2e: 04 08      mov.b	r0,@(r0,r8)
+08384a30: 18 46      shll8	r6
+08384a32: 07 08      mul.l	r0,r8
+08384a34: 38 e2      mov	#56,r2
+08384a36: 06 08      mov.l	r0,@(r0,r8)
+08384a38: 04 0b      mov.b	r0,@(r0,r11)
+08384a3a: 49 08      .word 0x0849
+08384a3c: 34 74      add	#52,r4
+08384a3e: 04 08      mov.b	r0,@(r0,r8)
+08384a40: b0 e0      mov	#-80,r0
+08384a42: 06 08      mov.l	r0,@(r0,r8)
+08384a44: 50 0b      .word 0x0b50
+08384a46: 49 08      .word 0x0849
+08384a48: f4 db      mov.l	0x8384e1c,r11  ; =0x1ee378c
+08384a4a: 06 08      mov.l	r0,@(r0,r8)
+08384a4c: 86 2f      mov.l	r8,@-r15
+08384a4e: 96 2f      mov.l	r9,@-r15
+=== fn_805458c ===
+0805458c: 86 2f      mov.l	r8,@-r15
+0805458e: 43 68      mov	r4,r8
+08054590: 96 2f      mov.l	r9,@-r15
+08054592: 63 69      mov	r6,r9
+08054594: a6 2f      mov.l	r10,@-r15
+08054596: 73 6a      mov	r7,r10
+08054598: e6 2f      mov.l	r14,@-r15
+0805459a: 0a d1      mov.l	0x80545c4,r1	! 8055268  ; =0x8055268
+0805459c: 22 4f      sts.l	pr,@-r15
+0805459e: 0b 41      jsr	@r1  => CALL 0x8055268
+080545a0: f3 6e      mov	r15,r14
+080545a2: 09 d1      mov.l	0x80545c8,r1	! 8071198  ; =0x8071198
+080545a4: 83 64      mov	r8,r4
+080545a6: 93 65      mov	r9,r5
+080545a8: 0b 41      jsr	@r1  => CALL 0x8071198
+080545aa: 0c 74      add	#12,r4
+080545ac: 83 61      mov	r8,r1
+080545ae: 24 71      add	#36,r1
+080545b0: a0 21      mov.b	r10,@r1
+080545b2: e5 51      mov.l	@(20,r14),r1
+080545b4: 1a 18      mov.l	r1,@(40,r8)
+080545b6: e3 6f      mov	r14,r15
+080545b8: 26 4f      lds.l	@r15+,pr
+080545ba: f6 6e      mov.l	@r15+,r14
+080545bc: f6 6a      mov.l	@r15+,r10
+080545be: f6 69      mov.l	@r15+,r9
+080545c0: 0b 00      rts
+080545c2: f6 68      mov.l	@r15+,r8
+080545c4: 68 52      mov.l	@(32,r6),r2
+080545c6: 05 08      mov.w	r0,@(r0,r8)
+080545c8: 98 11      mov.l	r9,@(32,r1)
+080545ca: 07 08      mul.l	r0,r8
+080545cc: 86 2f      mov.l	r8,@-r15
+080545ce: 53 68      mov	r5,r8
+080545d0: 96 2f      mov.l	r9,@-r15
+080545d2: 43 69      mov	r4,r9
+080545d4: e6 2f      mov.l	r14,@-r15
+080545d6: 0c d1      mov.l	0x8054608,r1	! 8055268  ; =0x8055268
+080545d8: 22 4f      sts.l	pr,@-r15
+080545da: 0b 41      jsr	@r1  => CALL 0x8055268
+080545dc: f3 6e      mov	r15,r14
+080545de: 0b d1      mov.l	0x805460c,r1	! 8071198  ; =0x8071198
+080545e0: 93 64      mov	r9,r4
+080545e2: 83 65      mov	r8,r5
+080545e4: 0c 74      add	#12,r4
+080545e6: 0b 41      jsr	@r1  => CALL 0x8071198
+080545e8: 0c 75      add	#12,r5
+080545ea: 83 61      mov	r8,r1
+080545ec: 24 71      add	#36,r1
+080545ee: 10 61      mov.b	@r1,r1
+080545f0: 93 62      mov	r9,r2
+080545f2: 24 72      add	#36,r2
+080545f4: 10 22      mov.b	r1,@r2
+080545f6: 8a 51      mov.l	@(40,r8),r1
+080545f8: 1a 19      mov.l	r1,@(40,r9)
+080545fa: e3 6f      mov	r14,r15
+080545fc: 26 4f      lds.l	@r15+,pr
+080545fe: f6 6e      mov.l	@r15+,r14
+08054600: f6 69      mov.l	@r15+,r9
+08054602: 0b 00      rts
+08054604: f6 68      mov.l	@r15+,r8
+08054606: 09 00      nop
+08054608: 68 52      mov.l	@(32,r6),r2
+0805460a: 05 08      mov.w	r0,@(r0,r8)
+0805460c: 98 11      mov.l	r9,@(32,r1)
+0805460e: 07 08      mul.l	r0,r8
+=== fn_80673f8 ===
+080673f8: 86 2f      mov.l	r8,@-r15
+080673fa: 43 68      mov	r4,r8
+080673fc: 96 2f      mov.l	r9,@-r15
+080673fe: 14 74      add	#20,r4
+08067400: e6 2f      mov.l	r14,@-r15
+08067402: 63 69      mov	r6,r9
+08067404: 09 d0      mov.l	0x806742c,r0	! 80657c4  ; =0x80657c4
+08067406: 22 4f      sts.l	pr,@-r15
+08067408: 0b 40      jsr	@r0  => CALL 0x80657c4
+0806740a: f3 6e      mov	r15,r14
+0806740c: 08 d0      mov.l	0x8067430,r0	! 80677ec  ; =0x80677ec
+0806740e: 93 65      mov	r9,r5
+08067410: 83 64      mov	r8,r4
+08067412: 0b 40      jsr	@r0  => CALL 0x80677ec
+08067414: 1c 74      add	#28,r4
+08067416: 82 61      mov.l	@r8,r1
+08067418: 13 51      mov.l	@(12,r1),r1
+0806741a: 0b 41      jsr	@r1
+0806741c: 83 64      mov	r8,r4
+0806741e: e3 6f      mov	r14,r15
+08067420: 26 4f      lds.l	@r15+,pr
+08067422: f6 6e      mov.l	@r15+,r14
+08067424: f6 69      mov.l	@r15+,r9
+08067426: 0b 00      rts
+08067428: f6 68      mov.l	@r15+,r8
+0806742a: 09 00      nop
+0806742c: c4 57      mov.l	@(16,r12),r7
+0806742e: 06 08      mov.l	r0,@(r0,r8)
+08067430: ec 77      add	#-20,r7
+08067432: 06 08      mov.l	r0,@(r0,r8)
+08067434: 86 2f      mov.l	r8,@-r15
+08067436: 43 68      mov	r4,r8
+08067438: 96 2f      mov.l	r9,@-r15
+0806743a: 53 69      mov	r5,r9
+0806743c: e6 2f      mov.l	r14,@-r15
+0806743e: 10 d0      mov.l	0x8067480,r0  ; =0x8065960
+08067440: 22 4f      sts.l	pr,@-r15
+08067442: 0b 40      jsr	@r0  => CALL 0x8065960
+08067444: f3 6e      mov	r15,r14
+08067446: 08 20      tst	r0,r0
+08067448: 0a 89      bt	0x8067460
+0806744a: 02 61      mov.l	@r0,r1
+0806744c: 03 64      mov	r0,r4
+0806744e: 12 51      mov.l	@(8,r1),r1
+08067450: 0b 41      jsr	@r1
+08067452: 83 65      mov	r8,r5
+08067454: e3 6f      mov	r14,r15
+08067456: 26 4f      lds.l	@r15+,pr
+08067458: f6 6e      mov.l	@r15+,r14
+0806745a: f6 69      mov.l	@r15+,r9
+0806745c: 0b 00      rts
+0806745e: f6 68      mov.l	@r15+,r8
+08067460: 08 d1      mov.l	0x8067484,r1  ; =0x806ac58
+08067462: 83 64      mov	r8,r4
+08067464: 0b 41      jsr	@r1  => CALL 0x806ac58
+08067466: 93 65      mov	r9,r5
+08067468: 07 d6      mov.l	0x8067488,r6  ; =0x84a1598
+0806746a: 83 64      mov	r8,r4
+0806746c: 07 d7      mov.l	0x806748c,r7  ; =0x8067494
+0806746e: 93 65      mov	r9,r5
+08067470: 07 d1      mov.l	0x8067490,r1  ; =0x806b218
+08067472: e3 6f      mov	r14,r15
+08067474: 26 4f      lds.l	@r15+,pr
+08067476: f6 6e      mov.l	@r15+,r14
+08067478: f6 69      mov.l	@r15+,r9
+0806747a: 2b 41      jmp	@r1
+0806747c: f6 68      mov.l	@r15+,r8
+0806747e: 09 00      nop
+=== fn_8089068 ===
+08089068: 86 2f      mov.l	r8,@-r15
+0808906a: 43 68      mov	r4,r8
+0808906c: 96 2f      mov.l	r9,@-r15
+0808906e: 53 69      mov	r5,r9
+08089070: a6 2f      mov.l	r10,@-r15
+08089072: 63 6a      mov	r6,r10
+08089074: e6 2f      mov.l	r14,@-r15
+08089076: 0e d0      mov.l	0x80890b0,r0	! 8088f98  ; =0x8088f98
+08089078: 22 4f      sts.l	pr,@-r15
+0808907a: 0b 40      jsr	@r0  => CALL 0x8088f98
+0808907c: f3 6e      mov	r15,r14
+0808907e: 08 20      tst	r0,r0
+08089080: 0a 8f      bf.s	0x8089098
+08089082: 03 64      mov	r0,r4
+08089084: 0b d5      mov.l	0x80890b4,r5	! 839d144  ; 'CHBTimer.cpp'
+08089086: 6f e4      mov	#111,r4
+08089088: 0b d1      mov.l	0x80890b8,r1	! 8079b48  ; =0x8079b48
+0808908a: e3 6f      mov	r14,r15
+0808908c: 26 4f      lds.l	@r15+,pr
+0808908e: f6 6e      mov.l	@r15+,r14
+08089090: f6 6a      mov.l	@r15+,r10
+08089092: f6 69      mov.l	@r15+,r9
+08089094: 2b 41      jmp	@r1
+08089096: f6 68      mov.l	@r15+,r8
+08089098: 08 d1      mov.l	0x80890bc,r1	! 8088c7c  ; =0x8088c7c
+0808909a: 83 65      mov	r8,r5
+0808909c: 93 66      mov	r9,r6
+0808909e: a3 67      mov	r10,r7
+080890a0: e3 6f      mov	r14,r15
+080890a2: 26 4f      lds.l	@r15+,pr
+080890a4: f6 6e      mov.l	@r15+,r14
+080890a6: f6 6a      mov.l	@r15+,r10
+080890a8: f6 69      mov.l	@r15+,r9
+080890aa: 2b 41      jmp	@r1
+080890ac: f6 68      mov.l	@r15+,r8
+080890ae: 09 00      nop
+080890b0: 98 8f      bf.s	0x8088fe4
+080890b2: 08 08      .word 0x0808
+080890b4: 44 d1      mov.l	0x80891c8,r1  ; =0x24124f22
+080890b6: 39 08      .word 0x0839
+080890b8: 48 9b      mov.w	0x808914c,r11  ; =11 (0xb)
+080890ba: 07 08      mul.l	r0,r8
+080890bc: 7c 8c      .word 0x8c7c
+080890be: 08 08      .word 0x0808
+080890c0: 86 2f      mov.l	r8,@-r15
+080890c2: 43 60      mov	r4,r0
+080890c4: 22 d1      mov.l	0x8089150,r1  ; =0xffff
+080890c6: 96 2f      mov.l	r9,@-r15
+080890c8: a6 2f      mov.l	r10,@-r15
+080890ca: 10 35      cmp/eq	r1,r5
+080890cc: e6 2f      mov.l	r14,@-r15
+080890ce: 29 09      movt	r9
+080890d0: 01 88      cmp/eq	#1,r0
+080890d2: 43 6a      mov	r4,r10
+080890d4: 29 08      movt	r8
+080890d6: 99 28      and	r9,r8
+080890d8: 22 4f      sts.l	pr,@-r15
+080890da: 88 28      tst	r8,r8
+080890dc: 17 8d      bt.s	0x808910e
+080890de: f3 6e      mov	r15,r14
+080890e0: 1c d1      mov.l	0x8089154,r1  ; =0x806d9f4
+080890e2: 1d d4      mov.l	0x8089158,r4  ; =0x84a1ed8
+080890e4: 1d d5      mov.l	0x808915c,r5  ; 'framework_debugcomm_itc_CHBTimer'
+080890e6: 1e d6      mov.l	0x8089160,r6  ; 'dumpTimerStatistics'
+080890e8: 0b 41      jsr	@r1  => CALL 0x806d9f4
+080890ea: 09 00      nop
+080890ec: 88 28      tst	r8,r8
+080890ee: 0f 8d      bt.s	0x8089110
+080890f0: a8 2a      tst	r10,r10
+080890f2: 1c d1      mov.l	0x8089164,r1  ; =0x80705b8
+080890f4: 1c d4      mov.l	0x8089168,r4  ; =0x84a1ee8
+080890f6: 1d d5      mov.l	0x808916c,r5  ; =0x8088e50
+080890f8: 1d d6      mov.l	0x8089170,r6  ; 'HBDebug_dumpTimerStatistics'
+080890fa: 1e d7      mov.l	0x8089174,r7  ; 'Dumps the currently and maximum number of allocated CHBTimer objects'
+080890fc: 0b 41      jsr	@r1  => CALL 0x80705b8
+080890fe: 09 00      nop
+--- [readNotification] ---
+  0x839cb54: error processing readNotificationGet
+  0x839cb7c: error processing readNotification on function
+  0x839cbac: error processing readNotification of function
+  0x839ccbc: readNotificationCheck
+  0x839ccd4: readNotification
+  0x839e6b8: CHBFunctionProperty::readNotification() reading notification with autostatus for
+--- [setNotification] ---
+  0x840fb1c: CPVideoSinkDevImpl(%d)::processEvent(CHBLogDevInfoEvent): setNotification for Vi
+  0x8434b9c: CPEarlyVideoControlDevImpl::processVideoSinkLogDevEvent: setNotification failed!
+  0x8435564: CPEarlyVideoControlDevImpl::processCameraLogDevEvent: setNotification failed!
+--- [ErrorCode] ---
+  0x839e5d0: error is send for function: 0x%x, ErrorCode: 0x%x
+  0x83a01f4: setErrorCode
+  0x83a52c8: CAudioMixer::ErrorMixerLevelExt ErrorCode %x - ErrorInfo %x 
+  0x83a53f0: CAudioMixer::ErrorSoundMode ErrorCode %x -- ErrorInfo %x
+  0x83a5590: CAudioMixer::ErrorSDVolumeTable ErrorCode %x -- ErrorInfo %x
+  0x83a55d0: CAudioMixer::ErrorGraphEqualizerStd ErrorCode %x -- ErrorInfo %x
+=== 'ioc/' in Root ===
+  0x843b43c: '/dev/ipc/ioc/ch'
+  0x84612a0: '/dev/ipc/ioc/ch2'
+=== callers of setGroupNotification (0x825a898): 8 ===
+  0x819d484: ['=316 (0x13c)', "'CPVideoSinkDevImpl(%d)::processEvent(CHBLogDevInfoEvent): REASON_CONNECTED'", '=436 (0x1b4)', '=4095 (0xfff)', '=0x825a898']
+  0x81df67a: ['=0x805fc88', '=0x806e238', "'PDC: REASON_CONNECTED from Vehicle'", '=0x81df3e8', '=1000 (0x3e8)']
+  0x81e2a88: ['=0x806e238', "'PDC: REASON_CONNECTED from WavePlayer'", '=0x825a898', '=4095 (0xfff)', '=513 (0x201)']
+  0x81eb068: ['=0x806e238', "'Jingle: Vehicle REASON_CONNECTED'", '=2492 (0x9bc)', '=0x825a898', '=4095 (0xfff)']
+  0x81ec220: ['=0x806e238', "'Jingle: KombiInterface REASON_CONNECTED'", '=0x825a898', '=1826 (0x722)', '=4095 (0xfff)']
+  0x81f1990: ['=0x806e238', "'Jingle: Waveplayer REASON_CONNECTED'", '=0x825a898', '=4095 (0xfff)', '=513 (0x201)']
+  0x81f8452: ['=188 (0xbc)', '=4095 (0xfff)', '=0x825a898', '=1025 (0x401)', '=0x8079b48']
+  0x81f847a: ['=0x8079b48', '=219 (0xdb)', "'CPControlElementsDevCtrlCIC.cpp'", '=192 (0xc0)', '=4095 (0xfff)']
+  0x81f84ae: ['=226 (0xe2)', "'CPControlElementsDevCtrlCIC.cpp'", '=224 (0xe0)', '=0x81f9f78', '=196 (0xc4)']
+  0x81f84d6: ['=0x8079b48', '=234 (0xea)', "'CPControlElementsDevCtrlCIC.cpp'", '=200 (0xc8)', '=4095 (0xfff)']
+  0x81f850a: ['=239 (0xef)', "'CPControlElementsDevCtrlCIC.cpp'", '=204 (0xcc)', '=4095 (0xfff)', '=0x825a898']
+  0x81f8532: ['=0x8079b48', '=247 (0xf7)', "'CPControlElementsDevCtrlCIC.cpp'", '=208 (0xd0)', '=4095 (0xfff)']
+  0x81f856a: ['=0x806e174', "'Event from unknown instID'", '=212 (0xd4)', '=4095 (0xfff)', '=0x825a898']
+  0x820b06e: ['=0x806e238', "'CPiaProfileManagerDevImpl::handleVehicleLogDevEvent: Vehicle FBlock REASON_CONNECTED'", '=236 (0xec)', '=4095 (0xfff)', '=0x825a898']

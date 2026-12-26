@@ -1,0 +1,74 @@
+### FktID=0x220  off=0x0b44  CClampStatus  vt=0x9239198 (_ZTVN11CPxyVehicle12CClampStatusE)
+  -- slot[6] @ 0x8cd375c (159 insns) -- -> CALL:0x8d2accc | CALL:0x8ce2778 | mov	#3,r6 | CALL:0x8ce27bc | mov	#3,r6 | CALL:0x8ce2800 | mov	#3,r6 | CALL:0x8ce2844 | mov	#3,r6 | CALL:0x8ce2888 | mov	#15,r6 | CALL:0x8ce28cc | mov	#3,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6
+### FktID=0x221  off=0x0bdc  CCarSpeed  vt=0x9239154 (_ZTVN11CPxyVehicle9CCarSpeedE)
+  -- slot[6] @ 0x8cd397c (160 insns) -- -> CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d2ab10 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc
+### FktID=0x228  off=0x0e74  CGearBox  vt=0x9239000 (_ZTVN11CPxyVehicle8CGearBoxE)
+  -- slot[6] @ 0x8cd4188 (160 insns) -- -> CALL:0x8ce2a64 | mov	#15,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8ce2aa8 | mov	#7,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc
+### FktID=0x22b  off=0x0ff4  CEngineStatus  vt=0x9238f34 (_ZTVN11CPxyVehicle13CEngineStatusE)
+  -- slot[6] @ 0x8cd4550 (160 insns) -- -> CALL:0x8ce2b30 | mov	#3,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6
+### FktID=0x22c  off=0x1074  CReverseGear  vt=0x9238ef0 (_ZTVN11CPxyVehicle12CReverseGearE)
+  -- slot[6] @ 0x8cd4660 (160 insns) -- -> CALL:0x8ce2b74 | mov	#3,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6
+### FktID=0x22e  off=0x1194  COilDipstick  vt=0x9238e68 (_ZTVN11CPxyVehicle12COilDipstickE)
+  -- slot[6] @ 0x8cd4b7c (160 insns) -- -> CALL:0x8d2accc | r6=255 (0xff) | CALL:0x8ce2dd8 | CALL:0x8ce2e1c | mov	#15,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6
+### FktID=0x22f  off=0x121c  COilDipstick2  vt=0x9238e24 (_ZTVN11CPxyVehicle13COilDipstick2E)
+  -- slot[6] @ 0x8cd4db0 (160 insns) -- -> CALL:0x8ce2e60 | mov	#3,r6 | mov	#0,r6 | CALL:0x8d2acf8 | mov	#0,r6 | CALL:0x8d2acf8 | CALL:0x8ce2ea4 | mov	#15,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6
+### FktID=0x230  off=0x12a4  CPDCStatus  vt=0x9238de0 (_ZTVN11CPxyVehicle10CPDCStatusE)
+  -- slot[6] @ 0x8cd4f6c (160 insns) -- -> CALL:0x8ce2ee8 | mov	#3,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6
+### FktID=0x231  off=0x1324  CPDCDistance  vt=0x9238d9c (_ZTVN11CPxyVehicle12CPDCDistanceE)
+  -- slot[6] @ 0x8cd52ac (160 insns) -- -> CALL:0x8d2accc | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6
+### FktID=0x232  off=0x13ac  CPDCAcousticMessage  vt=0x9238d58 (_ZTVN11CPxyVehicle19CPDCAcousticMessageE)
+  -- slot[6] @ 0x8cd5424 (160 insns) -- -> CALL:0x8d2accc | r6=255 (0xff) | CALL:0x8ce2f2c | r6=255 (0xff) | CALL:0x8ce2f70 | r6=255 (0xff) | CALL:0x8ce2f70 | r6=255 (0xff) | CALL:0x8ce2f70 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | ST:@(0,r9) | ST:@(24,r9) | CALL:0x8d267d0
+### FktID=0x500  off=0x18c8  CAccelerationVehicle  vt=0x9238ab0 (_ZTVN11CPxyVehicle20CAccelerationVehicleE)
+  -- slot[6] @ 0x8cd60b8 (160 insns) -- -> CALL:0x8d2accc | r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | r6=-2048 (0xf800)
+### FktID=0x501  off=0x194c  CAngularVelocity  vt=0x9238a6c (_ZTVN11CPxyVehicle16CAngularVelocityE)
+  -- slot[6] @ 0x8cd61b0 (160 insns) -- -> r6=-2048 (0xf800) | r7=2047 (0x7ff) | CALL:0x8d2ad94 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | fadd | CALL:0x8d2accc | CALL:0x8ce32a0 | mov	#15,r6 | r6=255 (0xff) | CALL:0x8ce32e4
+### FktID=0x505  off=0x1a54  CSteeringWheelAngle  vt=0x92389e4 (_ZTVN11CPxyVehicle19CSteeringWheelAngleE)
+  -- slot[6] @ 0x8cd64f4 (160 insns) -- -> CALL:0x8d2accc | r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | CALL:0x8ce3328 | mov	#3,r6 | r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6
+### FktID=0x620  off=0x1be8  CSteeringAngleDriver  vt=0x9238918 (_ZTVN11CPxyVehicle20CSteeringAngleDriverE)
+  -- slot[6] @ 0x8cd6a64 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8ce33dc | mov	#15,r6 | CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | fadd | fmul | CALL:0x8d267d0 | mov	#0,r6 | fmul
+### FktID=0x621  off=0x1c70  CCarSpeed2  vt=0x92388d4 (_ZTVN11CPxyVehicle10CCarSpeed2E)
+  -- slot[6] @ 0x8cd6c18 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | fmul | CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc
+### FktID=0x622  off=0x1cf0  CLongitudinalAccelerationMassCenter  vt=0x9238890 (_ZTVN11CPxyVehicle35CLongitudinalAccelerationMassCenterE)
+  -- slot[6] @ 0x8cd6cd8 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | fmul | CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc
+### FktID=0x623  off=0x1d70  CLateralAccelerationMassCenter  vt=0x923884c (_ZTVN11CPxyVehicle30CLateralAccelerationMassCenterE)
+  -- slot[6] @ 0x8cd6d98 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | fmul | CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc
+### FktID=0x624  off=0x1df0  CYawVelocityVehicle  vt=0x9238808 (_ZTVN11CPxyVehicle19CYawVelocityVehicleE)
+  -- slot[6] @ 0x8cd6e58 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6 | fmul | CALL:0x8d2accc | CALL:0x8ce32a0 | mov	#15,r6 | CALL:0x8d2ab10
+### FktID=0x712  off=0x2120  CWheelSpeed  vt=0x9238670 (_ZTVN11CPxyVehicle11CWheelSpeedE)
+  -- slot[6] @ 0x8cd7848 (160 insns) -- -> CALL:0x8d2accc | r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | CALL:0x8d26edc | mov	#0,r6
+### FktID=0xc02  off=0x263c  CTyrePressure  vt=0x92383c8 (_ZTVN11CPxyVehicle13CTyrePressureE)
+  -- slot[6] @ 0x8cd8740 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8d2accc | CALL:0x8d2accc | CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | mov	#0,r7 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#0,r6 | CALL:0x820ef34 | r6=255 (0xff) | CALL:0x8ce39c0 | CALL:0x820ef34 | CALL:0x8d26dbc
+### FktID=0xc09  off=0x28b0  CTyreTemperature  vt=0x9238274 (_ZTVN11CPxyVehicle16CTyreTemperatureE)
+  -- slot[6] @ 0x8cd8da0 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8d2accc | CALL:0x8d2accc | CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c
+### FktID=0xc73  off=0x3938  CVehicleDynamic  vt=0x9237a38 (_ZTVN11CPxyVehicle15CVehicleDynamicE)
+  -- slot[6] @ 0x8cdd4f8 (160 insns) -- -> CALL:0x8ce4dbc | mov	#15,r6 | CALL:0x8ce4e00 | mov	#15,r6 | CALL:0x8ce4e44 | mov	#15,r6 | CALL:0x8ce4e88 | mov	#15,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8ce4dbc | mov	#15,r6 | CALL:0x8ce4e00
+### FktID=0xc74  off=0x39c4  CVehicleDynamicConfig  vt=0x92379f4 (_ZTVN11CPxyVehicle21CVehicleDynamicConfigE)
+  -- slot[6] @ 0x8cdd5e8 (160 insns) -- -> CALL:0x8ce4dbc | mov	#15,r6 | CALL:0x8ce4e00 | mov	#15,r6 | CALL:0x8ce4e44 | mov	#15,r6 | CALL:0x8ce4e88 | mov	#15,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6
+### FktID=0xc7a  off=0x3b68  CVehicleDynamicEngineScaling  vt=0x9237928 (_ZTVN11CPxyVehicle28CVehicleDynamicEngineScalingE)
+  -- slot[6] @ 0x8cddf28 (160 insns) -- -> CALL:0x8ce4fec | mov	#15,r6 | CALL:0x8ce4fec | mov	#15,r6 | CALL:0x8ce3dc8 | CALL:0x8ce3dc8 | mov	#0,r6 | CALL:0x8d2acf8 | mov	#0,r6 | CALL:0x8d2acf8 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6
+### FktID=0xc7b  off=0x3bf8  CVehicleDynamicEngine  vt=0x92378e4 (_ZTVN11CPxyVehicle21CVehicleDynamicEngineE)
+  -- slot[6] @ 0x8cde0f8 (160 insns) -- -> CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc
+### FktID=0xc77  off=0x3cf8  CWheelTorque  vt=0x923785c (_ZTVN11CPxyVehicle12CWheelTorqueE)
+  -- slot[6] @ 0x8cde4a4 (160 insns) -- -> CALL:0x8ce5074 | mov	#15,r6 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d26edc | CALL:0x8d26edc
+### FktID=0xcb8  off=0x487c  CEngineTemperature  vt=0x9237240 (_ZTVN11CPxyVehicle18CEngineTemperatureE)
+  -- slot[6] @ 0x8ce0328 (160 insns) -- -> CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc
+### FktID=0xcb9  off=0x48fc  CAngleAcceleratorPedal  vt=0x92371fc (_ZTVN11CPxyVehicle22CAngleAcceleratorPedalE)
+  -- slot[6] @ 0x8ce04a0 (160 insns) -- -> CALL:0x8d2ab10 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc | CALL:0x820ef34
+### FktID=0xcbe  off=0x4b88  CEngineSpeed  vt=0x92370a8 (_ZTVN11CPxyVehicle12CEngineSpeedE)
+  -- slot[6] @ 0x8ce0d40 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc | CALL:0x820ef34
+### FktID=0xcc2  off=0x4d0c  CGearIndicator  vt=0x9236fdc (_ZTVN11CPxyVehicle14CGearIndicatorE)
+  -- slot[6] @ 0x8ce118c (160 insns) -- -> CALL:0x8ce5894 | mov	#3,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | r6=0x103d10e | r6=0xd1146593 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc | CALL:0x820ef34
+### FktID=0xcc3  off=0x4d8c  CInjectionVolume  vt=0x9236f98 (_ZTVN11CPxyVehicle16CInjectionVolumeE)
+  -- slot[6] @ 0x8ce12f4 (160 insns) -- -> CALL:0x8d2accc | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc | CALL:0x820ef34
+### FktID=0xcc9  off=0x500c  CDSCLight  vt=0x9236e44 (_ZTVN11CPxyVehicle9CDSCLightE)
+  -- slot[6] @ 0x8ce19f4 (160 insns) -- -> CALL:0x8ce591c | mov	#3,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc | CALL:0x820ef34
+### FktID=0xccb  off=0x510c  CActualValueTorque  vt=0x9236dbc (_ZTVN11CPxyVehicle18CActualValueTorqueE)
+  -- slot[6] @ 0x8ce1cc4 (160 insns) -- -> r6=-32768 (0x8000) | r7=32767 (0x7fff) | CALL:0x8d2ad94 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc | CALL:0x820ef34
+### FktID=0xccc  off=0x518c  CActualValueMaxTorque  vt=0x9236d78 (_ZTVN11CPxyVehicle21CActualValueMaxTorqueE)
+  -- slot[6] @ 0x8ce1e30 (160 insns) -- -> r6=-2048 (0xf800) | r7=2047 (0x7ff) | CALL:0x8d2ad94 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | fadd | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d2b230 | CALL:0x8d26cd4 | mov	#1,r6 | CALL:0x820ef34 | CALL:0x8d26dbc | CALL:0x820ef34
+### FktID=0xccd  off=0x520c  CSwitchClutch  vt=0x9236d34 (_ZTVN11CPxyVehicle13CSwitchClutchE)
+  -- slot[6] @ 0x8ce1f9c (160 insns) -- -> CALL:0x8ce59a4 | mov	#3,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6
+### FktID=0xcce  off=0x528c  CBrakePressure  vt=0x9236cf0 (_ZTVN11CPxyVehicle14CBrakePressureE)
+  -- slot[6] @ 0x8ce21f4 (160 insns) -- -> CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8d2ab10 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d267d0 | mov	#0,r6
+### FktID=0xccf  off=0x530c  CContactBrakepedalDME  vt=0x9236cac (_ZTVN11CPxyVehicle21CContactBrakepedalDMEE)
+  -- slot[6] @ 0x8ce2394 (160 insns) -- -> CALL:0x8ce59e8 | mov	#7,r6 | CALL:0x8b5e82c | CALL:0x8b5e82c | CALL:0x8d26edc | mov	#0,r6 | CALL:0x8d2a78c | mov	#0,r6 | CALL:0x8d2a78c | mov	#0,r6 | CALL:0x8d2a78c | mov	#0,r6 | CALL:0x8d2a78c | mov	#0,r6

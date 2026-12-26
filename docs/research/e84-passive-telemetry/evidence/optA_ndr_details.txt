@@ -1,0 +1,1439 @@
+
+=== ndr open_name (0x8095c44..0x8095d80) ===
+08095c44: 22 4f      sts.l	pr,@-r15
+08095c46: 04 d0      mov.l	0x8095c58,r0	! 8095b24  ; =0x8095b24
+08095c48: fc 7f      add	#-4,r15
+08095c4a: 00 e1      mov	#0,r1
+08095c4c: 0b 40      jsr	@r0  => CALL 0x8095b24
+08095c4e: 12 2f      mov.l	r1,@r15
+08095c50: 04 7f      add	#4,r15
+08095c52: 26 4f      lds.l	@r15+,pr
+08095c54: 0b 00      rts
+08095c56: 09 00      nop
+08095c58: 24 5b      mov.l	@(16,r2),r11
+08095c5a: 09 08      .word 0x0809
+08095c5c: 86 2f      mov.l	r8,@-r15
+08095c5e: 96 2f      mov.l	r9,@-r15
+08095c60: a6 2f      mov.l	r10,@-r15
+08095c62: b6 2f      mov.l	r11,@-r15
+08095c64: 53 6b      mov	r5,r11
+08095c66: c6 2f      mov.l	r12,@-r15
+08095c68: d6 2f      mov.l	r13,@-r15
+08095c6a: e6 2f      mov.l	r14,@-r15
+08095c6c: 43 6e      mov	r4,r14
+08095c6e: 22 4f      sts.l	pr,@-r15
+08095c70: f4 7f      add	#-12,r15
+08095c72: 6b d1      mov.l	0x8095e20,r1  ; 'Text'
+08095c74: fb 59      mov.l	@(44,r15),r9
+08095c76: f3 62      mov	r15,r2
+08095c78: 72 1f      mov.l	r7,@(8,r15)
+08095c7a: 53 67      mov	r5,r7
+08095c7c: 98 29      tst	r9,r9
+08095c7e: 01 8f      bf.s	0x8095c84
+08095c80: 28 77      add	#40,r7
+08095c82: 68 d1      mov.l	0x8095e24,r1  ; 'Normal'
+08095c84: 68 dd      mov.l	0x8095e28,r13  ; =0x8077610
+08095c86: 4b e4      mov	#75,r4
+08095c88: 12 22      mov.l	r1,@r2
+08095c8a: 02 e5      mov	#2,r5
+08095c8c: 67 d6      mov.l	0x8095e2c,r6  ; 'open_id "%s" as %s'
+08095c8e: 0b 4d      jsr	@r13  => CALL 0x8077610
+08095c90: b3 6c      mov	r11,r12
+08095c92: 28 7c      add	#40,r12
+08095c94: c0 68      mov.b	@r12,r8
+08095c96: 88 28      tst	r8,r8
+08095c98: 37 8f      bf.s	0x8095d0a
+08095c9a: 04 7f      add	#4,r15
+08095c9c: 64 d9      mov.l	0x8095e30,r9  ; =0x8096d34
+08095c9e: 0b 49      jsr	@r9  => CALL 0x8096d34
+08095ca0: 09 00      nop
+08095ca2: 03 64      mov	r0,r4
+08095ca4: 63 d0      mov.l	0x8095e34,r0  ; =0x8096d78
+08095ca6: 0b 40      jsr	@r0  => CALL 0x8096d78
+08095ca8: 09 00      nop
+08095caa: 08 20      tst	r0,r0
+08095cac: 02 8f      bf.s	0x8095cb4
+08095cae: 03 69      mov	r0,r9
+08095cb0: 97 a0      bra	0x8095de2
+08095cb2: 4b e4      mov	#75,r4
+08095cb4: 03 64      mov	r0,r4
+08095cb6: 60 d0      mov.l	0x8095e38,r0  ; =iofunc_attr_init
+08095cb8: b1 95      mov.w	0x8095e1e,r5  ; =16749 (0x416d)
+08095cba: 00 e6      mov	#0,r6
+08095cbc: 5f da      mov.l	0x8095e3c,r10  ; =iofunc_open_default
+08095cbe: 0b 40      jsr	@r0  => CALL iofunc_attr_init
+08095cc0: 00 e7      mov	#0,r7
+08095cc2: 93 61      mov	r9,r1
+08095cc4: 40 71      add	#64,r1
+08095cc6: 8e 11      mov.l	r8,@(56,r1)
+08095cc8: 01 e3      mov	#1,r3
+08095cca: 8d 11      mov.l	r8,@(52,r1)
+08095ccc: 00 e2      mov	#0,r2
+08095cce: 8c 11      mov.l	r8,@(48,r1)
+08095cd0: e3 64      mov	r14,r4
+08095cd2: 8f 11      mov.l	r8,@(60,r1)
+08095cd4: b3 65      mov	r11,r5
+08095cd6: 3c 19      mov.l	r3,@(48,r9)
+08095cd8: 93 66      mov	r9,r6
+08095cda: 2d 19      mov.l	r2,@(52,r9)
+08095cdc: 0b 4a      jsr	@r10  => CALL iofunc_open_default
+08095cde: f1 57      mov.l	@(4,r15),r7
+08095ce0: f8 7f      add	#-8,r15
+08095ce2: 03 68      mov	r0,r8
+08095ce4: 92 2f      mov.l	r9,@r15
+08095ce6: 4b e4      mov	#75,r4
+08095ce8: 01 1f      mov.l	r0,@(4,r15)
+08095cea: 02 e5      mov	#2,r5
+08095cec: 54 d6      mov.l	0x8095e40,r6  ; 'open_id "%s" ok: attr 0x%p, stts %d'
+08095cee: 0b 4d      jsr	@r13  => CALL 0x8077610
+08095cf0: c3 67      mov	r12,r7
+08095cf2: 08 7f      add	#8,r15
+08095cf4: 83 60      mov	r8,r0
+08095cf6: 08 7f      add	#8,r15
+08095cf8: 26 4f      lds.l	@r15+,pr
+08095cfa: f6 6e      mov.l	@r15+,r14
+08095cfc: f6 6d      mov.l	@r15+,r13
+08095cfe: f6 6c      mov.l	@r15+,r12
+08095d00: f6 6b      mov.l	@r15+,r11
+08095d02: f6 6a      mov.l	@r15+,r10
+08095d04: f6 69      mov.l	@r15+,r9
+08095d06: 0b 00      rts
+08095d08: f6 68      mov.l	@r15+,r8
+08095d0a: 4e da      mov.l	0x8095e44,r10  ; =strtol
+08095d0c: c3 64      mov	r12,r4
+08095d0e: f3 65      mov	r15,r5
+08095d10: 0b 4a      jsr	@r10  => CALL strtol
+08095d12: 10 e6      mov	#16,r6
+08095d14: f2 68      mov.l	@r15,r8
+08095d16: ff e6      mov	#-1,r6
+08095d18: 80 67      mov.b	@r8,r7
+08095d1a: 78 27      tst	r7,r7
+08095d1c: 29 04      movt	r4
+08095d1e: 08 20      tst	r0,r0
+08095d20: 6a 65      negc	r6,r5
+08095d22: 59 24      and	r5,r4
+08095d24: 48 24      tst	r4,r4
+08095d26: 4e 8d      bt.s	0x8095dc6
+08095d28: 03 6a      mov	r0,r10
+08095d2a: 47 d8      mov.l	0x8095e48,r8  ; =0x8096acc
+08095d2c: 0b 48      jsr	@r8  => CALL 0x8096acc
+08095d2e: 09 00      nop
+08095d30: 03 64      mov	r0,r4
+08095d32: 46 d0      mov.l	0x8095e4c,r0  ; 'BQ'
+08095d34: 0b 40      jsr	@r0  => CALL 0x8096b10
+08095d36: a3 65      mov	r10,r5
+08095d38: 08 20      tst	r0,r0
+08095d3a: 2a 8d      bt.s	0x8095d92
+08095d3c: 03 68      mov	r0,r8
+08095d3e: 02 61      mov.l	@r0,r1
+08095d40: 93 65      mov	r9,r5
+08095d42: 17 50      mov.l	@(28,r1),r0
+08095d44: 0b 40      jsr	@r0  => CALL 0x8096b10
+08095d46: 83 64      mov	r8,r4
+08095d48: 08 20      tst	r0,r0
+08095d4a: 58 8d      bt.s	0x8095dfe
+08095d4c: 03 69      mov	r0,r9
+08095d4e: 40 d5      mov.l	0x8095e50,r5  ; =0x8097968
+08095d50: 0b 45      jsr	@r5  => CALL 0x8097968
+08095d52: 83 64      mov	r8,r4
+08095d54: e3 64      mov	r14,r4
+08095d56: 39 de      mov.l	0x8095e3c,r14  ; =iofunc_open_default
+08095d58: 93 62      mov	r9,r2
+08095d5a: 7c 72      add	#124,r2
+08095d5c: 01 e3      mov	#1,r3
+08095d5e: 35 12      mov.l	r3,@(20,r2)
+08095d60: b3 65      mov	r11,r5
+08095d62: 93 66      mov	r9,r6
+08095d64: 0b 4e      jsr	@r14  => CALL iofunc_open_default
+08095d66: f1 57      mov.l	@(4,r15),r7
+08095d68: f8 7f      add	#-8,r15
+08095d6a: 03 6b      mov	r0,r11
+08095d6c: 92 2f      mov.l	r9,@r15
+08095d6e: 4b e4      mov	#75,r4
+08095d70: 01 1f      mov.l	r0,@(4,r15)
+08095d72: 02 e5      mov	#2,r5
+08095d74: 32 d6      mov.l	0x8095e40,r6  ; 'open_id "%s" ok: attr 0x%p, stts %d'
+08095d76: 0b 4d      jsr	@r13  => CALL 0x8077610
+08095d78: c3 67      mov	r12,r7
+08095d7a: 08 7f      add	#8,r15
+08095d7c: b3 60      mov	r11,r0
+08095d7e: 08 7f      add	#8,r15
+
+=== ndr open_id (0x8095e80..0x8095ef4) ===
+08095e80: 22 4f      sts.l	pr,@-r15
+08095e82: 04 d0      mov.l	0x8095e94,r0	! 8095c5c  ; =0x8095c5c
+08095e84: fc 7f      add	#-4,r15
+08095e86: 00 e1      mov	#0,r1
+08095e88: 0b 40      jsr	@r0  => CALL 0x8095c5c
+08095e8a: 12 2f      mov.l	r1,@r15
+08095e8c: 04 7f      add	#4,r15
+08095e8e: 26 4f      lds.l	@r15+,pr
+08095e90: 0b 00      rts
+08095e92: 09 00      nop
+08095e94: 5c 5c      mov.l	@(48,r5),r12
+08095e96: 09 08      .word 0x0809
+08095e98: 86 2f      mov.l	r8,@-r15
+08095e9a: 96 2f      mov.l	r9,@-r15
+08095e9c: 63 69      mov	r6,r9
+08095e9e: a6 2f      mov.l	r10,@-r15
+08095ea0: b6 2f      mov.l	r11,@-r15
+08095ea2: c6 2f      mov.l	r12,@-r15
+08095ea4: 73 6c      mov	r7,r12
+08095ea6: d6 2f      mov.l	r13,@-r15
+08095ea8: 53 6d      mov	r5,r13
+08095eaa: e6 2f      mov.l	r14,@-r15
+08095eac: 43 6e      mov	r4,r14
+08095eae: 22 4f      sts.l	pr,@-r15
+08095eb0: 7d d8      mov.l	0x80960a8,r8  ; =0x8077610
+08095eb2: f8 7f      add	#-8,r15
+08095eb4: 62 60      mov.l	@r6,r0
+08095eb6: 4b e4      mov	#75,r4
+08095eb8: 62 51      mov.l	@(8,r6),r1
+08095eba: 63 52      mov.l	@(12,r6),r2
+08095ebc: 40 70      add	#64,r0
+08095ebe: 51 57      mov.l	@(4,r5),r7
+08095ec0: 03 e5      mov	#3,r5
+08095ec2: 0f 5b      mov.l	@(60,r0),r11
+08095ec4: 79 d6      mov.l	0x80960ac,r6  ; 'read_ID request: %d, offset: %lld '
+08095ec6: 12 2f      mov.l	r1,@r15
+08095ec8: 0b 48      jsr	@r8  => CALL 0x8077610
+08095eca: 21 1f      mov.l	r2,@(4,r15)
+08095ecc: d1 5a      mov.l	@(4,r13),r10
+08095ece: 08 7f      add	#8,r15
+08095ed0: 4b e4      mov	#75,r4
+08095ed2: 03 e5      mov	#3,r5
+08095ed4: 76 d6      mov.l	0x80960b0,r6  ; 'sending back %d'
+08095ed6: 0b 48      jsr	@r8  => CALL 0x8077610
+08095ed8: a3 67      mov	r10,r7
+08095eda: 15 4a      cmp/pl	r10
+08095edc: 01 89      bt	0x8095ee2
+08095ede: 89 a0      bra	0x8095ff4
+08095ee0: 00 e5      mov	#0,r5
+08095ee2: c8 2c      tst	r12,r12
+08095ee4: 05 89      bt	0x8095ef2
+08095ee6: 92 63      mov.l	@r9,r3
+08095ee8: 33 62      mov	r3,r2
+08095eea: 7c 72      add	#124,r2
+08095eec: 24 54      mov.l	@(16,r2),r4
+08095eee: 48 24      tst	r4,r4
+08095ef0: 56 89      bt	0x8095fa0
+08095ef2: 70 dc      mov.l	0x80960b4,r12  ; =malloc
+
+=== ndr read_name (0x80960e8..0x80962a0) ===
+080960e8: 86 2f      mov.l	r8,@-r15
+080960ea: 96 2f      mov.l	r9,@-r15
+080960ec: 63 69      mov	r6,r9
+080960ee: a6 2f      mov.l	r10,@-r15
+080960f0: 53 6a      mov	r5,r10
+080960f2: b6 2f      mov.l	r11,@-r15
+080960f4: 03 e5      mov	#3,r5
+080960f6: c6 2f      mov.l	r12,@-r15
+080960f8: 43 6b      mov	r4,r11
+080960fa: 6c dc      mov.l	0x80962ac,r12  ; =0x8077610
+080960fc: 4b e4      mov	#75,r4
+080960fe: 22 4f      sts.l	pr,@-r15
+08096100: 6b d6      mov.l	0x80962b0,r6  ; 'read_name attr %p'
+08096102: fc 7f      add	#-4,r15
+08096104: 0b 4c      jsr	@r12  => CALL 0x8077610
+08096106: 92 67      mov.l	@r9,r7
+08096108: 6a d0      mov.l	0x80962b4,r0  ; =iofunc_read_verify
+0809610a: b3 64      mov	r11,r4
+0809610c: a3 65      mov	r10,r5
+0809610e: 93 66      mov	r9,r6
+08096110: 0b 40      jsr	@r0  => CALL iofunc_read_verify
+08096112: f3 67      mov	r15,r7
+08096114: 08 20      tst	r0,r0
+08096116: 21 8f      bf.s	0x809615c
+08096118: 03 68      mov	r0,r8
+0809611a: a2 57      mov.l	@(8,r10),r7
+0809611c: 7c 61      extu.b	r7,r1
+0809611e: 18 21      tst	r1,r1
+08096120: 6c 8b      bf	0x80961fc
+08096122: 92 63      mov.l	@r9,r3
+08096124: 64 d2      mov.l	0x80962b8,r2  ; =0xf000
+08096126: 33 64      mov	r3,r4
+08096128: 40 74      add	#64,r4
+0809612a: 43 56      mov.l	@(12,r4),r6
+0809612c: bc 95      mov.w	0x80962a8,r5  ; =16384 (0x4000)
+0809612e: 69 22      and	r6,r2
+08096130: 50 32      cmp/eq	r5,r2
+08096132: 27 8d      bt.s	0x8096184
+08096134: 03 e5      mov	#3,r5
+08096136: 61 d4      mov.l	0x80962bc,r4  ; =0x8000
+08096138: 40 32      cmp/eq	r4,r2
+0809613a: 52 8b      bf	0x80961e2
+0809613c: f2 62      mov.l	@r15,r2
+0809613e: b3 64      mov	r11,r4
+08096140: 5f dc      mov.l	0x80962c0,r12  ; =0x8095e98
+08096142: a3 65      mov	r10,r5
+08096144: 28 22      tst	r2,r2
+08096146: 93 66      mov	r9,r6
+08096148: 0b 4c      jsr	@r12  => CALL 0x8095e98
+0809614a: 29 07      movt	r7
+0809614c: 04 7f      add	#4,r15
+0809614e: 26 4f      lds.l	@r15+,pr
+08096150: f6 6c      mov.l	@r15+,r12
+08096152: f6 6b      mov.l	@r15+,r11
+08096154: f6 6a      mov.l	@r15+,r10
+08096156: f6 69      mov.l	@r15+,r9
+08096158: 0b 00      rts
+0809615a: f6 68      mov.l	@r15+,r8
+0809615c: 59 d9      mov.l	0x80962c4,r9  ; =strerror
+0809615e: fc 7f      add	#-4,r15
+08096160: 0b 49      jsr	@r9  => CALL strerror
+08096162: 03 64      mov	r0,r4
+08096164: 4b e4      mov	#75,r4
+08096166: 02 2f      mov.l	r0,@r15
+08096168: 01 e5      mov	#1,r5
+0809616a: 57 d6      mov.l	0x80962c8,r6  ; 'read_verify failed: %d %s'
+0809616c: 0b 4c      jsr	@r12  => CALL 0x8095e98
+0809616e: 83 67      mov	r8,r7
+08096170: 04 7f      add	#4,r15
+08096172: 83 60      mov	r8,r0
+08096174: 04 7f      add	#4,r15
+08096176: 26 4f      lds.l	@r15+,pr
+08096178: f6 6c      mov.l	@r15+,r12
+0809617a: f6 6b      mov.l	@r15+,r11
+0809617c: f6 6a      mov.l	@r15+,r10
+0809617e: f6 69      mov.l	@r15+,r9
+08096180: 0b 00      rts
+08096182: f6 68      mov.l	@r15+,r8
+08096184: 4f 58      mov.l	@(60,r4),r8
+08096186: fc 7f      add	#-4,r15
+08096188: 32 2f      mov.l	r3,@r15
+0809618a: 4b e4      mov	#75,r4
+0809618c: 4f d6      mov.l	0x80962cc,r6  ; 'reading from dir @ 0x%p, attr 0x%p'
+0809618e: 0b 4c      jsr	@r12  => CALL 0x8095e98
+08096190: 83 67      mov	r8,r7
+08096192: 88 28      tst	r8,r8
+08096194: 89 90      mov.w	0x80962aa,r0  ; =302 (0x12e)
+08096196: d9 8d      bt.s	0x809614c
+08096198: 04 7f      add	#4,r15
+0809619a: 82 62      mov.l	@r8,r2
+0809619c: 24 50      mov.l	@(16,r2),r0
+0809619e: 0b 40      jsr	@r0  => CALL iofunc_read_verify
+080961a0: 83 64      mov	r8,r4
+080961a2: 08 20      tst	r0,r0
+080961a4: 37 89      bt	0x8096216
+080961a6: 05 57      mov.l	@(20,r0),r7
+080961a8: 93 56      mov.l	@(12,r9),r6
+080961aa: 73 63      mov	r7,r3
+080961ac: 00 43      shll	r3
+080961ae: 3a 33      subc	r3,r3
+080961b0: 30 36      cmp/eq	r3,r6
+080961b2: 01 8f      bf.s	0x80961b8
+080961b4: 92 55      mov.l	@(8,r9),r5
+080961b6: 70 35      cmp/eq	r7,r5
+080961b8: 63 89      bt	0x8096282
+080961ba: 73 61      mov	r7,r1
+080961bc: 33 62      mov	r3,r2
+080961be: 20 36      cmp/eq	r2,r6
+080961c0: 01 8f      bf.s	0x80961c6
+080961c2: 27 36      cmp/gt	r2,r6
+080961c4: 16 35      cmp/hi	r1,r5
+080961c6: 33 8f      bf.s	0x8096230
+080961c8: 4b e4      mov	#75,r4
+080961ca: 41 d6      mov.l	0x80962d0,r6  ; 'oops... someone seeked past end of dir'
+080961cc: 0b 4c      jsr	@r12  => CALL 0x8095e98
+080961ce: 02 e5      mov	#2,r5
+080961d0: 16 e0      mov	#22,r0
+080961d2: 04 7f      add	#4,r15
+080961d4: 26 4f      lds.l	@r15+,pr
+080961d6: f6 6c      mov.l	@r15+,r12
+080961d8: f6 6b      mov.l	@r15+,r11
+080961da: f6 6a      mov.l	@r15+,r10
+080961dc: f6 69      mov.l	@r15+,r9
+080961de: 0b 00      rts
+080961e0: f6 68      mov.l	@r15+,r8
+080961e2: 4b e4      mov	#75,r4
+080961e4: 3b d6      mov.l	0x80962d4,r6  ; 'attrib corrupt'
+080961e6: 0b 4c      jsr	@r12  => CALL 0x8095e98
+080961e8: 01 e5      mov	#1,r5
+080961ea: 59 e0      mov	#89,r0
+080961ec: 04 7f      add	#4,r15
+080961ee: 26 4f      lds.l	@r15+,pr
+080961f0: f6 6c      mov.l	@r15+,r12
+080961f2: f6 6b      mov.l	@r15+,r11
+080961f4: f6 6a      mov.l	@r15+,r10
+080961f6: f6 69      mov.l	@r15+,r9
+080961f8: 0b 00      rts
+080961fa: f6 68      mov.l	@r15+,r8
+080961fc: 4b e4      mov	#75,r4
+080961fe: 36 d6      mov.l	0x80962d8,r6  ; 'read special type requested: 0x%x'
+08096200: 0b 4c      jsr	@r12  => CALL 0x8095e98
+08096202: 01 e5      mov	#1,r5
+08096204: 59 e0      mov	#89,r0
+08096206: 04 7f      add	#4,r15
+08096208: 26 4f      lds.l	@r15+,pr
+0809620a: f6 6c      mov.l	@r15+,r12
+0809620c: f6 6b      mov.l	@r15+,r11
+0809620e: f6 6a      mov.l	@r15+,r10
+08096210: f6 69      mov.l	@r15+,r9
+08096212: 0b 00      rts
+08096214: f6 68      mov.l	@r15+,r8
+08096216: 4b e4      mov	#75,r4
+08096218: 30 d6      mov.l	0x80962dc,r6  ; 'No directory node found in NameTree'
+0809621a: 0b 4c      jsr	@r12  => CALL 0x8095e98
+0809621c: 01 e5      mov	#1,r5
+0809621e: 44 90      mov.w	0x80962aa,r0  ; =302 (0x12e)
+08096220: 04 7f      add	#4,r15
+08096222: 26 4f      lds.l	@r15+,pr
+08096224: f6 6c      mov.l	@r15+,r12
+08096226: f6 6b      mov.l	@r15+,r11
+08096228: f6 6a      mov.l	@r15+,r10
+0809622a: f6 69      mov.l	@r15+,r9
+0809622c: 0b 00      rts
+0809622e: f6 68      mov.l	@r15+,r8
+08096230: 2b d8      mov.l	0x80962e0,r8  ; =0x8097334
+08096232: 03 64      mov	r0,r4
+08096234: 0b 48      jsr	@r8  => CALL 0x8097334
+08096236: 92 55      mov.l	@(8,r9),r5
+08096238: 03 66      mov	r0,r6
+0809623a: 10 76      add	#16,r6
+0809623c: 61 67      mov.w	@r6,r7
+0809623e: 03 66      mov	r0,r6
+08096240: 28 d0      mov.l	0x80962e4,r0  ; =MsgReply
+08096242: 73 65      mov	r7,r5
+08096244: b2 64      mov.l	@r11,r4
+08096246: 0b 40      jsr	@r0  => CALL MsgReply
+08096248: 01 eb      mov	#1,r11
+0809624a: 92 55      mov.l	@(8,r9),r5
+0809624c: 08 00      clrt
+0809624e: 93 51      mov.l	@(12,r9),r1
+08096250: 00 e7      mov	#0,r7
+08096252: 5e 3b      addc	r5,r11
+08096254: 1e 37      addc	r1,r7
+08096256: b2 19      mov.l	r11,@(8,r9)
+08096258: 73 19      mov.l	r7,@(12,r9)
+0809625a: a1 53      mov.l	@(4,r10),r3
+0809625c: 15 43      cmp/pl	r3
+0809625e: 03 8b      bf	0x8096268
+08096260: 92 6a      mov.l	@r9,r10
+08096262: a1 50      mov.l	@(4,r10),r0
+08096264: 02 cb      or	#2,r0
+08096266: 01 1a      mov.l	r0,@(4,r10)
+08096268: 4b e4      mov	#75,r4
+0809626a: 1f d6      mov.l	0x80962e8,r6  ; 'io_read_directory ok'
+0809626c: 0b 4c      jsr	@r12  => CALL 0x8095e98
+0809626e: 03 e5      mov	#3,r5
+08096270: 1e d0      mov.l	0x80962ec,r0  ; =0x80000000
+08096272: 04 7f      add	#4,r15
+08096274: 26 4f      lds.l	@r15+,pr
+08096276: f6 6c      mov.l	@r15+,r12
+08096278: f6 6b      mov.l	@r15+,r11
+0809627a: f6 6a      mov.l	@r15+,r10
+0809627c: f6 69      mov.l	@r15+,r9
+0809627e: 0b 00      rts
+08096280: f6 68      mov.l	@r15+,r8
+08096282: 4b e4      mov	#75,r4
+08096284: 1a d6      mov.l	0x80962f0,r6  ; 'end of dir file'
+08096286: 0b 4c      jsr	@r12  => CALL 0x8095e98
+08096288: 03 e5      mov	#3,r5
+0809628a: 16 d8      mov.l	0x80962e4,r8  ; =MsgReply
+0809628c: 00 e5      mov	#0,r5
+0809628e: b2 64      mov.l	@r11,r4
+08096290: 00 e6      mov	#0,r6
+08096292: 0b 48      jsr	@r8  => CALL MsgReply
+08096294: 00 e7      mov	#0,r7
+08096296: 15 d0      mov.l	0x80962ec,r0  ; =0x80000000
+08096298: 04 7f      add	#4,r15
+0809629a: 26 4f      lds.l	@r15+,pr
+0809629c: f6 6c      mov.l	@r15+,r12
+0809629e: f6 6b      mov.l	@r15+,r11
+
+=== ndr io_write (0x809659c..0x80966a0) ===
+0809659c: 86 2f      mov.l	r8,@-r15
+0809659e: 96 2f      mov.l	r9,@-r15
+080965a0: 63 69      mov	r6,r9
+080965a2: a6 2f      mov.l	r10,@-r15
+080965a4: 53 6a      mov	r5,r10
+080965a6: b6 2f      mov.l	r11,@-r15
+080965a8: c6 2f      mov.l	r12,@-r15
+080965aa: 43 6c      mov	r4,r12
+080965ac: d6 2f      mov.l	r13,@-r15
+080965ae: 4b e4      mov	#75,r4
+080965b0: 22 4f      sts.l	pr,@-r15
+080965b2: 70 dd      mov.l	0x8096774,r13  ; =0x8077610
+080965b4: f8 7f      add	#-8,r15
+080965b6: 62 51      mov.l	@(8,r6),r1
+080965b8: 63 52      mov.l	@(12,r6),r2
+080965ba: 51 57      mov.l	@(4,r5),r7
+080965bc: 03 e5      mov	#3,r5
+080965be: 12 2f      mov.l	r1,@r15
+080965c0: 6d d6      mov.l	0x8096778,r6  ; 'writing ID ln %d, offset %lld'
+080965c2: 0b 4d      jsr	@r13  => CALL 0x8077610
+080965c4: 21 1f      mov.l	r2,@(4,r15)
+080965c6: 6d d0      mov.l	0x809677c,r0  ; =iofunc_write_verify
+080965c8: 08 7f      add	#8,r15
+080965ca: c3 64      mov	r12,r4
+080965cc: a3 65      mov	r10,r5
+080965ce: 93 66      mov	r9,r6
+080965d0: 0b 40      jsr	@r0  => CALL iofunc_write_verify
+080965d2: 00 e7      mov	#0,r7
+080965d4: 08 20      tst	r0,r0
+080965d6: 6e 8f      bf.s	0x80966b6
+080965d8: 03 68      mov	r0,r8
+080965da: a2 51      mov.l	@(8,r10),r1
+080965dc: 13 60      mov	r1,r0
+080965de: 01 c9      and	#1,r0
+080965e0: 08 20      tst	r0,r0
+080965e2: 01 89      bt	0x80965e8
+080965e4: 94 a0      bra	0x8096710
+080965e6: 4b e4      mov	#75,r4
+080965e8: 92 66      mov.l	@r9,r6
+080965ea: 65 d5      mov.l	0x8096780,r5  ; =0xf000
+080965ec: 40 76      add	#64,r6
+080965ee: 65 d3      mov.l	0x8096784,r3  ; =0x8000
+080965f0: 63 54      mov.l	@(12,r6),r4
+080965f2: 59 24      and	r5,r4
+080965f4: 30 34      cmp/eq	r3,r4
+080965f6: 72 8f      bf.s	0x80966de
+080965f8: 4b e4      mov	#75,r4
+080965fa: 63 d8      mov.l	0x8096788,r8  ; =malloc
+080965fc: 0b 48      jsr	@r8  => CALL malloc
+080965fe: a1 54      mov.l	@(4,r10),r4
+08096600: 08 20      tst	r0,r0
+08096602: 02 8f      bf.s	0x809660a
+08096604: 03 68      mov	r0,r8
+08096606: 9c a0      bra	0x8096742
+08096608: 4b e4      mov	#75,r4
+0809660a: 92 67      mov.l	@r9,r7
+0809660c: 40 77      add	#64,r7
+0809660e: 7f 54      mov.l	@(60,r7),r4
+08096610: 48 24      tst	r4,r4
+08096612: 01 8b      bf	0x8096618
+08096614: 89 a0      bra	0x809672a
+08096616: 4b e4      mov	#75,r4
+08096618: 42 62      mov.l	@r4,r2
+0809661a: 25 5b      mov.l	@(20,r2),r11
+0809661c: 0b 4b      jsr	@r11
+0809661e: 09 00      nop
+08096620: 08 20      tst	r0,r0
+08096622: 02 8f      bf.s	0x809662a
+08096624: 03 6b      mov	r0,r11
+08096626: 98 a0      bra	0x809675a
+08096628: 4b e4      mov	#75,r4
+0809662a: 92 60      mov.l	@r9,r0
+0809662c: 40 70      add	#64,r0
+0809662e: 0c 51      mov.l	@(48,r0),r1
+08096630: 18 21      tst	r1,r1
+08096632: 60 89      bt	0x80966f6
+08096634: c3 64      mov	r12,r4
+08096636: 55 d0      mov.l	0x809678c,r0  ; =resmgr_msgread
+08096638: a1 56      mov.l	@(4,r10),r6
+0809663a: 83 65      mov	r8,r5
+0809663c: 0b 40      jsr	@r0  => CALL resmgr_msgread
+0809663e: 10 e7      mov	#16,r7
+08096640: a1 57      mov.l	@(4,r10),r7
+08096642: fc 7f      add	#-4,r15
+08096644: 52 da      mov.l	0x8096790,r10  ; =0x80976d8
+08096646: b3 64      mov	r11,r4
+08096648: 92 6d      mov.l	@r9,r13
+0809664a: 83 66      mov	r8,r6
+0809664c: 92 55      mov.l	@(8,r9),r5
+0809664e: 0b 4a      jsr	@r10  => CALL 0x80976d8
+08096650: d2 2f      mov.l	r13,@r15
+08096652: 11 40      cmp/pz	r0
+08096654: 03 67      mov	r0,r7
+08096656: 8c 90      mov.w	0x8096772,r0  ; =302 (0x12e)
+08096658: 20 8f      bf.s	0x809669c
+0809665a: 04 7f      add	#4,r15
+0809665c: 92 64      mov.l	@r9,r4
+0809665e: 40 74      add	#64,r4
+08096660: 4e 53      mov.l	@(56,r4),r3
+08096662: 38 23      tst	r3,r3
+08096664: 22 8b      bf	0x80966ac
+08096666: 92 5a      mov.l	@(8,r9),r10
+08096668: 73 6b      mov	r7,r11
+0809666a: 93 51      mov.l	@(12,r9),r1
+0809666c: 00 4b      shll	r11
+0809666e: ba 3b      subc	r11,r11
+08096670: 73 62      mov	r7,r2
+08096672: 08 00      clrt
+08096674: ae 32      addc	r10,r2
+08096676: 1e 3b      addc	r1,r11
+08096678: 22 19      mov.l	r2,@(8,r9)
+0809667a: b3 19      mov.l	r11,@(12,r9)
+0809667c: c3 6d      mov	r12,r13
+0809667e: 40 7d      add	#64,r13
+08096680: 72 1d      mov.l	r7,@(8,r13)
+08096682: 44 d7      mov.l	0x8096794,r7  ; =free
+08096684: 3b dc      mov.l	0x8096774,r12  ; =0x8077610
+08096686: 0b 47      jsr	@r7  => CALL free
+08096688: 83 64      mov	r8,r4
+0809668a: 92 68      mov.l	@r9,r8
+0809668c: 4b e4      mov	#75,r4
+0809668e: 03 e5      mov	#3,r5
+08096690: 41 d6      mov.l	0x8096798,r6  ; 'hfs_io_write ok'
+08096692: 81 50      mov.l	@(4,r8),r0
+08096694: 05 cb      or	#5,r0
+08096696: 0b 4c      jsr	@r12  => CALL 0x8077610
+08096698: 01 18      mov.l	r0,@(4,r8)
+0809669a: 00 e0      mov	#0,r0
+0809669c: 26 4f      lds.l	@r15+,pr
+0809669e: f6 6d      mov.l	@r15+,r13
+
+=== ndr io_devctl (0x8096848..0x809697c) ===
+08096848: 86 2f      mov.l	r8,@-r15
+0809684a: 53 68      mov	r5,r8
+0809684c: 96 2f      mov.l	r9,@-r15
+0809684e: 03 e5      mov	#3,r5
+08096850: a6 2f      mov.l	r10,@-r15
+08096852: 63 69      mov	r6,r9
+08096854: b6 2f      mov.l	r11,@-r15
+08096856: 3f db      mov.l	0x8096954,r11	! 8077610  ; =0x8077610
+08096858: c6 2f      mov.l	r12,@-r15
+0809685a: 43 6c      mov	r4,r12
+0809685c: 22 4f      sts.l	pr,@-r15
+0809685e: 3e d6      mov.l	0x8096958,r6	! 80b60a8  ; 'hfs_io_notify'
+08096860: 0b 4b      jsr	@r11  => CALL 0x8077610
+08096862: 4b e4      mov	#75,r4
+08096864: 92 61      mov.l	@r9,r1
+08096866: 40 71      add	#64,r1
+08096868: 1f 54      mov.l	@(60,r1),r4
+0809686a: 48 24      tst	r4,r4
+0809686c: 59 89      bt	0x8096922
+0809686e: 42 62      mov.l	@r4,r2
+08096870: 25 50      mov.l	@(20,r2),r0
+08096872: 0b 40      jsr	@r0
+08096874: 09 00      nop
+08096876: 08 20      tst	r0,r0
+08096878: 5f 89      bt	0x809693a
+0809687a: 82 53      mov.l	@(8,r8),r3
+0809687c: 38 23      tst	r3,r3
+0809687e: 27 8b      bf	0x80968d0
+08096880: 82 51      mov.l	@(8,r8),r1
+08096882: 36 da      mov.l	0x809695c,r10	! 20000000  ; =0x20000000
+08096884: 18 21      tst	r1,r1
+08096886: 05 89      bt	0x8096894
+08096888: 92 67      mov.l	@r9,r7
+0809688a: 73 62      mov	r7,r2
+0809688c: 7c 72      add	#124,r2
+0809688e: 24 50      mov.l	@(16,r2),r0
+08096890: 08 20      tst	r0,r0
+08096892: 28 8b      bf	0x80968e6
+08096894: 32 db      mov.l	0x8096960,r11	! 80455c4  ; =iofunc_notify
+08096896: f8 7f      add	#-8,r15
+08096898: 92 66      mov.l	@r9,r6
+0809689a: 00 e4      mov	#0,r4
+0809689c: 83 65      mov	r8,r5
+0809689e: 42 2f      mov.l	r4,@r15
+080968a0: 41 1f      mov.l	r4,@(4,r15)
+080968a2: a3 67      mov	r10,r7
+080968a4: c3 64      mov	r12,r4
+080968a6: 0b 4b      jsr	@r11  => CALL iofunc_notify
+080968a8: 58 76      add	#88,r6
+080968aa: 92 6a      mov.l	@r9,r10
+080968ac: 04 7f      add	#4,r15
+080968ae: 29 d9      mov.l	0x8096954,r9	! 8077610  ; =0x8077610
+080968b0: 03 68      mov	r0,r8
+080968b2: a2 2f      mov.l	r10,@r15
+080968b4: 03 67      mov	r0,r7
+080968b6: 4b e4      mov	#75,r4
+080968b8: 2a d6      mov.l	0x8096964,r6	! 80b60b8  ; 'hfs_io_notify exit %d %p'
+080968ba: 0b 49      jsr	@r9  => CALL 0x8077610
+080968bc: 03 e5      mov	#3,r5
+080968be: 04 7f      add	#4,r15
+080968c0: 83 60      mov	r8,r0
+080968c2: 26 4f      lds.l	@r15+,pr
+080968c4: f6 6c      mov.l	@r15+,r12
+080968c6: f6 6b      mov.l	@r15+,r11
+080968c8: f6 6a      mov.l	@r15+,r10
+080968ca: f6 69      mov.l	@r15+,r9
+080968cc: 0b 00      rts
+080968ce: f6 68      mov.l	@r15+,r8
+080968d0: 25 d7      mov.l	0x8096968,r7	! 8097968  ; =0x8097968
+080968d2: 0b 47      jsr	@r7  => CALL 0x8097968
+080968d4: 03 64      mov	r0,r4
+080968d6: 92 66      mov.l	@r9,r6
+080968d8: 01 e5      mov	#1,r5
+080968da: 7c 76      add	#124,r6
+080968dc: 55 16      mov.l	r5,@(20,r6)
+080968de: 92 64      mov.l	@r9,r4
+080968e0: 7c 74      add	#124,r4
+080968e2: cd af      bra	0x8096880
+080968e4: 56 14      mov.l	r5,@(24,r4)
+080968e6: 21 d3      mov.l	0x809696c,r3	! 10000000  ; =0x10000000
+080968e8: 4b e4      mov	#75,r4
+080968ea: 03 e5      mov	#3,r5
+080968ec: 20 d6      mov.l	0x8096970,r6	! 80b60d4  ; 'hfs_io_notify trigger %p'
+080968ee: 0b 4b      jsr	@r11  => CALL iofunc_notify
+080968f0: 3b 2a      or	r3,r10
+080968f2: 1b db      mov.l	0x8096960,r11	! 80455c4  ; =iofunc_notify
+080968f4: f8 7f      add	#-8,r15
+080968f6: 92 66      mov.l	@r9,r6
+080968f8: 00 e4      mov	#0,r4
+080968fa: 83 65      mov	r8,r5
+080968fc: 42 2f      mov.l	r4,@r15
+080968fe: 41 1f      mov.l	r4,@(4,r15)
+08096900: a3 67      mov	r10,r7
+08096902: c3 64      mov	r12,r4
+08096904: 0b 4b      jsr	@r11  => CALL iofunc_notify
+08096906: 58 76      add	#88,r6
+08096908: 92 6a      mov.l	@r9,r10
+0809690a: 04 7f      add	#4,r15
+0809690c: 11 d9      mov.l	0x8096954,r9	! 8077610  ; =0x8077610
+0809690e: 03 68      mov	r0,r8
+08096910: a2 2f      mov.l	r10,@r15
+08096912: 03 67      mov	r0,r7
+08096914: 4b e4      mov	#75,r4
+08096916: 13 d6      mov.l	0x8096964,r6	! 80b60b8  ; 'hfs_io_notify exit %d %p'
+08096918: 0b 49      jsr	@r9  => CALL 0x8077610
+0809691a: 03 e5      mov	#3,r5
+0809691c: 04 7f      add	#4,r15
+0809691e: d0 af      bra	0x80968c2
+08096920: 83 60      mov	r8,r0
+08096922: 4b e4      mov	#75,r4
+08096924: 13 d6      mov.l	0x8096974,r6	! 80b5e00  ; 'No Name tree node'
+08096926: 0b 4b      jsr	@r11  => CALL iofunc_notify
+08096928: 01 e5      mov	#1,r5
+0809692a: 26 4f      lds.l	@r15+,pr
+0809692c: 59 e0      mov	#89,r0
+0809692e: f6 6c      mov.l	@r15+,r12
+08096930: f6 6b      mov.l	@r15+,r11
+08096932: f6 6a      mov.l	@r15+,r10
+08096934: f6 69      mov.l	@r15+,r9
+08096936: 0b 00      rts
+08096938: f6 68      mov.l	@r15+,r8
+0809693a: 4b e4      mov	#75,r4
+0809693c: 0e d6      mov.l	0x8096978,r6	! 80b5e14  ; 'No Name tree ID node'
+0809693e: 0b 4b      jsr	@r11  => CALL iofunc_notify
+08096940: 01 e5      mov	#1,r5
+08096942: 26 4f      lds.l	@r15+,pr
+08096944: 59 e0      mov	#89,r0
+08096946: f6 6c      mov.l	@r15+,r12
+08096948: f6 6b      mov.l	@r15+,r11
+0809694a: f6 6a      mov.l	@r15+,r10
+0809694c: f6 69      mov.l	@r15+,r9
+0809694e: 0b 00      rts
+08096950: f6 68      mov.l	@r15+,r8
+08096952: 09 00      nop
+08096954: 10 76      add	#16,r6
+08096956: 07 08      mul.l	r0,r8
+08096958: a8 60      swap.b	r10,r0
+0809695a: 0b 08      .word 0x080b
+0809695c: 00 00      .word 0x0000
+0809695e: 00 20      mov.b	r0,@r0
+08096960: c4 55      mov.l	@(16,r12),r5
+08096962: 04 08      mov.b	r0,@(r0,r8)
+08096964: b8 60      swap.b	r11,r0
+08096966: 0b 08      .word 0x080b
+08096968: 68 79      add	#104,r9
+0809696a: 09 08      .word 0x0809
+0809696c: 00 00      .word 0x0000
+0809696e: 00 10      mov.l	r0,@(0,r0)
+08096970: d4 60      mov.b	@r13+,r0
+08096972: 0b 08      .word 0x080b
+08096974: 00 5e      mov.l	@(0,r0),r14
+08096976: 0b 08      .word 0x080b
+08096978: 14 5e      mov.l	@(16,r1),r14
+0809697a: 0b 08      .word 0x080b
+
+=== ndr io_notify (0x809697c..0x8096a00) ===
+0809697c: 86 2f      mov.l	r8,@-r15
+0809697e: 03 e5      mov	#3,r5
+08096980: 96 2f      mov.l	r9,@-r15
+08096982: 63 68      mov	r6,r8
+08096984: 17 d1      mov.l	0x80969e4,r1	! 8077610  ; =0x8077610
+08096986: 43 69      mov	r4,r9
+08096988: 22 4f      sts.l	pr,@-r15
+0809698a: 17 d6      mov.l	0x80969e8,r6	! 80b60f0  ; 'io_iofuncs_unblock'
+0809698c: d0 7f      add	#-48,r15
+0809698e: 0b 41      jsr	@r1  => CALL 0x8077610
+08096990: 4b e4      mov	#75,r4
+08096992: 16 d0      mov.l	0x80969ec,r0	! 8044cb0  ; =iofunc_attr_lock
+08096994: 0b 40      jsr	@r0  => CALL iofunc_attr_lock
+08096996: 82 64      mov.l	@r8,r4
+08096998: 15 d0      mov.l	0x80969f0,r0	! 8044b60  ; =MsgInfo
+0809699a: f3 65      mov	r15,r5
+0809699c: 0b 40      jsr	@r0  => CALL MsgInfo
+0809699e: 92 64      mov.l	@r9,r4
+080969a0: ff 88      cmp/eq	#-1,r0
+080969a2: 07 89      bt	0x80969b4
+080969a4: f3 62      mov	r15,r2
+080969a6: 2a 72      add	#42,r2
+080969a8: 21 60      mov.w	@r2,r0
+080969aa: 19 40      shlr8	r0
+080969ac: 01 ca      xor	#1,r0
+080969ae: 01 c9      and	#1,r0
+080969b0: 08 20      tst	r0,r0
+080969b2: 09 89      bt	0x80969c8
+080969b4: 82 64      mov.l	@r8,r4
+080969b6: 0f d8      mov.l	0x80969f4,r8	! 8045180  ; =iofunc_attr_unlock
+080969b8: 0b 48      jsr	@r8  => CALL iofunc_attr_unlock
+080969ba: 09 00      nop
+080969bc: 0e d0      mov.l	0x80969f8,r0	! 80000000  ; =0x80000000
+080969be: 30 7f      add	#48,r15
+080969c0: 26 4f      lds.l	@r15+,pr
+080969c2: f6 69      mov.l	@r15+,r9
+080969c4: 0b 00      rts
+080969c6: f6 68      mov.l	@r15+,r8
+080969c8: 0c d0      mov.l	0x80969fc,r0	! 8045650  ; =MsgError
+080969ca: 92 64      mov.l	@r9,r4
+080969cc: 09 d9      mov.l	0x80969f4,r9	! 8045180  ; =iofunc_attr_unlock
+080969ce: 0b 40      jsr	@r0  => CALL MsgError
+080969d0: 04 e5      mov	#4,r5
+080969d2: 0b 49      jsr	@r9  => CALL iofunc_attr_unlock
+080969d4: 82 64      mov.l	@r8,r4
+080969d6: 08 d0      mov.l	0x80969f8,r0	! 80000000  ; =0x80000000
+080969d8: 30 7f      add	#48,r15
+080969da: 26 4f      lds.l	@r15+,pr
+080969dc: f6 69      mov.l	@r15+,r9
+080969de: 0b 00      rts
+080969e0: f6 68      mov.l	@r15+,r8
+080969e2: 09 00      nop
+080969e4: 10 76      add	#16,r6
+080969e6: 07 08      mul.l	r0,r8
+080969e8: f0 60      mov.b	@r15,r0
+080969ea: 0b 08      .word 0x080b
+080969ec: b0 4c      .word 0x4cb0
+080969ee: 04 08      mov.b	r0,@(r0,r8)
+080969f0: 60 4b      .word 0x4b60
+080969f2: 04 08      mov.b	r0,@(r0,r8)
+080969f4: 80 51      mov.l	@(0,r8),r1
+080969f6: 04 08      mov.b	r0,@(r0,r8)
+080969f8: 00 00      .word 0x0000
+080969fa: 00 80      mov.b	r0,@(0,r0)
+080969fc: 50 56      mov.l	@(0,r5),r6
+080969fe: 04 08      mov.b	r0,@(r0,r8)
+
+=== ndr nameTree_read (0x80974fc) (0x80974fc..0x8097600) ===
+080974fc: 86 2f      mov.l	r8,@-r15
+080974fe: 68 26      tst	r6,r6
+08097500: 96 2f      mov.l	r9,@-r15
+08097502: 43 68      mov	r4,r8
+08097504: a6 2f      mov.l	r10,@-r15
+08097506: b6 2f      mov.l	r11,@-r15
+08097508: 73 6b      mov	r7,r11
+0809750a: c6 2f      mov.l	r12,@-r15
+0809750c: d6 2f      mov.l	r13,@-r15
+0809750e: e6 2f      mov.l	r14,@-r15
+08097510: 53 6e      mov	r5,r14
+08097512: 22 4f      sts.l	pr,@-r15
+08097514: e8 7f      add	#-24,r15
+08097516: fe 50      mov.l	@(56,r15),r0
+08097518: 64 1f      mov.l	r6,@(16,r15)
+0809751a: 4e 8d      bt.s	0x80975ba
+0809751c: 05 1f      mov.l	r0,@(20,r15)
+0809751e: 46 51      mov.l	@(24,r4),r1
+08097520: 18 21      tst	r1,r1
+08097522: 4b 8d      bt.s	0x80975bc
+08097524: ff e0      mov	#-1,r0
+08097526: f5 52      mov.l	@(20,r15),r2
+08097528: 00 e3      mov	#0,r3
+0809752a: 7c 72      add	#124,r2
+0809752c: 34 12      mov.l	r3,@(16,r2)
+0809752e: ff 50      mov.l	@(60,r15),r0
+08097530: 01 88      cmp/eq	#1,r0
+08097532: 01 8b      bf	0x8097538
+08097534: a9 a0      bra	0x809768a
+08097536: 47 54      mov.l	@(28,r4),r4
+08097538: 86 54      mov.l	@(24,r8),r4
+0809753a: 42 6a      mov.l	@r4,r10
+0809753c: a8 59      mov.l	@(32,r10),r9
+0809753e: 0b 49      jsr	@r9
+08097540: 81 55      mov.l	@(4,r8),r5
+08097542: 5c d7      mov.l	0x80976b4,r7  ; =0x804b280
+08097544: 03 65      mov	r0,r5
+08097546: 0b 47      jsr	@r7  => CALL 0x804b280
+08097548: f3 64      mov	r15,r4
+0809754a: ff 50      mov.l	@(60,r15),r0
+0809754c: 01 88      cmp/eq	#1,r0
+0809754e: 01 8b      bf	0x8097554
+08097550: 94 a0      bra	0x809767c
+08097552: 87 54      mov.l	@(28,r8),r4
+08097554: f5 5d      mov.l	@(20,r15),r13
+08097556: 40 7d      add	#64,r13
+08097558: dd 54      mov.l	@(52,r13),r4
+0809755a: 48 24      tst	r4,r4
+0809755c: 38 8f      bf.s	0x80975d0
+0809755e: f3 64      mov	r15,r4
+08097560: 55 d9      mov.l	0x80976b8,r9  ; =0x804a878
+08097562: 0b 49      jsr	@r9  => CALL 0x804a878
+08097564: b3 68      mov	r11,r8
+08097566: e8 30      sub	r14,r0
+08097568: b7 30      cmp/gt	r11,r0
+0809756a: 01 89      bt	0x8097570
+0809756c: 81 a0      bra	0x8097672
+0809756e: 09 00      nop
+08097570: f8 7f      add	#-8,r15
+08097572: 4b e4      mov	#75,r4
+08097574: b2 2f      mov.l	r11,@r15
+08097576: 03 e5      mov	#3,r5
+08097578: 50 db      mov.l	0x80976bc,r11  ; =0x8077610
+0809757a: 83 67      mov	r8,r7
+0809757c: 50 d6      mov.l	0x80976c0,r6  ; 'CIDNode::read: %d of %d, offset: %d '
+0809757e: 0b 4b      jsr	@r11  => CALL 0x8077610
+08097580: e1 1f      mov.l	r14,@(4,r15)
+08097582: 15 48      cmp/pl	r8
+08097584: 02 8d      bt.s	0x809758c
+08097586: 08 7f      add	#8,r15
+08097588: 86 a0      bra	0x8097698
+0809758a: 09 00      nop
+0809758c: 4d d9      mov.l	0x80976c4,r9  ; =0x804a530
+0809758e: 0b 49      jsr	@r9  => CALL 0x804a530
+08097590: f3 64      mov	r15,r4
+08097592: 03 65      mov	r0,r5
+08097594: 4c d0      mov.l	0x80976c8,r0  ; =memcpy
+08097596: f4 54      mov.l	@(16,r15),r4
+08097598: ec 35      add	r14,r5
+0809759a: 0b 40      jsr	@r0  => CALL memcpy
+0809759c: 83 66      mov	r8,r6
+0809759e: 4b d1      mov.l	0x80976cc,r1  ; =0x804a558
+080975a0: 0b 41      jsr	@r1  => CALL 0x804a558
+080975a2: f3 64      mov	r15,r4
+080975a4: 83 60      mov	r8,r0
+080975a6: 18 7f      add	#24,r15
+080975a8: 26 4f      lds.l	@r15+,pr
+080975aa: f6 6e      mov.l	@r15+,r14
+080975ac: f6 6d      mov.l	@r15+,r13
+080975ae: f6 6c      mov.l	@r15+,r12
+080975b0: f6 6b      mov.l	@r15+,r11
+080975b2: f6 6a      mov.l	@r15+,r10
+080975b4: f6 69      mov.l	@r15+,r9
+080975b6: 0b 00      rts
+080975b8: f6 68      mov.l	@r15+,r8
+080975ba: ff e0      mov	#-1,r0
+080975bc: 18 7f      add	#24,r15
+080975be: 26 4f      lds.l	@r15+,pr
+080975c0: f6 6e      mov.l	@r15+,r14
+080975c2: f6 6d      mov.l	@r15+,r13
+080975c4: f6 6c      mov.l	@r15+,r12
+080975c6: f6 6b      mov.l	@r15+,r11
+080975c8: f6 6a      mov.l	@r15+,r10
+080975ca: f6 69      mov.l	@r15+,r9
+080975cc: 0b 00      rts
+080975ce: f6 68      mov.l	@r15+,r8
+080975d0: 39 d8      mov.l	0x80976b8,r8  ; =0x804a878
+080975d2: 0b 48      jsr	@r8  => CALL 0x804a878
+080975d4: f3 64      mov	r15,r4
+080975d6: 3e d5      mov.l	0x80976d0,r5  ; =0x55555556
+080975d8: e3 67      mov	r14,r7
+080975da: 00 47      shll	r7
+080975dc: b3 63      mov	r11,r3
+080975de: 5d 3e      dmuls.l	r5,r14
+080975e0: 7a 37      subc	r7,r7
+080975e2: 03 69      mov	r0,r9
+080975e4: 00 43      shll	r3
+080975e6: 0a 08      sts	mach,r8
+080975e8: 5d 3b      dmuls.l	r5,r11
+080975ea: 3a 33      subc	r3,r3
+080975ec: 78 38      sub	r7,r8
+080975ee: 0a 02      sts	mach,r2
+080975f0: 88 39      sub	r8,r9
+080975f2: 38 32      sub	r3,r2
+080975f4: 27 39      cmp/gt	r2,r9
+080975f6: 3a 89      bt	0x809766e
+080975f8: 32 dc      mov.l	0x80976c4,r12  ; =0x804a530
+080975fa: 0b 4c      jsr	@r12  => CALL 0x804a530
+080975fc: f3 64      mov	r15,r4
+080975fe: 03 65      mov	r0,r5
+
+=== ndr hfs_10_3dacc math (0x80621e0..0x8062424) (0x80621e0..0x8062424) ===
+080621e0: 73 65      mov	r7,r5
+080621e2: ec 92      mov.w	0x80623be,r2	! bc  ; =188 (0xbc)
+080621e4: 43 68      mov	r4,r8
+080621e6: 2c 38      add	r2,r8
+080621e8: 81 50      mov.l	@(4,r8),r0
+080621ea: 08 20      tst	r0,r0
+080621ec: 02 8f      bf.s	0x80621f4
+080621ee: 63 65      mov	r6,r5
+080621f0: 1f a1      bra	0x8062432
+080621f2: 09 00      nop
+080621f4: 78 d0      mov.l	0x80623d8,r0	! 804478c  ; =memcpy
+080621f6: e3 91      mov.w	0x80623c0,r1	! 120  ; =288 (0x120)
+080621f8: 0e e6      mov	#14,r6
+080621fa: 0b 40      jsr	@r0  => CALL memcpy
+080621fc: 1c 34      add	r1,r4
+080621fe: e0 90      mov.w	0x80623c2,r0	! 144  ; =324 (0x144)
+08062200: 00 e7      mov	#0,r7
+08062202: 8b 5a      mov.l	@(44,r8),r10
+08062204: a6 09      mov.l	r10,@(r0,r9)
+08062206: 04 70      add	#4,r0
+08062208: 74 09      mov.b	r7,@(r0,r9)
+0806220a: 01 70      add	#1,r0
+0806220c: 74 09      mov.b	r7,@(r0,r9)
+0806220e: e3 70      add	#-29,r0
+08062210: 9d 06      mov.w	@(r0,r9),r6
+08062212: 1e 70      add	#30,r0
+08062214: 65 09      mov.w	r6,@(r0,r9)
+08062216: f6 70      add	#-10,r0
+08062218: 9d 03      mov.w	@(r0,r9),r3
+0806221a: 6d 65      extu.w	r6,r5
+0806221c: 3d 64      extu.w	r3,r4
+0806221e: 53 63      mov	r5,r3
+08062220: 46 35      cmp/hi	r4,r5
+08062222: 02 8d      bt.s	0x806222a
+08062224: 48 33      sub	r4,r3
+08062226: 6d d8      mov.l	0x80623dc,r8	! 10000  ; =0x10000
+08062228: 8c 33      add	r8,r3
+0806222a: 6d d4      mov.l	0x80623e0,r4	! 80bb620  ; =__fpscr_values
+0806222c: ca 90      mov.w	0x80623c4,r0	! c4  ; =196 (0xc4)
+0806222e: ca 96      mov.w	0x80623c6,r6	! fc  ; =252 (0xfc)
+08062230: 66 44      lds.l	@r4+,fpscr
+08062232: 9c 36      add	r9,r6
+08062234: 9e 07      mov.l	@(r0,r9),r7
+08062236: 69 52      mov.l	@(36,r6),r2
+08062238: 6e 55      mov.l	@(56,r6),r5
+0806223a: 01 47      shlr	r7
+0806223c: 5a 47      lds	r7,fpul
+0806223e: fc 74      add	#-4,r4
+08062240: 58 32      sub	r5,r2
+08062242: 0d f0      fsts	fpul,fr0
+08062244: 04 74      add	#4,r4
+08062246: 5a 42      lds	r2,fpul
+08062248: 2d f4      float	fpul,fr4
+0806224a: 5a 43      lds	r3,fpul
+0806224c: 66 44      lds.l	@r4+,fpscr
+0806224e: 11 43      cmp/pz	r3
+08062250: 02 8d      bt.s	0x8062258
+08062252: 2d f6      float	fpul,fr6
+08062254: 3c a2      bra	0x80626d0
+08062256: 09 00      nop
+08062258: bd f6      fcnvds	dr6,fpul
+0806225a: 61 da      mov.l	0x80623e0,r10	! 80bb620  ; =__fpscr_values
+0806225c: 60 d1      mov.l	0x80623e0,r1	! 80bb620  ; =__fpscr_values
+0806225e: b3 90      mov.w	0x80623c8,r0	! c8  ; =200 (0xc8)
+08062260: 0d f7      fsts	fpul,fr7
+08062262: 66 4a      lds.l	@r10+,fpscr
+08062264: 1d f0      flds	fr0,fpul
+08062266: fc 7a      add	#-4,r10
+08062268: 73 f4      fdiv	fr7,fr4
+0806226a: 04 7a      add	#4,r10
+0806226c: 66 4a      lds.l	@r10+,fpscr
+0806226e: 2d f6      float	fpul,fr6
+08062270: bd f6      fcnvds	dr6,fpul
+08062272: 0d f5      fsts	fpul,fr5
+08062274: 66 41      lds.l	@r1+,fpscr
+08062276: 51 f4      fsub	fr5,fr4
+08062278: 96 f3      fmov	@(r0,r9),fr3
+0806227a: 5a c7      mova	0x80623e4,r0
+0806227c: 09 f1      fmov	@r0+,fr1
+0806227e: 4c f2      fmov	fr4,fr2
+08062280: 32 f2      fmul	fr3,fr2
+08062282: 25 f1      fcmp/gt	fr2,fr1
+08062284: 02 8f      bf.s	0x806228c
+08062286: fc 71      add	#-4,r1
+08062288: b8 a1      bra	0x80625fc
+0806228a: 11 43      cmp/pz	r3
+0806228c: 04 71      add	#4,r1
+0806228e: 54 d5      mov.l	0x80623e0,r5	! 80bb620  ; =__fpscr_values
+08062290: 66 41      lds.l	@r1+,fpscr
+08062292: 98 9a      mov.w	0x80623c6,r10	! fc  ; =252 (0xfc)
+08062294: 11 43      cmp/pz	r3
+08062296: 9c 3a      add	r9,r10
+08062298: 09 f5      fmov	@r0+,fr5
+0806229a: 09 f4      fmov	@r0+,fr4
+0806229c: 1d f2      flds	fr2,fpul
+0806229e: ad f8      fcnvsd	fpul,dr8
+080622a0: 93 90      mov.w	0x80623ca,r0	! 14c  ; =332 (0x14c)
+080622a2: 40 f8      fadd	fr4,fr8
+080622a4: 3d f8      ftrc	fr8,fpul
+080622a6: 5a 01      sts	fpul,r1
+080622a8: 16 09      mov.l	r1,@(r0,r9)
+080622aa: 66 45      lds.l	@r5+,fpscr
+080622ac: aa 56      mov.l	@(40,r10),r6
+080622ae: af 57      mov.l	@(60,r10),r7
+080622b0: fc 75      add	#-4,r5
+080622b2: 78 36      sub	r7,r6
+080622b4: 5a 46      lds	r6,fpul
+080622b6: 04 75      add	#4,r5
+080622b8: 2d f4      float	fpul,fr4
+080622ba: 5a 43      lds	r3,fpul
+080622bc: 66 45      lds.l	@r5+,fpscr
+080622be: 02 8d      bt.s	0x80622c6
+080622c0: 2d f6      float	fpul,fr6
+080622c2: ba a1      bra	0x806263a
+080622c4: 09 00      nop
+080622c6: bd f6      fcnvds	dr6,fpul
+080622c8: 45 d1      mov.l	0x80623e0,r1	! 80bb620  ; =__fpscr_values
+080622ca: 7d 90      mov.w	0x80623c8,r0	! c8  ; =200 (0xc8)
+080622cc: 0d f5      fsts	fpul,fr5
+080622ce: 66 41      lds.l	@r1+,fpscr
+080622d0: 1d f0      flds	fr0,fpul
+080622d2: fc 71      add	#-4,r1
+080622d4: 53 f4      fdiv	fr5,fr4
+080622d6: 04 71      add	#4,r1
+080622d8: 66 41      lds.l	@r1+,fpscr
+080622da: 41 d1      mov.l	0x80623e0,r1	! 80bb620  ; =__fpscr_values
+080622dc: 2d f6      float	fpul,fr6
+080622de: bd f6      fcnvds	dr6,fpul
+080622e0: 0d f3      fsts	fpul,fr3
+080622e2: 66 41      lds.l	@r1+,fpscr
+080622e4: 31 f4      fsub	fr3,fr4
+080622e6: 96 f1      fmov	@(r0,r9),fr1
+080622e8: 3e c7      mova	0x80623e4,r0
+080622ea: 09 fb      fmov	@r0+,fr11
+080622ec: 4c f2      fmov	fr4,fr2
+080622ee: 12 f2      fmul	fr1,fr2
+080622f0: 25 fb      fcmp/gt	fr2,fr11
+080622f2: 02 8f      bf.s	0x80622fa
+080622f4: fc 71      add	#-4,r1
+080622f6: 39 a1      bra	0x806256c
+080622f8: 93 67      mov	r9,r7
+080622fa: 04 71      add	#4,r1
+080622fc: 38 d6      mov.l	0x80623e0,r6	! 80bb620  ; =__fpscr_values
+080622fe: 66 41      lds.l	@r1+,fpscr
+08062300: 93 67      mov	r9,r7
+08062302: 11 43      cmp/pz	r3
+08062304: 09 f5      fmov	@r0+,fr5
+08062306: 09 f4      fmov	@r0+,fr4
+08062308: 1d f2      flds	fr2,fpul
+0806230a: ad fa      fcnvsd	fpul,dr10
+0806230c: 5e 90      mov.w	0x80623cc,r0	! 150  ; =336 (0x150)
+0806230e: 40 fa      fadd	fr4,fr10
+08062310: 3d fa      ftrc	fr10,fpul
+08062312: 5a 08      sts	fpul,r8
+08062314: 86 09      mov.l	r8,@(r0,r9)
+08062316: 5a 98      mov.w	0x80623ce,r8	! 13c  ; =316 (0x13c)
+08062318: 66 46      lds.l	@r6+,fpscr
+0806231a: 59 90      mov.w	0x80623d0,r0	! 128  ; =296 (0x128)
+0806231c: 8c 37      add	r8,r7
+0806231e: 70 51      mov.l	@(0,r7),r1
+08062320: 9e 0a      mov.l	@(r0,r9),r10
+08062322: fc 76      add	#-4,r6
+08062324: 18 3a      sub	r1,r10
+08062326: 5a 4a      lds	r10,fpul
+08062328: 04 76      add	#4,r6
+0806232a: 2d f4      float	fpul,fr4
+0806232c: 5a 43      lds	r3,fpul
+0806232e: 66 46      lds.l	@r6+,fpscr
+08062330: 02 8d      bt.s	0x8062338
+08062332: 2d f6      float	fpul,fr6
+08062334: 3b a1      bra	0x80625ae
+08062336: 09 00      nop
+08062338: bd f6      fcnvds	dr6,fpul
+0806233a: 29 d3      mov.l	0x80623e0,r3	! 80bb620  ; =__fpscr_values
+0806233c: 28 d1      mov.l	0x80623e0,r1	! 80bb620  ; =__fpscr_values
+0806233e: 43 90      mov.w	0x80623c8,r0	! c8  ; =200 (0xc8)
+08062340: 0d f1      fsts	fpul,fr1
+08062342: 66 43      lds.l	@r3+,fpscr
+08062344: 1d f0      flds	fr0,fpul
+08062346: fc 73      add	#-4,r3
+08062348: 13 f4      fdiv	fr1,fr4
+0806234a: 04 73      add	#4,r3
+0806234c: 66 43      lds.l	@r3+,fpscr
+0806234e: 2d f6      float	fpul,fr6
+08062350: bd f6      fcnvds	dr6,fpul
+08062352: 0d fb      fsts	fpul,fr11
+08062354: 66 41      lds.l	@r1+,fpscr
+08062356: b1 f4      fsub	fr11,fr4
+08062358: 96 f9      fmov	@(r0,r9),fr9
+0806235a: 22 c7      mova	0x80623e4,r0
+0806235c: 09 f0      fmov	@r0+,fr0
+0806235e: 4c f2      fmov	fr4,fr2
+08062360: 92 f2      fmul	fr9,fr2
+08062362: 25 f0      fcmp/gt	fr2,fr0
+08062364: 02 8f      bf.s	0x806236c
+08062366: fc 71      add	#-4,r1
+08062368: f1 a0      bra	0x806254e
+0806236a: 2c f3      fmov	fr2,fr3
+0806236c: 04 71      add	#4,r1
+0806236e: 66 41      lds.l	@r1+,fpscr
+08062370: 1d f2      flds	fr2,fpul
+08062372: ad f2      fcnvsd	fpul,dr2
+08062374: 09 f5      fmov	@r0+,fr5
+08062376: 09 f4      fmov	@r0+,fr4
+08062378: 40 f2      fadd	fr4,fr2
+0806237a: 3d f2      ftrc	fr2,fpul
+0806237c: 5a 04      sts	fpul,r4
+0806237e: 46 17      mov.l	r4,@(24,r7)
+08062380: 15 da      mov.l	0x80623d8,r10	! 804478c  ; =memcpy
+08062382: 93 64      mov	r9,r4
+08062384: 25 96      mov.w	0x80623d2,r6	! 130  ; =304 (0x130)
+08062386: 93 65      mov	r9,r5
+08062388: 19 d8      mov.l	0x80623f0,r8	! 806a424  ; =0x806a424
+0806238a: 6c 34      add	r6,r4
+0806238c: ec 76      add	#-20,r6
+0806238e: 6c 35      add	r6,r5
+08062390: 0b 4a      jsr	@r10  => CALL memcpy
+08062392: 14 e6      mov	#20,r6
+08062394: 00 e2      mov	#0,r2
+08062396: f3 64      mov	r15,r4
+08062398: 21 2f      mov.w	r2,@r15
+0806239a: 02 e6      mov	#2,r6
+0806239c: b3 65      mov	r11,r5
+0806239e: 0b 4a      jsr	@r10  => CALL memcpy
+080623a0: 0e 75      add	#14,r5
+080623a2: 14 db      mov.l	0x80623f4,r11	! 806954c  ; =0x806954c
+080623a4: 0b 4b      jsr	@r11  => CALL 0x806954c
+080623a6: f8 7f      add	#-8,r15
+080623a8: 14 94      mov.w	0x80623d4,r4	! e8  ; =232 (0xe8)
+080623aa: 03 63      mov	r0,r3
+080623ac: 93 60      mov	r9,r0
+080623ae: 03 e5      mov	#3,r5
+080623b0: 4e 07      mov.l	@(r0,r4),r7
+080623b2: 5c 74      add	#92,r4
+080623b4: 9c 34      add	r9,r4
+080623b6: 14 e0      mov	#20,r0
+080623b8: 42 2f      mov.l	r4,@r15
+080623ba: 1d a0      bra	0x80623f8
+080623bc: 0b e6      mov	#11,r6
+080623be: bc 00      mov.b	@(r0,r11),r0
+080623c0: 20 01      .word 0x0120
+080623c2: 44 01      mov.b	r4,@(r0,r1)
+080623c4: c4 00      mov.b	r12,@(r0,r0)
+080623c6: fc 00      mov.b	@(r0,r15),r0
+080623c8: c8 00      .word 0x00c8
+080623ca: 4c 01      mov.b	@(r0,r4),r1
+080623cc: 50 01      .word 0x0150
+080623ce: 3c 01      mov.b	@(r0,r3),r1
+080623d0: 28 01      .word 0x0128
+080623d2: 30 01      .word 0x0130
+080623d4: e8 00      .word 0x00e8
+080623d6: 09 00      nop
+080623d8: 8c 47      shad	r8,r7
+080623da: 04 08      mov.b	r0,@(r0,r8)
+080623dc: 00 00      .word 0x0000
+080623de: 01 00      .word 0x0001
+080623e0: 20 b6      bsr	0x8063024
+080623e2: 0b 08      .word 0x080b
+080623ec: 00 00      .word 0x0000
+080623ee: e0 3f      cmp/eq	r14,r15
+080623f0: 24 a4      bra	0x8062c3c
+080623f2: 06 08      mov.l	r0,@(r0,r8)
+080623f4: 4c 95      mov.w	0x8062490,r5  ; =-24359 (0xa0d9)
+080623f6: 06 08      mov.l	r0,@(r0,r8)
+080623f8: 33 64      mov	r3,r4
+080623fa: 0b 48      jsr	@r8  => CALL 0x806a424
+080623fc: 01 1f      mov.l	r0,@(4,r15)
+080623fe: 92 61      mov.l	@r9,r1
+08062400: 93 64      mov	r9,r4
+08062402: 40 71      add	#64,r1
+08062404: 16 5a      mov.l	@(24,r1),r10
+08062406: 0b 4a      jsr	@r10  => CALL memcpy
+08062408: 08 7f      add	#8,r15
+0806240a: 92 67      mov.l	@r9,r7
+0806240c: 93 64      mov	r9,r4
+0806240e: 6f d6      mov.l	0x80625cc,r6  ; =0x21009
+08062410: 7d 5b      mov.l	@(52,r7),r11
+08062412: 0b 4b      jsr	@r11  => CALL 0x806954c
+08062414: 93 65      mov	r9,r5
+08062416: d0 9a      mov.w	0x80625ba,r10  ; =188 (0xbc)
+08062418: 93 60      mov	r9,r0
+0806241a: ac 30      add	r10,r0
+0806241c: 09 59      mov.l	@(36,r0),r9
+0806241e: 01 79      add	#1,r9
+08062420: 99 10      mov.l	r9,@(36,r0)
+08062422: 00 e0      mov	#0,r0
+
+=== ndr hfs_0f_temp (0x8061aa0..0x8061c40) (0x8061aa0..0x8061c40) ===
+08061aa0: 0c 01      mov.b	@(r0,r0),r1
+08061aa2: 1c 01      mov.b	@(r0,r1),r1
+08061aa4: 30 01      .word 0x0130
+08061aa6: 44 01      mov.b	r4,@(r0,r1)
+08061aa8: 58 01      .word 0x0158
+08061aaa: a4 01      mov.b	r10,@(r0,r1)
+08061aac: ac 01      mov.b	@(r0,r10),r1
+08061aae: 09 00      nop
+08061ab0: a4 a2      bra	0x8061ffc
+08061ab2: 04 08      mov.b	r0,@(r0,r8)
+08061ab4: 00 00      .word 0x0000
+08061ab6: 00 00      .word 0x0000
+08061ab8: 80 c5      mov.w	@(256,gbr),r0
+08061aba: 04 08      mov.b	r0,@(r0,r8)
+08061abc: f0 96      mov.w	0x8061ca0,r6  ; =21435 (0x53bb)
+08061abe: 0a 08      sts	mach,r8
+08061ac0: 88 82      .word 0x8288
+08061ac2: 04 08      mov.b	r0,@(r0,r8)
+08061ac4: 1b 02      .word 0x021b
+08061ac6: 02 00      stc	sr,r0
+08061ac8: 5e aa      bra	0x8060f88
+08061aca: 04 08      mov.b	r0,@(r0,r8)
+08061acc: 5f 02      mac.l	@r5+,@r2+
+08061ace: 02 00      stc	sr,r0
+08061ad0: e8 53      mov.l	@(32,r14),r3
+08061ad2: 04 08      mov.b	r0,@(r0,r8)
+08061ad4: 07 d0      mov.l	0x8061af4,r0	! 804a558  ; =0x804a558
+08061ad6: 86 2f      mov.l	r8,@-r15
+08061ad8: 43 68      mov	r4,r8
+08061ada: 07 d3      mov.l	0x8061af8,r3	! 80a96f0  ; =0x80a96f0
+08061adc: 09 92      mov.w	0x8061af2,r2	! f0  ; =240 (0xf0)
+08061ade: 22 4f      sts.l	pr,@-r15
+08061ae0: 32 24      mov.l	r3,@r4
+08061ae2: 0b 40      jsr	@r0  => CALL 0x804a558
+08061ae4: 2c 34      add	r2,r4
+08061ae6: 05 d1      mov.l	0x8061afc,r1	! 804a1e0  ; =0x804a1e0
+08061ae8: 0b 41      jsr	@r1  => CALL 0x804a1e0
+08061aea: 83 64      mov	r8,r4
+08061aec: 26 4f      lds.l	@r15+,pr
+08061aee: 0b 00      rts
+08061af0: f6 68      mov.l	@r15+,r8
+08061af2: f0 00      .word 0x00f0
+08061af4: 58 a5      bra	0x80625a8
+08061af6: 04 08      mov.b	r0,@(r0,r8)
+08061af8: f0 96      mov.w	0x8061cdc,r6  ; =25731 (0x6483)
+08061afa: 0a 08      sts	mach,r8
+08061afc: e0 a1      bra	0x8061ec0
+08061afe: 04 08      mov.b	r0,@(r0,r8)
+08061b00: 86 2f      mov.l	r8,@-r15
+08061b02: 43 68      mov	r4,r8
+08061b04: 08 d2      mov.l	0x8061b28,r2	! 804a558  ; =0x804a558
+08061b06: 09 d4      mov.l	0x8061b2c,r4	! 80a96f0  ; =0x80a96f0
+08061b08: 0c 93      mov.w	0x8061b24,r3	! f0  ; =240 (0xf0)
+08061b0a: 22 4f      sts.l	pr,@-r15
+08061b0c: 42 28      mov.l	r4,@r8
+08061b0e: 83 64      mov	r8,r4
+08061b10: 0b 42      jsr	@r2  => CALL 0x804a558
+08061b12: 3c 34      add	r3,r4
+08061b14: 06 d0      mov.l	0x8061b30,r0	! 804a1e0  ; =0x804a1e0
+08061b16: 0b 40      jsr	@r0  => CALL 0x804a1e0
+08061b18: 83 64      mov	r8,r4
+08061b1a: 26 4f      lds.l	@r15+,pr
+08061b1c: 05 d1      mov.l	0x8061b34,r1	! 8091438  ; =_ZdlPv
+08061b1e: 83 64      mov	r8,r4
+08061b20: 2b 41      jmp	@r1
+08061b22: f6 68      mov.l	@r15+,r8
+08061b24: f0 00      .word 0x00f0
+08061b26: 09 00      nop
+08061b28: 58 a5      bra	0x80625dc
+08061b2a: 04 08      mov.b	r0,@(r0,r8)
+08061b2c: f0 96      mov.w	0x8061d10,r6  ; =12166 (0x2f86)
+08061b2e: 0a 08      sts	mach,r8
+08061b30: e0 a1      bra	0x8061ef4
+08061b32: 04 08      mov.b	r0,@(r0,r8)
+08061b34: 38 14      mov.l	r3,@(32,r4)
+08061b36: 09 08      .word 0x0809
+08061b38: 86 2f      mov.l	r8,@-r15
+08061b3a: 20 e2      mov	#32,r2
+08061b3c: 96 2f      mov.l	r9,@-r15
+08061b3e: 73 60      mov	r7,r0
+08061b40: a6 2f      mov.l	r10,@-r15
+08061b42: 10 88      cmp/eq	#16,r0
+08061b44: b6 2f      mov.l	r11,@-r15
+08061b46: 43 68      mov	r4,r8
+08061b48: c6 2f      mov.l	r12,@-r15
+08061b4a: 00 ec      mov	#0,r12
+08061b4c: d6 2f      mov.l	r13,@-r15
+08061b4e: 63 6d      mov	r6,r13
+08061b50: 22 4f      sts.l	pr,@-r15
+08061b52: fc 7f      add	#-4,r15
+08061b54: fc 32      add	r15,r2
+08061b56: 20 61      mov.b	@r2,r1
+08061b58: c1 2f      mov.w	r12,@r15
+08061b5a: 52 8f      bf.s	0x8061c02
+08061b5c: 1c 6b      extu.b	r1,r11
+08061b5e: 3d da      mov.l	0x8061c54,r10  ; =memcpy
+08061b60: 63 65      mov	r6,r5
+08061b62: f3 64      mov	r15,r4
+08061b64: 10 75      add	#16,r5
+08061b66: 0b 4a      jsr	@r10  => CALL memcpy
+08061b68: 02 e6      mov	#2,r6
+08061b6a: 6e 90      mov.w	0x8061c4a,r0  ; =232 (0xe8)
+08061b6c: b3 67      mov	r11,r7
+08061b6e: 01 47      shlr	r7
+08061b70: 01 e2      mov	#1,r2
+08061b72: 8e 01      mov.l	@(r0,r8),r1
+08061b74: 79 22      and	r7,r2
+08061b76: 69 90      mov.w	0x8061c4c,r0  ; =428 (0x1ac)
+08061b78: 28 22      tst	r2,r2
+08061b7a: 16 08      mov.l	r1,@(r0,r8)
+08061b7c: 05 70      add	#5,r0
+08061b7e: 2c 8f      bf.s	0x8061bda
+08061b80: c4 08      mov.b	r12,@(r0,r8)
+08061b82: 64 90      mov.w	0x8061c4e,r0  ; =432 (0x1b0)
+08061b84: 03 eb      mov	#3,r11
+08061b86: b4 08      mov.b	r11,@(r0,r8)
+08061b88: 02 70      add	#2,r0
+08061b8a: 24 08      mov.b	r2,@(r0,r8)
+08061b8c: 32 d9      mov.l	0x8061c58,r9  ; =0x806954c
+08061b8e: 33 dd      mov.l	0x8061c5c,r13  ; =0x806a424
+08061b90: 0b 49      jsr	@r9  => CALL 0x806954c
+08061b92: f8 7f      add	#-8,r15
+08061b94: 59 95      mov.w	0x8061c4a,r5  ; =232 (0xe8)
+08061b96: 03 62      mov	r0,r2
+08061b98: 58 94      mov.w	0x8061c4c,r4  ; =428 (0x1ac)
+08061b9a: 08 e3      mov	#8,r3
+08061b9c: 83 60      mov	r8,r0
+08061b9e: 0a e6      mov	#10,r6
+08061ba0: 8c 34      add	r8,r4
+08061ba2: 5e 07      mov.l	@(r0,r5),r7
+08061ba4: 31 1f      mov.l	r3,@(4,r15)
+08061ba6: 03 e5      mov	#3,r5
+08061ba8: 42 2f      mov.l	r4,@r15
+08061baa: 0b 4d      jsr	@r13  => CALL 0x806a424
+08061bac: 23 64      mov	r2,r4
+08061bae: 82 6c      mov.l	@r8,r12
+08061bb0: 08 7f      add	#8,r15
+08061bb2: 40 7c      add	#64,r12
+08061bb4: c6 5a      mov.l	@(24,r12),r10
+08061bb6: 0b 4a      jsr	@r10  => CALL memcpy
+08061bb8: 83 64      mov	r8,r4
+08061bba: 82 61      mov.l	@r8,r1
+08061bbc: 83 64      mov	r8,r4
+08061bbe: 28 d6      mov.l	0x8061c60,r6  ; =0x21008
+08061bc0: 1d 57      mov.l	@(52,r1),r7
+08061bc2: 0b 47      jsr	@r7
+08061bc4: 83 65      mov	r8,r5
+08061bc6: 00 e0      mov	#0,r0
+08061bc8: 04 7f      add	#4,r15
+08061bca: 26 4f      lds.l	@r15+,pr
+08061bcc: f6 6d      mov.l	@r15+,r13
+08061bce: f6 6c      mov.l	@r15+,r12
+08061bd0: f6 6b      mov.l	@r15+,r11
+08061bd2: f6 6a      mov.l	@r15+,r10
+08061bd4: f6 69      mov.l	@r15+,r9
+08061bd6: 0b 00      rts
+08061bd8: f6 68      mov.l	@r15+,r8
+08061bda: 38 99      mov.w	0x8061c4e,r9  ; =432 (0x1b0)
+08061bdc: 83 65      mov	r8,r5
+08061bde: d3 64      mov	r13,r4
+08061be0: 00 e6      mov	#0,r6
+08061be2: 9c 35      add	r9,r5
+08061be4: 1f d3      mov.l	0x8061c64,r3  ; =0x66666667
+08061be6: 60 25      mov.b	r6,@r5
+08061be8: 02 74      add	#2,r4
+08061bea: 41 6d      mov.w	@r4,r13
+08061bec: 30 90      mov.w	0x8061c50,r0  ; =434 (0x1b2)
+08061bee: 05 7d      add	#5,r13
+08061bf0: 3d 3d      dmuls.l	r3,r13
+08061bf2: 0a 0c      sts	mach,r12
+08061bf4: 21 4c      shar	r12
+08061bf6: 21 4c      shar	r12
+08061bf8: 00 4d      shll	r13
+08061bfa: da 3d      subc	r13,r13
+08061bfc: d8 3c      sub	r13,r12
+08061bfe: c5 af      bra	0x8061b8c
+08061c00: c4 08      mov.b	r12,@(r0,r8)
+08061c02: 19 d9      mov.l	0x8061c68,r9  ; =0x80bc030
+08061c04: 0a e4      mov	#10,r4
+08061c06: 17 d8      mov.l	0x8061c64,r8  ; =0x66666667
+08061c08: 92 6b      mov.l	@r9,r11
+08061c0a: b3 67      mov	r11,r7
+08061c0c: 01 77      add	#1,r7
+08061c0e: 8d 37      dmuls.l	r8,r7
+08061c10: 73 66      mov	r7,r6
+08061c12: 0a 05      sts	mach,r5
+08061c14: 21 45      shar	r5
+08061c16: 21 45      shar	r5
+08061c18: 00 46      shll	r6
+08061c1a: 6a 36      subc	r6,r6
+08061c1c: 68 35      sub	r6,r5
+08061c1e: 47 05      mul.l	r4,r5
+08061c20: 1a 03      sts	macl,r3
+08061c22: 30 37      cmp/eq	r3,r7
+08061c24: 0a 8d      bt.s	0x8061c3c
+08061c26: 72 29      mov.l	r7,@r9
+08061c28: ff e0      mov	#-1,r0
+08061c2a: 04 7f      add	#4,r15
+08061c2c: 26 4f      lds.l	@r15+,pr
+08061c2e: f6 6d      mov.l	@r15+,r13
+08061c30: f6 6c      mov.l	@r15+,r12
+08061c32: f6 6b      mov.l	@r15+,r11
+08061c34: f6 6a      mov.l	@r15+,r10
+08061c36: f6 69      mov.l	@r15+,r9
+08061c38: 0b 00      rts
+08061c3a: f6 68      mov.l	@r15+,r8
+08061c3c: 03 65      mov	r0,r5
+08061c3e: 0b d0      mov.l	0x8061c6c,r0  ; =0x8047d24
+
+=== CicHighAsnRoot /dev/ndr client ===
+STR 0x83da39c /dev/ndr/notify: []
+STR 0x83da3ac /dev/ndr/cmd: []
+
+=== ndr double/float constants ===
+  0x80625e4: f32=1000 f64=4.798337591e-270 u64=0x804478c447a0000
+  0x80625ec: f32=0 f64=0.5 u64=0x3fe0000000000000
+  0x80625f4: f32=0 f64=4294967296 u64=0x41f0000000000000
+  0x8062728: f32=0 f64=0.5 u64=0x3fe0000000000000
+  0x8062730: f32=0 f64=4294967296 u64=0x41f0000000000000

@@ -1,0 +1,63 @@
+0x220 off=0x0b44                           parse=0x8cd375c  wire=[u16be, fn_8ce2778(r6=None,r7=None), fn_8ce27bc(r6=3,r7=None), fn_8ce2800(r6=3,r7=None), fn_8ce2844(r6=3,r7=None), fn_8ce2888(r6=3,r7=None), fn_8ce28cc(r6=15,r7=None)]
+      float: fadd fr0,fr8 () | fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0x221 off=0x0bdc                           parse=0x8cd397c  wire=[u16be]
+0x228 off=0x0e74                           parse=0x8cd4188  wire=[fn_8ce2a64(r6=None,r7=None)]
+0x22b off=0x0ff4                           parse=0x8cd4550  wire=[fn_8ce2b30(r6=None,r7=None)]
+0x22c off=0x1074                           parse=0x8cd4660  wire=[fn_8ce2b74(r6=None,r7=None)]
+0x22e off=0x1194                           parse=0x8cd4b7c  wire=[u16be, fn_8ce2dd8(r6=255,r7=None), fn_8ce2e1c(r6=None,r7=None)]
+0x22f off=0x121c                           parse=0x8cd4db0  wire=[fn_8ce2e60(r6=None,r7=None), u16[0..None], u16[0..None], fn_8ce2ea4(r6=None,r7=None)]
+      float: fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0x230 off=0x12a4                           parse=0x8cd4f6c  wire=[fn_8ce2ee8(r6=None,r7=None)]
+0x231 off=0x1324                           parse=0x8cd52ac  wire=[u16be, u8, u8, u8, u8, u8, u8, u8, u8]
+0x232 off=0x13ac                           parse=0x8cd5424  wire=[u16be, fn_8ce2f2c(r6=255,r7=None), fn_8ce2f70(r6=255,r7=None), fn_8ce2f70(r6=255,r7=None), fn_8ce2f70(r6=255,r7=None)]
+      float: fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0x500 off=0x18c8                           parse=0x8cd60b8  wire=[u16be, i16[-32768..32767], i16[-32768..32767]]
+0x501 off=0x194c                           parse=0x8cd61b0  wire=[i16[-2048..2047]]
+      float: fadd fr0,fr8 ()
+0x505 off=0x1a54                           parse=0x8cd64f4  wire=[u16be, i16[-32768..32767], fn_8ce3328(r6=None,r7=None), i16[-32768..32767]]
+0x620 off=0x1be8                           parse=0x8cd6a64  wire=[u16be, fn_8ce33dc(r6=None,r7=None), u16be]
+      float: fadd fr10,fr11 () | fmul fr5,fr1 () | fmul fr6,fr12 () | fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0x621 off=0x1c70                           parse=0x8cd6c18  wire=[u16be]
+      float: fmul fr1,fr10 ()
+0x622 off=0x1cf0                           parse=0x8cd6cd8  wire=[u16be]
+      float: fmul fr5,fr9 ()
+0x623 off=0x1d70                           parse=0x8cd6d98  wire=[u16be]
+      float: fmul fr9,fr8 ()
+0x624 off=0x1df0                           parse=0x8cd6e58  wire=[u16be]
+      float: fmul fr13,fr7 ()
+0x712 off=0x2120                           parse=0x8cd7848  wire=[u16be, i16[-32768..32767], i16[-32768..32767], i16[-32768..32767], i16[-32768..32767]]
+      float: fadd fr15,fr1 () | fdiv fr5,fr15 () | fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0xc02 off=0x263c                           parse=0x8cd8740  wire=[u16be, u16be, u16be, u16be]
+      float: fdiv fr5,fr15 () | fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0xc09 off=0x28b0                           parse=0x8cd8da0  wire=[u16be, u16be, u16be, u16be]
+      float: fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0xc73 off=0x3938                           parse=0x8cdd4f8  wire=[fn_8ce4dbc(r6=None,r7=None), fn_8ce4e00(r6=15,r7=None), fn_8ce4e44(r6=15,r7=None), fn_8ce4e88(r6=15,r7=None)]
+0xc74 off=0x39c4                           parse=0x8cdd5e8  wire=[fn_8ce4dbc(r6=None,r7=None), fn_8ce4e00(r6=15,r7=None), fn_8ce4e44(r6=15,r7=None), fn_8ce4e88(r6=15,r7=None)]
+0xc7a off=0x3b68                           parse=0x8cddf28  wire=[fn_8ce4fec(r6=None,r7=None), fn_8ce4fec(r6=15,r7=None), fn_8ce3dc8(r6=15,r7=None), fn_8ce3dc8(r6=None,r7=None), u16[0..None], u16[0..None]]
+      float: fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0xc7b off=0x3bf8                           parse=0x8cde0f8  wire=[u8, u8]
+      float: fdiv fr5,fr15 () | fdiv fr5,fr15 ()
+0xc77 off=0x3cf8                           parse=0x8cde4a4  wire=[fn_8ce5074(r6=None,r7=None), u8, u8, u8, u8]
+0xcb8 off=0x487c                           parse=0x8ce0328  wire=[u8, u8]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xcb9 off=0x48fc                           parse=0x8ce04a0  wire=[u8]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xcbe off=0x4b88                           parse=0x8ce0d40  wire=[u16be]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xcc2 off=0x4d0c                           parse=0x8ce118c  wire=[fn_8ce5894(r6=None,r7=None)]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xcc3 off=0x4d8c                           parse=0x8ce12f4  wire=[u16be]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xcc9 off=0x500c                           parse=0x8ce19f4  wire=[fn_8ce591c(r6=None,r7=None)]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 () | fmul fr5,fr15 (0.00859739)
+0xccb off=0x510c                           parse=0x8ce1cc4  wire=[i16[-32768..32767]]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 () | fadd fr0,fr8 () | fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xccc off=0x518c                           parse=0x8ce1e30  wire=[i16[-2048..2047]]
+      float: fadd fr0,fr8 () | fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xccd off=0x520c                           parse=0x8ce1f9c  wire=[fn_8ce59a4(r6=None,r7=None)]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xcce off=0x528c                           parse=0x8ce21f4  wire=[u8, u8, u8, u8]
+      float: fmul fr5,fr15 () | fmul fr5,fr15 ()
+0xccf off=0x530c                           parse=0x8ce2394  wire=[fn_8ce59e8(r6=None,r7=None)]
+
+=== Checking CCdsProperty converters (f32/f64 constants near GOT refs) ===
