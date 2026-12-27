@@ -6,13 +6,15 @@
 
 | 组件 | 二进制 / 产物 | 职责与权限 |
 | --- | --- | --- |
-| 后端守护进程 | `e84_telemetry_d`（SH-4 `28 KB`） | 独占 K-CAN / 只读 UDS 采集、解码、超时判定与 G-MAX 复位；**唯一**写端发布 POSIX 共享内存 `/dev/shmem/e84_telemetry_v1`（32-bit 原子 SeqLock，无 64-bit 原子依赖）。监听独立控制邮箱 `/dev/shmem/e84_telemetry_ctrl_v1`（`gmax_reset_seq`、`bus_mode_req_seq/val`）。 |
-| 前端宿主 | `e84_dash_ui`（SH-4 `281 KB`） | 以 **`PROT_READ`** 只读打开 `/dev/shmem/e84_telemetry_v1`；持有 `layermanager` / `libgf` 显示权（双缓冲 `prev_dl ∪ cur_dl` 与切主题全槽失效）、唯一一份 9 档抗锯齿字体图集（`199 KB`）与绘图服务表 `e84_host_api_t`、右侧 `364×416` BMW iDrive `OPTION` 抽屉菜单，以及插件管理器 `f1_theme_mgr`。 |
+| 后端守护进程 | `e84_telemetry_d` | 每个遥测通道只有一个写端（32-bit SeqLock）、一个独立控制邮箱。`e84_telemetry_v2` 供独立遥测使用；`e84_hmi_cache_v2` 供 Build 72 缓存补充显示。宿主可显式启用模拟遥测；PRD 尚无独立 `REAL_KCAN` 数据生产者。 |
+| 前端宿主 | `e84_dash_ui` | 只读映射遥测 SHM。独立遥测和 IOC 状态决定显示让权；QNX 生产入口在新鲜的非 R、PDC 页面关闭和新 `OPTION` 同时满足后才恢复。显示获准后才用缓存补齐公共快照。绘图、字体、抽屉和主题加载由宿主统一提供。 |
 | 主题插件 | `themes/*.so`（SH-4 单个 `6.1–8.5 KB`） | 仅导出单入口符号 `e84_theme_entry_v1()`，通过 `e84_host_api_t` 绘制；严禁直接访问 CAN/UDS/SHM/文件系统。支持运行时新增 `.so` 后经 `RESCAN` 无重启热加载；自动拒绝软链、损坏 ELF 与 ABI 不匹配插件并在 `PLUGIN HEALTH LIST` 记录原因；空目录自动回退内置 `00_builtin_fallback`。 |
 
-## 2. 11 项真实 K-CAN / UDS 数据字段
+## 2. 宿主验证中的 K-CAN / UDS 数据字段
 
 `rpm` (`0x0AA`)、`speed_kmh` (`0x1A0`)、`gear_mode/num` (`0x1D2`/`0x304`)、`torque_nm` (`0x0A8`)、`thr_pct` (`0x0AA`)、`brk_active` (`0x0A8`)、`steer_deg_x10` (`0x0C4`/`0x0C8`)、`g_lat/lon/total/max` (`0x2B3` + `0x0CE` 轮速回退)、`coolant` (`0x1D0`)、`oil` (`0x1D0`/`0x5805`)、`iat`（UDS `0x22 F40F`，`<= 1 Hz`）。
+
+这些是宿主解码器和测试使用的映射。E84 CIC 的 Build 72 缓存使用另一套 CPxyVehicle 映射；缓存心跳表示进程仍在读取，不代表 ECU 数据更新时间。PRD 当前无主动诊断传输。见 [本车固件与录包证据](E84_PARKING_HANDOFF.md#本车固件的被动遥测接口)。
 
 ## 3. iDrive 防误触交互（Option B）
 
@@ -22,5 +24,5 @@
 ## 4. SH-4A QNX 6.3.2 约束与独立运维
 
 - 所有可执行文件与 `.so` 均以 `-std=c99 -D_QNX_SOURCE -O2 -ml -m4a -matomic-model=hard-llcs -Wl,--hash-style=sysv` 构建，纯 `double`/整数运算，并通过 `deploy/audit_sh4_elf.sh` 强制校验 `fpchg == 0`、`LC_ALL=C` 与 SysV `.hash`。
-- 单主题更新使用 `deploy/install_theme.sh` 原子替换 `themes/<name>.so` 并触发 `RESCAN`，不重启 `e84_telemetry_d` 且不触碰原厂 NOR；双进程启动使用 `deploy/watchdog_boot_dual.sh`。
+- PRD 安装、启动、单主题更新和回滚见 [U 盘操作手册](../deploy/usb_pack/USB_DEPLOY_MANUAL.md)。宿主模拟器用 `instrument/deploy/watchdog_boot_dual.sh`。
 - 单进程兼容入口 `cic_host_vm` 与原 7 套回归测试完整保留。
