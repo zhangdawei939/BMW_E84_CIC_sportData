@@ -35,5 +35,7 @@ e84-stage1-ui/
 - `STAGE1_UI.LOG`：系统版本（`QNX 6.3.2 HB_SH7785`）、`w x h`、`window16`、`STAGE1_LMGR_OPEN`、`frames`、`close_rc` 与退出码。
 
 ## 当前验证状态
-- **已验证**：QEMU Build 72（原厂 `io-display` + `layermanager` + `HmiMain`）运行 10.079 秒提交 92 帧，`close_rc=0 rc=0`，退出后与原厂画面逐像素一致。
-- **待验证**：真车出图、`window16` 行为与真车插盘自动触发调用。
+- **已验证（QEMU）**：QEMU Build 72（原厂 `io-display` + `layermanager` + `HmiMain`）运行 10.079 秒提交 92 帧，`close_rc=0 rc=0`，退出后与原厂画面逐像素一致。
+- **已验证（真车）**：驻车插盘后车机自动解码执行根目录 `copie_scr.sh`，无需手动调用；`1280x480`、`window16=0`、`STAGE1_LMGR_OPEN rc=0`，运行 10.498 秒提交 50 帧，`close_rc=0 rc=0`，退出后原厂画面恢复。U 盘只生成一个 `E84_STAGE1_OUT` 目录，即单次运行。
+- **已知约束**：真车整帧提交约 200 ms/帧（4.8 fps），QEMU 约 110 ms/帧（9.1 fps）；后续多指标需按 ~5 Hz 预算设计，或改局部矩形提交。
+- **待验证**：倒车影像优先权仲裁、异常终止（`kill -9`）后的画面自愈、多次插盘重复运行的稳定性；真车为单次测量，未做重复性统计。
