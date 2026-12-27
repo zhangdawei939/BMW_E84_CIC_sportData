@@ -10,7 +10,7 @@
  * Dual-Process Decoupled Shared Memory Telemetry ABI (Option B).
  *
  * Backend daemon (`e84_telemetry_d`) owns CAN/UDS I/O and is the SOLE writer of
- * `/dev/shmem/e84_telemetry_v1`. Frontend (`e84_dash_ui`), CLI tools, and SSH
+ * `/dev/shmem/e84_telemetry_v2`. Frontend (`e84_dash_ui`), CLI tools, and SSH
  * diagnostics open it STRICTLY read-only (PROT_READ).
  *
  * SH-4A QNX 6.3.2 safety rule:
@@ -19,15 +19,24 @@
  *   - SeqLock protocol: seq odd = write in progress; seq even = stable snapshot.
  */
 #define E84_SHM_MAGIC          0x45383454u /* "E84T" */
-#define E84_SHM_ABI_VERSION    1u
+#define E84_SHM_ABI_VERSION    2u
 #define E84_SHM_CTRL_MAGIC     0x45383443u /* "E84C" */
 
-#define E84_DEFAULT_SHM_PATH   "/dev/shmem/e84_telemetry_v1"
-#define E84_DEFAULT_CTRL_PATH  "/dev/shmem/e84_telemetry_ctrl_v1"
+#define E84_DEFAULT_SHM_PATH   "/dev/shmem/e84_telemetry_v2"
+#define E84_DEFAULT_CTRL_PATH  "/dev/shmem/e84_telemetry_ctrl_v2"
+#define E84_HMI_CACHE_PATH     "/dev/shmem/e84_hmi_cache_v2"
+#define E84_HMI_CACHE_CTRL     "/dev/shmem/e84_hmi_cache_ctrl_v2"
+#define E84_PRD_DIR           "/mnt/hbdebug/e84_dash_prd"
+#define E84_PRD_INPUT_PATH    E84_PRD_DIR "/input"
+
+/* Set only when an independent speed sample confirms zero before rounding. */
+#define E84_SAFETY_EXACT_ZERO_SPEED (1u << 0)
 
 typedef enum {
     E84_SRC_SIM_DEMO  = 0u,
-    E84_SRC_REAL_KCAN = 1u
+    E84_SRC_REAL_KCAN = 1u,
+    E84_SRC_UNAVAILABLE = 2u,
+    E84_SRC_HMI_CACHE = 3u /* Display data only; cannot authorize installation or display ownership. */
 } e84_source_tag_t;
 
 typedef struct {
@@ -43,7 +52,8 @@ typedef struct {
     uint32_t             uds_ok_lo;
     uint32_t             uds_err_lo;
     uint32_t             uds_blocked_lo;
-    uint32_t             reserved[4];
+    uint32_t             safety_flags; /* applies to the snapshot's speed_updated_ms */
+    uint32_t             reserved[3];
     telemetry_snapshot_t snap;
 } e84_shm_telemetry_t;
 
@@ -63,6 +73,9 @@ typedef struct {
     e84_shm_telemetry_t *ptr;
     bool                 is_writer;
     uint32_t             last_seq;
+#ifdef __QNXNTO__
+    struct _name_attach  *writer_lock;
+#endif
 } e84_shm_chan_t;
 
 typedef struct {
@@ -83,6 +96,7 @@ typedef struct {
     uint32_t             uds_ok_lo;
     uint32_t             uds_err_lo;
     uint32_t             uds_blocked_lo;
+    uint32_t             safety_flags;
     telemetry_snapshot_t snap;
 } e84_telemetry_read_t;
 
@@ -91,13 +105,20 @@ bool e84_shm_create_writer(e84_shm_chan_t *ch, const char *path, uint32_t source
 void e84_shm_publish(e84_shm_chan_t *ch, const telemetry_snapshot_t *snap,
                      uint32_t now_ms_lo, uint32_t bus_mode,
                      uint32_t kcan_rx, uint32_t uds_ok,
-                     uint32_t uds_err, uint32_t uds_blocked);
+                     uint32_t uds_err, uint32_t uds_blocked, uint32_t safety_flags);
+/* Publish a changing source and its snapshot together under the same sequence lock. */
+void e84_shm_publish_source(e84_shm_chan_t *ch, const telemetry_snapshot_t *snap,
+                            uint32_t now_ms_lo, uint32_t bus_mode, uint32_t source_tag);
 void e84_shm_close(e84_shm_chan_t *ch);
 
 /* Frontend strictly read-only API (PROT_READ only!) */
 bool e84_shm_open_reader(e84_shm_chan_t *ch, const char *path);
 /* Wait-free SeqLock read. Returns true if a coherent even-seq snapshot was copied. */
 bool e84_shm_read(const e84_shm_chan_t *ch, e84_telemetry_read_t *out);
+uint32_t e84_mono_ms_lo(void);
+uint64_t e84_mono_ms(void);
+bool e84_shm_is_fresh(const e84_telemetry_read_t *tr, uint32_t now_ms, uint32_t timeout_ms);
+bool e84_deployment_stopped(const char *disabled_flag, const char *config_path);
 
 /* Control mailbox API */
 bool e84_ctrl_create_owner(e84_ctrl_chan_t *ch, const char *path);

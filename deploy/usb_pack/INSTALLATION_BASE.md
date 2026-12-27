@@ -23,4 +23,4 @@
 
 QEMU 已验证第二阶段离线安装、恢复和原厂菜单调用 HDD 启动器。旧 IOC 盘在真车上自动采集成功属于单独证据。新包的真车 USB 热插调用、无 HMI 恢复入口和独立驻车数据源仍待验证。
 
-附件的第二阶段脚本和 helper 源码归档在 [`reference/f1d/`](reference/f1d/README.md)。
+附件的全部源码、构建/审计/测试脚本、两阶段明文脚本及原始 `e84_cic_f1_v2_usb_kit.zip` 原样归档在 [`reference/f1d/`](reference/f1d/README.md)，未接入 PRD 构建。

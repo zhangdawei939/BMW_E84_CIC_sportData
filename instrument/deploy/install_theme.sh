@@ -9,8 +9,8 @@ export LC_ALL=C
 #   deploy/install_theme.sh [--allow-host-sim] [--themes-dir <dir>] [--input-file <path>] <theme.so>
 
 ALLOW_HOST_SIM=0
-THEMES_DIR="/mnt/hbdebug/e84_dash/themes"
-INPUT_FILE="/dev/shmem/e84-dash-input"
+THEMES_DIR="/mnt/hbdebug/e84_dash_prd/themes"
+INPUT_FILE="/mnt/hbdebug/e84_dash_prd/input"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SO_FILE=""
 
@@ -38,6 +38,8 @@ esac
 AUDIT_ARGS=()
 if [[ "$ALLOW_HOST_SIM" -eq 1 ]]; then
   AUDIT_ARGS+=(--allow-host-sim)
+else
+  AUDIT_ARGS+=(--require-fpchg)
 fi
 bash "${SCRIPT_DIR}/audit_sh4_elf.sh" "${AUDIT_ARGS[@]}" "$SO_FILE"
 
@@ -47,20 +49,25 @@ if [[ -L "$THEMES_DIR" ]]; then
 fi
 mkdir -p "$THEMES_DIR"
 
-TMP_DEST="${THEMES_DIR}/.${BASENAME}.tmp.$$"
 FINAL_DEST="${THEMES_DIR}/${BASENAME}"
-if [[ -L "$FINAL_DEST" ]]; then
-  echo "[FAIL] Existing target plugin is a symlink: $FINAL_DEST" >&2
+if [[ -L "$FINAL_DEST" || ( -e "$FINAL_DEST" && ! -f "$FINAL_DEST" ) ]]; then
+  echo "[FAIL] Existing target plugin is not a regular file: $FINAL_DEST" >&2
   exit 1
 fi
 
-cp -f "$SO_FILE" "$TMP_DEST"
+TMP_DEST="$(mktemp "$THEMES_DIR/.${BASENAME}.XXXXXX")"
+trap 'rm -f "$TMP_DEST"' EXIT
+cp "$SO_FILE" "$TMP_DEST"
 chmod 0755 "$TMP_DEST"
 mv -f "$TMP_DEST" "$FINAL_DEST"
 
 # Trigger hot-reload without restarting backend daemon or frontend UI
 if [[ -n "$INPUT_FILE" ]]; then
-  echo "RESCAN" > "${INPUT_FILE}.tmp.$$" 2>/dev/null && mv -f "${INPUT_FILE}.tmp.$$" "$INPUT_FILE" 2>/dev/null || true
+  if ! ( set -o noclobber; echo RESCAN > "${INPUT_FILE}.tmp.$$" ) ||
+     ! mv -f "${INPUT_FILE}.tmp.$$" "$INPUT_FILE"; then
+    echo '[FAIL] Theme file installed, but RESCAN was not queued.' >&2
+    exit 1
+  fi
 fi
 
 echo "[PASS] Installed theme plugin atomically: $FINAL_DEST (backend & NOR untouched)"

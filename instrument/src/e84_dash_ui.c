@@ -16,7 +16,11 @@
 #include <unistd.h>
 
 #ifdef E84_QNX_NATIVE
+#include "e84_ioc_input.h"
 #include "qnx_backend.h"
+#include "e84_qnx_owner.h"
+#include <sys/neutrino.h>
+#include <sys/select.h>
 extern int lmgrShowDisplayables(int *, int, int);
 enum { E84_OEM_HMI_CID = 256 };
 #endif
@@ -64,7 +68,7 @@ static bool save_ppm_native(const char *path, const uint32_t *fb, int32_t stride
     return true;
 }
 
-static idrive_ev_t parse_key_token(const char *tok, bool *out_rescan, bool *out_exit,
+static idrive_ev_t parse_key_token(const char *tok, bool *out_rescan, bool *out_exit, bool *resume_requested,
                                    int *out_pdc_cmd, int32_t *out_theme_idx) {
     if (out_rescan) *out_rescan = false;
     if (out_exit) *out_exit = false;
@@ -83,6 +87,7 @@ static idrive_ev_t parse_key_token(const char *tok, bool *out_rescan, bool *out_
     if (strcmp(tok, "LEFT") == 0) return IDRIVE_LEFT;
     if (strcmp(tok, "RIGHT") == 0) return IDRIVE_RIGHT;
     if (strcmp(tok, "RESCAN") == 0) { if (out_rescan) *out_rescan = true; return IDRIVE_NONE; }
+    if (strcmp(tok, "RESUME") == 0) { *resume_requested = true; return IDRIVE_NONE; }
     if (strcmp(tok, "EXIT") == 0 || strcmp(tok, "QUIT") == 0) { if (out_exit) *out_exit = true; return IDRIVE_NONE; }
     if (strcmp(tok, "PDC_ON") == 0)  { if (out_pdc_cmd) *out_pdc_cmd = 1; return IDRIVE_NONE; }
     if (strcmp(tok, "PDC_OFF") == 0) { if (out_pdc_cmd) *out_pdc_cmd = 0; return IDRIVE_NONE; }
@@ -91,6 +96,22 @@ static idrive_ev_t parse_key_token(const char *tok, bool *out_rescan, bool *out_
         return IDRIVE_NONE;
     }
     return IDRIVE_NONE;
+}
+
+static void queue_menu_key(e84_menu_t *menu, idrive_ev_t ev, f1_config_t *cfg,
+                           const e84_theme_mgr_t *mgr, uint32_t now_ms, e84_menu_actions_t *pending) {
+    e84_menu_actions_t act = {0};
+    f1_menu_handle_key(menu, ev, cfg, mgr, now_ms, &act);
+    if (act.theme_changed) pending->new_theme_idx = act.new_theme_idx;
+    pending->theme_changed |= act.theme_changed;
+    pending->rescan_themes |= act.rescan_themes;
+    pending->save_user_conf |= act.save_user_conf;
+    pending->request_gmax_reset |= act.request_gmax_reset;
+    pending->request_bus_toggle ^= act.request_bus_toggle;
+    pending->request_restore_defaults |= act.request_restore_defaults;
+    pending->request_export_diag |= act.request_export_diag;
+    pending->request_yield_oem |= act.request_yield_oem;
+    pending->full_redraw_needed |= act.full_redraw_needed;
 }
 
 static void draw_safe_grid(const e84_host_api_t *api, uint32_t *canvas, int32_t stride,
@@ -173,8 +194,10 @@ static void export_diag_txt(const char *path, const e84_telemetry_read_t *tr,
                 mgr->themes[i].plugin->id_str, (unsigned)mgr->themes[i].file_bytes);
     for (int32_t i = 0; i < mgr->rejected_count; ++i)
         fprintf(fp, "  REJ %s reason=%s\n", mgr->rejected[i].filename, mgr->rejected[i].reason);
-    if (fflush(fp) == 0 && fclose(fp) == 0) (void)rename(tmp_path, path);
-    else (void)unlink(tmp_path);
+    if (fclose(fp) != 0 || rename(tmp_path, path) != 0) {
+        perror("[e84_dash_ui] Diagnostic export");
+        (void)unlink(tmp_path);
+    }
 }
 
 static int cmp_double(const void *a, const void *b) {
@@ -223,7 +246,55 @@ static bool frame_in_csv(const char *csv, uint32_t f) {
 }
 
 #ifdef E84_QNX_NATIVE
-static bool qnx_yield_oem(CfLmgr *view, bool *visible) {
+typedef struct {
+    idrive_ev_t events[24];
+    size_t count;
+} qnx_keys_t;
+
+static void qnx_collect_key(void *context, idrive_ev_t ev) {
+    qnx_keys_t *keys = context;
+    if (keys->count < sizeof(keys->events) / sizeof(keys->events[0])) {
+        keys->events[keys->count++] = ev;
+    }
+}
+
+static void qnx_bound_input_io(void) {
+    const uint64_t timeout_ns = 10000000ULL;
+    TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL, &timeout_ns, NULL);
+}
+
+static bool qnx_poll_input(int fd, e84_ioc_input_t *input, uint32_t now_ms,
+                           bool *parking_seen, qnx_keys_t *keys) {
+    for (int i = 0; i < 8; ++i) {
+        fd_set readable;
+        FD_ZERO(&readable);
+        FD_SET(fd, &readable);
+        struct timeval timeout = {0, 0};
+        int ready = select(fd + 1, &readable, NULL, NULL, &timeout);
+        if (ready == 0 || (ready < 0 && errno == EINTR)) return true;
+        if (ready < 0) return false;
+
+        uint8_t data[4096];
+        qnx_bound_input_io();
+        ssize_t count = read(fd, data, sizeof(data));
+        if (count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) return true;
+        if (count <= 0) return false;
+        if (!e84_ioc_input_read(input, data, (size_t)count, now_ms, parking_seen,
+                                qnx_collect_key, keys)) {
+            input->pdc = E84_PDC_UNKNOWN;
+            input->knob_seen = false;
+            keys->count = 0;
+            return true;
+        }
+    }
+    /* Do not act on input while older parking status may still be queued. */
+    input->pdc = E84_PDC_UNKNOWN;
+    input->knob_seen = false;
+    keys->count = 0;
+    return true;
+}
+
+static bool qnx_yield_oem(bool *visible) {
     if (!visible || !*visible) return true;
     int cid = E84_OEM_HMI_CID;
     int rc = lmgrShowDisplayables(&cid, 1, 0);
@@ -232,7 +303,6 @@ static bool qnx_yield_oem(CfLmgr *view, bool *visible) {
         *visible = false;
         return true;
     }
-    (void)view;
     return false;
 }
 
@@ -304,9 +374,13 @@ int main(int argc, char **argv) {
     const char *ctrl_path  = E84_DEFAULT_CTRL_PATH;
     const char *cfg_path   = "config/dash.conf";
     const char *themes_ovr = NULL;
-    const char *user_conf  = "/mnt/hbdebug/e84_dash/dash_user.conf";
-    const char *diag_out   = "/mnt/hbdebug/e84_dash/diag.txt";
-    const char *input_file = "/dev/shmem/e84-dash-input";
+    const char *user_conf  = E84_PRD_DIR "/dash_user.conf";
+    const char *diag_out   = E84_PRD_DIR "/diag.txt";
+    const char *input_file = E84_PRD_INPUT_PATH;
+#ifdef E84_QNX_NATIVE
+    const char *ioc_path = NULL;
+#endif
+    const char *disabled_flag = NULL;
     const char *script_str = NULL;
     const char *dump_ppm   = NULL;
     const char *dump_csv   = NULL;
@@ -325,6 +399,10 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--user-conf") == 0 && i + 1 < argc) user_conf = argv[++i];
         else if (strcmp(argv[i], "--diag-out") == 0 && i + 1 < argc) diag_out = argv[++i];
         else if (strcmp(argv[i], "--input-file") == 0 && i + 1 < argc) input_file = argv[++i];
+#ifdef E84_QNX_NATIVE
+        else if (strcmp(argv[i], "--ioc-input") == 0 && i + 1 < argc) ioc_path = argv[++i];
+#endif
+        else if (strcmp(argv[i], "--disabled-flag") == 0 && i + 1 < argc) disabled_flag = argv[++i];
         else if (strcmp(argv[i], "--script-keys") == 0 && i + 1 < argc) script_str = argv[++i];
         else if (strcmp(argv[i], "--dump-ppm") == 0 && i + 1 < argc) dump_ppm = argv[++i];
         else if (strcmp(argv[i], "--dump-frames") == 0 && i + 1 < argc) dump_csv = argv[++i];
@@ -335,6 +413,18 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--show-menu") == 0) open_menu_init = true;
     }
 
+    if (e84_deployment_stopped(disabled_flag, cfg_path)) return 2;
+#ifdef E84_QNX_NATIVE
+    struct _name_attach *ui_owner = name_attach(NULL, E84_UI_OWNER_NAME, 0);
+    if (!ui_owner) {
+        perror("[e84_dash_ui] Display ownership lock");
+        return 1;
+    }
+    if (e84_deployment_stopped(disabled_flag, cfg_path)) {
+        name_detach(ui_owner, 0);
+        return 2;
+    }
+#endif
     signal(SIGINT, on_sig);
     signal(SIGTERM, on_sig);
 
@@ -436,8 +526,7 @@ int main(int argc, char **argv) {
             mgr.count > 0 ? mgr.themes[mgr.active_idx].filename : "none");
     fflush(stdout);
 
-    e84_telemetry_read_t tr;
-    memset(&tr, 0, sizeof(tr));
+    e84_telemetry_read_t latest = {0};
     e84_dirty_list_t prev_dl;
     memset(&prev_dl, 0, sizeof(prev_dl));
 
@@ -449,37 +538,135 @@ int main(int argc, char **argv) {
     bool force_full = true;
     bool pdc_override = false;
     bool was_pdc = false;
+    bool yield_pending = false;
     bool exit_oem = false;
+    bool reverse_latched = false;
+    bool pdc_latched = false;
+    bool parking_handoff = false;
+#ifdef E84_QNX_NATIVE
+    int ioc_fd = -1;
+    uint32_t ioc_next_open = 0;
+    uint64_t reverse_hint_ms = 0;
+    e84_ioc_input_t ioc = {0};
+#ifndef E84_ENABLE_SIM
+    e84_shm_chan_t cache_shm = {.fd = -1};
+    e84_ctrl_chan_t cache_ctrl = {.fd = -1};
+#endif
+#endif
+    uint32_t acknowledged_pdc_pid = 0;
+    uint64_t acknowledged_pdc_ms = 0;
     e84_menu_page_t last_menu_page = menu.page;
     uint32_t frame = 0u;
     double cur_fps = 60.0, cur_draw_ms = 0.0, cur_blit_pct = 0.0;
 
-    while (!g_stop && !exit_oem && (max_frames == 0u || frame < max_frames)) {
+    while (!g_stop && (max_frames == 0u || frame < max_frames)) {
+        if (e84_deployment_stopped(disabled_flag, cfg_path)) exit_oem = true;
         uint64_t f_start_ns = mono_ns();
         uint32_t now_ms = (uint32_t)((f_start_ns / 1000000ULL) & 0xFFFFFFFFULL);
 
         /* Poll live read-only SHM (PROT_READ only!) */
-        if (shm.ptr) {
-            (void)e84_shm_read(&shm, &tr);
-        } else if ((frame % 30u) == 0u) {
+        if (!shm.ptr && (frame % 30u) == 0u) {
             (void)e84_shm_open_reader(&shm, shm_path);
+        }
+        if (!ctrl.ptr && (frame % 30u) == 0u) {
+            (void)e84_ctrl_open_client(&ctrl, ctrl_path);
+        }
+        uint32_t previous_pid = latest.backend_pid;
+        uint64_t previous_pdc_ms = latest.snap.pdc_updated_ms;
+        bool previous_pdc_active = latest.snap.pdc_active;
+        (void)e84_shm_read(&shm, &latest); /* A failed read leaves the last verified snapshot intact. */
+        e84_telemetry_read_t tr = latest;
+        bool telemetry_live = e84_shm_is_fresh(&tr, e84_mono_ms_lo(), cfg.sensor_timeout_ms) &&
+                              (tr.source_tag == E84_SRC_REAL_KCAN
+#ifdef E84_ENABLE_SIM
+                                || tr.source_tag == E84_SRC_SIM_DEMO
+#endif
+                              );
+        bool gear_known = telemetry_live && tr.snap.gear_valid &&
+                          tr.snap.gear_mode >= GEAR_P && tr.snap.gear_mode <= GEAR_M;
+#if defined(E84_QNX_NATIVE) && !defined(E84_ENABLE_SIM)
+        uint64_t now_full_ms = f_start_ns / 1000000ULL;
+        gear_known = gear_known && tr.snap.gear_updated_ms != 0 &&
+                     tr.snap.gear_updated_ms <= now_full_ms &&
+                     now_full_ms - tr.snap.gear_updated_ms <= cfg.sensor_timeout_ms;
+#endif
+        if (telemetry_live) {
+            const telemetry_snapshot_t *snap = &tr.snap;
+            if (snap->reverse_latched || (gear_known && snap->gear_mode == GEAR_R)) {
+                reverse_latched = true;
+            } else if (gear_known) {
+                reverse_latched = false;
+            }
+            if (snap->pdc_active || snap->pdc_updated_ms != 0u) pdc_latched = snap->pdc_active;
+            if (!pdc_latched) acknowledged_pdc_pid = 0;
+        } else {
+            memset(&tr.snap, 0, sizeof(tr.snap));
+            tr.bus_mode = BUS_MODE_PASSIVE_KCAN;
+            tr.source_tag = E84_SRC_UNAVAILABLE;
         }
 
         /* Handle scripted keys & optional file-based iDrive input channel */
         e84_menu_actions_t act;
         memset(&act, 0, sizeof(act));
+        bool resume_requested = false;
+        bool ioc_blocks_display = false;
+        bool ioc_parking_seen = false;
+
+#ifdef E84_QNX_NATIVE
+        bool ioc_resume_requested = false;
+        if (ioc_path) {
+            qnx_keys_t keys = {0};
+            if (telemetry_live && ioc_fd < 0 &&
+                (ioc_next_open == 0 || (int32_t)(now_ms - ioc_next_open) >= 0)) {
+                ioc_next_open = now_ms + 1000u;
+                qnx_bound_input_io();
+                ioc_fd = open(ioc_path, O_RDONLY | O_NONBLOCK);
+                if (ioc_fd >= FD_SETSIZE) {
+                    close(ioc_fd);
+                    ioc_fd = -1;
+                }
+            }
+            bool ioc_ok = ioc_fd < 0 || (telemetry_live &&
+                qnx_poll_input(ioc_fd, &ioc, now_ms, &ioc_parking_seen, &keys));
+            if (ioc.reverse_hint) {
+                /* The backend's last non-R sample may predate this indication. */
+                reverse_hint_ms = mono_ns() / 1000000ULL;
+                ioc.reverse_hint = false;
+            }
+            if (!ioc_ok) {
+                close(ioc_fd);
+                ioc_fd = -1;
+                ioc = (e84_ioc_input_t){0};
+                keys.count = 0;
+            }
+
+            if (now_ms - ioc.pdc_ms > 3500u) ioc.pdc = E84_PDC_UNKNOWN;
+            ioc_blocks_display = ioc.pdc == E84_PDC_UNKNOWN || ioc.pdc == E84_PDC_PAGE || !gear_known ||
+                (reverse_hint_ms != 0 && tr.snap.gear_updated_ms <= reverse_hint_ms);
+            if (!ioc_blocks_display && !ioc_parking_seen && !reverse_latched) {
+                for (size_t k = 0; k < keys.count; ++k) {
+                    if (parking_handoff) {
+                        if (keys.events[k] == IDRIVE_OPTION) ioc_resume_requested = true;
+                    } else if (qnx_visible && !exit_oem) {
+                        queue_menu_key(&menu, keys.events[k], &cfg, &mgr, now_ms, &act);
+                    }
+                }
+            }
+        }
+#endif
 
         for (int si = 0; si < sc_n; ++si) {
             if (sc_evs[si].frame == frame) {
                 bool do_rescan = false, do_exit = false;
                 int pdc_cmd = -1;
                 int32_t th_idx = -1;
-                idrive_ev_t ev = parse_key_token(sc_evs[si].tok, &do_rescan, &do_exit, &pdc_cmd, &th_idx);
+                idrive_ev_t ev = parse_key_token(sc_evs[si].tok, &do_rescan, &do_exit,
+                                                &resume_requested, &pdc_cmd, &th_idx);
                 if (do_rescan) act.rescan_themes = true;
                 if (do_exit) exit_oem = true;
                 if (pdc_cmd >= 0) pdc_override = (pdc_cmd != 0);
                 if (th_idx >= 0 && th_idx < mgr.count) { act.theme_changed = true; act.new_theme_idx = th_idx; }
-                if (ev != IDRIVE_NONE) f1_menu_handle_key(&menu, ev, &cfg, &mgr, now_ms, &act);
+                if (ev != IDRIVE_NONE) queue_menu_key(&menu, ev, &cfg, &mgr, now_ms, &act);
             }
         }
 
@@ -498,23 +685,13 @@ int main(int argc, char **argv) {
                         bool do_rescan = false, do_exit = false;
                         int pdc_cmd = -1;
                         int32_t th_idx = -1;
-                        idrive_ev_t ev = parse_key_token(line, &do_rescan, &do_exit, &pdc_cmd, &th_idx);
-                        if (do_rescan) {
-                            char keep[64];
-                            keep[0] = '\0';
-                            if (mgr.count > 0) snprintf(keep, sizeof(keep), "%s", mgr.themes[mgr.active_idx].filename);
-                            (void)f1_theme_mgr_rescan(&mgr, keep);
-                            (void)f1_theme_mgr_select(&mgr, mgr.active_idx, canvas, stride_px);
-                            force_full = true;
-                            fprintf(stdout, "E84-UI rescan f=%u loaded=%d rej=%d active=%s\n",
-                                    frame, mgr.count, mgr.rejected_count,
-                                    mgr.count > 0 ? mgr.themes[mgr.active_idx].filename : "none");
-                            fflush(stdout);
-                        }
+                        idrive_ev_t ev = parse_key_token(line, &do_rescan, &do_exit,
+                                                       &resume_requested, &pdc_cmd, &th_idx);
+                        if (do_rescan) act.rescan_themes = true;
                         if (do_exit) exit_oem = true;
                         if (pdc_cmd >= 0) pdc_override = (pdc_cmd != 0);
                         if (th_idx >= 0 && th_idx < mgr.count) { act.theme_changed = true; act.new_theme_idx = th_idx; }
-                        if (ev != IDRIVE_NONE) f1_menu_handle_key(&menu, ev, &cfg, &mgr, now_ms, &act);
+                        if (ev != IDRIVE_NONE) queue_menu_key(&menu, ev, &cfg, &mgr, now_ms, &act);
                     }
                     fclose(kf);
                 }
@@ -522,6 +699,9 @@ int main(int argc, char **argv) {
             }
         }
 
+#ifdef E84_QNX_NATIVE
+        if (ioc_path) resume_requested = ioc_resume_requested;
+#endif
         f1_menu_tick(&menu, now_ms, &act);
 
         /* Dispatch menu actions (frontend never touches backend internals directly!) */
@@ -545,10 +725,15 @@ int main(int argc, char **argv) {
                     mgr.count > 0 ? mgr.themes[mgr.active_idx].filename : "none");
             fflush(stdout);
         }
-        if (act.request_gmax_reset) {
+        if (act.request_gmax_reset && telemetry_live) {
             e84_ctrl_request_gmax_reset(&ctrl);
+#if defined(E84_QNX_NATIVE) && !defined(E84_ENABLE_SIM)
+            /* Either source may supply G when the other is unavailable. */
+            if (!cache_ctrl.ptr) (void)e84_ctrl_open_client(&cache_ctrl, E84_HMI_CACHE_CTRL);
+            e84_ctrl_request_gmax_reset(&cache_ctrl);
+#endif
         }
-        if (act.request_bus_toggle) {
+        if (act.request_bus_toggle && telemetry_live && tr.source_tag == E84_SRC_SIM_DEMO) {
             bus_mode_t nxt = (tr.bus_mode == (uint32_t)BUS_MODE_HYBRID_UDS)
                              ? BUS_MODE_PASSIVE_KCAN : BUS_MODE_HYBRID_UDS;
             e84_ctrl_request_bus_mode(&ctrl, nxt);
@@ -588,28 +773,90 @@ int main(int argc, char **argv) {
             fflush(stdout);
         }
 
-        /* Reverse / PDC yield: strictly release display ownership (0 dirty rects) */
-        bool pdc_now = pdc_override || tr.snap.pdc_active;
-        if (pdc_now || exit_oem) {
-            if (!was_pdc) {
-#ifdef E84_QNX_NATIVE
-                (void)qnx_yield_oem(&qnx_view, &qnx_visible);
+        /* A manual return can acknowledge a retained PDC sample. The next
+         * active sample or a reverse indication must still yield priority. */
+#ifndef E84_ENABLE_SIM
+        pdc_override = false;
 #endif
-                fprintf(stdout, "E84-UI yield f=%u pdc=%d exit_oem=%d\n", frame, pdc_now ? 1 : 0, exit_oem ? 1 : 0);
+        bool unacknowledged_pdc = pdc_latched &&
+            (latest.backend_pid != acknowledged_pdc_pid ||
+             latest.snap.pdc_updated_ms != acknowledged_pdc_ms);
+        bool new_pdc = telemetry_live && latest.snap.pdc_active &&
+            (!previous_pdc_active || latest.backend_pid != previous_pid ||
+             latest.snap.pdc_updated_ms != previous_pdc_ms);
+        bool parking_signal = reverse_latched || unacknowledged_pdc || pdc_override || ioc_parking_seen;
+        if (resume_requested && parking_handoff && gear_known && !reverse_latched && !new_pdc &&
+            !pdc_override && !ioc_blocks_display && !ioc_parking_seen && !yield_pending && !exit_oem) {
+            acknowledged_pdc_pid = latest.backend_pid;
+            acknowledged_pdc_ms = latest.snap.pdc_updated_ms;
+            parking_handoff = false;
+        } else if (parking_signal) {
+            parking_handoff = true;
+        }
+        bool hold_oem = parking_handoff || ioc_blocks_display || exit_oem;
+#if defined(E84_QNX_NATIVE) && !defined(E84_ENABLE_SIM)
+        if (qnx_visible && (ioc_blocks_display || !telemetry_live)) parking_handoff = true;
+        hold_oem = hold_oem || !telemetry_live;
+#endif
+        if (hold_oem || yield_pending) {
+            bool yielded = true;
+#ifdef E84_QNX_NATIVE
+            yielded = qnx_yield_oem(&qnx_visible);
+#endif
+            yield_pending = !yielded;
+            if (yield_pending) {
+                /* Keep trying while suppressing all dashboard presents. */
+                frame++;
+                sleep_ms(33u);
+                continue;
+            }
+            if (!was_pdc) {
+                fprintf(stdout, "E84-UI yield f=%u pdc=%d exit_oem=%d\n", frame,
+                        parking_signal ? 1 : 0, exit_oem ? 1 : 0);
                 fflush(stdout);
                 was_pdc = true;
             }
             frame++;
-            if (!exit_oem) sleep_ms(33u);
+            if (exit_oem) break;
+            sleep_ms(33u);
             continue;
         }
-        if (was_pdc && !pdc_now) {
+        if (was_pdc) {
             was_pdc = false;
             force_full = true;
             fprintf(stdout, "E84-UI resume f=%u\n", frame);
             fflush(stdout);
         }
 
+#if defined(E84_QNX_NATIVE) && !defined(E84_ENABLE_SIM)
+        if (!cache_shm.ptr && (frame % 30u) == 0u)
+            (void)e84_shm_open_reader(&cache_shm, E84_HMI_CACHE_PATH);
+        e84_telemetry_read_t cache_read;
+        if (e84_shm_read(&cache_shm, &cache_read) && cache_read.source_tag == E84_SRC_HMI_CACHE &&
+            e84_shm_is_fresh(&cache_read, e84_mono_ms_lo(), cfg.sensor_timeout_ms)) {
+            /* Supplement display data after all ownership decisions. */
+            const telemetry_snapshot_t *c = &cache_read.snap;
+            telemetry_snapshot_t *s = &tr.snap;
+            if (!s->rpm_valid) { s->rpm = c->rpm; s->rpm_valid = c->rpm_valid; }
+            if (!s->speed_valid) { s->speed_kmh = c->speed_kmh; s->speed_valid = c->speed_valid; }
+            if (!s->thr_valid) { s->thr_pct = c->thr_pct; s->thr_valid = c->thr_valid; }
+            if (!s->steer_valid) { s->steer_deg_x10 = c->steer_deg_x10; s->steer_valid = c->steer_valid; }
+            if (!s->torque_valid) {
+                s->torque_raw_nm = c->torque_raw_nm;
+                s->torque_ema_x10 = c->torque_ema_x10;
+                s->torque_valid = c->torque_valid;
+            }
+            if (!s->g_valid) {
+                s->g_lat_x100 = c->g_lat_x100;
+                s->g_lon_x100 = c->g_lon_x100;
+                s->g_total_x100 = c->g_total_x100;
+                s->g_max_x100 = c->g_max_x100;
+                s->g_valid = c->g_valid;
+            }
+            if (!s->coolant.valid) s->coolant = c->coolant;
+            if (!s->oil.valid) s->oil = c->oil;
+        }
+#endif
         bool do_slow = (!tbuf->primed || force_full || (now_ms - last_slow_ms) >= cfg.slow_period_ms);
         if (do_slow) last_slow_ms = now_ms;
 
@@ -638,7 +885,12 @@ int main(int argc, char **argv) {
                        &tr, cur_fps, cur_draw_ms, cur_blit_pct, now_ms, &dl);
 
 #ifdef E84_QNX_NATIVE
-        (void)qnx_commit_dirty(&qnx_view, &dl, force_full ? NULL : &prev_dl, &qnx_visible, force_full);
+        if (!qnx_commit_dirty(&qnx_view, &dl, force_full ? NULL : &prev_dl, &qnx_visible, force_full)) {
+            force_full = true;
+            frame++;
+            sleep_ms(33u);
+            continue;
+        }
 #endif
         if (force_full) prev_dl.count = 0;
         else prev_dl = dl;
@@ -696,9 +948,15 @@ int main(int argc, char **argv) {
     }
 
 #ifdef E84_QNX_NATIVE
-    (void)qnx_yield_oem(&qnx_view, &qnx_visible);
+    if (ioc_fd >= 0) close(ioc_fd);
+#ifndef E84_ENABLE_SIM
+    e84_ctrl_close(&cache_ctrl);
+    e84_shm_close(&cache_shm);
+#endif
+    for (int attempt = 0; attempt < 3 && !qnx_yield_oem(&qnx_visible); ++attempt) sleep_ms(33u);
     (void)cf_lmgr_close(&qnx_view);
     cf_qnx_gfx_finish(&qnx_gfx);
+    name_detach(ui_owner, 0);
 #else
     free(canvas);
 #endif
