@@ -181,13 +181,12 @@ sha256sum -c handoff-baseline.sha256
 
 ## 9. 双进程分离与主题插件 `.so` 扩展
 
-- 后端守护进程 `e84_telemetry_d` 唯一写入 `/dev/shmem/e84_telemetry_v1`（SeqLock），前端 `e84_dash_ui` 仅以 `PROT_READ` 只读映射并动态 `dlopen` `themes/*.so`（详见 [architecture.md](architecture.md)）。
+- 后端守护进程 `e84_telemetry_d` 唯一写入 `/dev/shmem/e84_telemetry_v2`（SeqLock），前端 `e84_dash_ui` 以 `PROT_READ` 只读映射并动态 `dlopen` `themes/*.so`（详见 [architecture.md](architecture.md)）。PRD 当前等待真实 HAL 接入，见 [U 盘手册](USB_DEPLOY_MANUAL.md)。
 - 仅新增或更新单个前端主题时，无需重编或重启后端：
   ```bash
-  LC_ALL=C bash instrument/deploy/audit_sh4_elf.sh path/to/new_theme.so
-  bash instrument/deploy/install_theme.sh --themes-dir /mnt/hbdebug/e84_dash/themes path/to/new_theme.so
+  LC_ALL=C bash instrument/deploy/audit_sh4_elf.sh --require-fpchg path/to/new_theme.so
   ```
-- 双进程启动入口：`instrument/deploy/watchdog_boot_dual.sh`（自动先拉起 `e84_telemetry_d`，再执行 `e84_dash_ui`）。
+- QNX PRD 构建：`make -C instrument qnx-prd QNX_NATIVE_DIR=/path/to/native-adapter`，使用已验收工作包中的 `qnx_backend.c`、`lmgr.c`、`pixels.c` 及同目录链接库。构建后的两个二进制在 `instrument/build/qnx-prd/`；发布前逐文件审计并更新 U 盘校验清单。
 - 宿主全量验证：`LC_ALL=C make -C instrument verify-all test-plugins`。
 - SH-4 实机交叉编译务必保持 `fpchg == 0`；`audit_sh4_elf.sh` 已内置 `LC_ALL=C` 与 `qnx6-sh4-objdump` 的 `fpchg` 强门禁。
 | 看门狗拒绝启动 | 先保存 `boot_try.lock` 与 `disabled.flag`。通过回滚或创建干净工作层恢复，避免先手工清标志破坏证据 |

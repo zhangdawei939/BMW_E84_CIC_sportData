@@ -2,21 +2,26 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include "e84_shm_telemetry.h"
-#include "f1_collector.h"
 #include "f1_config.h"
+#ifdef __QNXNTO__
+#include "e84_hmi_cache.h"
+#include <sys/neutrino.h>
+#endif
+#include <fcntl.h>
+#ifdef E84_ENABLE_SIM
+#include "f1_collector.h"
 #include "hal_cic.h"
 #include "mem_pool.h"
-#include <fcntl.h>
 #include <math.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
-extern void emu_sys_set_virtual_clock(bool enable, uint64_t start_ms);
+#ifdef E84_ENABLE_SIM
 extern void emu_bus_config_uds(int16_t iat_c, bool online, uint32_t latency_ms);
 extern void emu_bus_inject_rpm_thr(uint16_t rpm, uint8_t thr_pct, uint64_t ts_ms);
 extern void emu_bus_inject_trq_brk(int16_t torque_nm, bool brk_on, uint64_t ts_ms);
@@ -27,6 +32,7 @@ extern void emu_bus_inject_dsc_accel(int16_t lat_x100, uint16_t lon_raw_or_senti
 extern void emu_bus_inject_temps(int16_t coolant_c, int16_t oil_c, uint64_t ts_ms);
 extern void emu_bus_inject_gear(uint8_t mode_code, uint8_t gear_num, uint64_t ts_ms);
 extern void emu_bus_inject_pdc(bool active, uint64_t ts_ms);
+#endif
 
 static volatile sig_atomic_t g_stop = 0;
 
@@ -42,6 +48,26 @@ static void sleep_ms(uint32_t ms) {
     nanosleep(&ts, NULL);
 }
 
+#ifdef __QNXNTO__
+/* Exported by QNX 6.3.2 libc; the community sysroot omits the declaration. */
+off64_t lseek64(int fd, off64_t offset, int whence);
+
+static void bound_proc_io(void) {
+    const uint64_t timeout_ns = 5000000u;
+    (void)TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY,
+                       NULL, &timeout_ns, NULL);
+}
+
+static bool read_hmi(void *ctx, uint32_t address, void *out, size_t size) {
+    int fd = *(const int *)ctx;
+    bound_proc_io();
+    if (lseek64(fd, (off64_t)address, SEEK_SET) != (off64_t)address) return false;
+    bound_proc_io();
+    return read(fd, out, size) == (ssize_t)size;
+}
+#endif
+
+#ifdef E84_ENABLE_SIM
 static void inject_sim_demo(uint32_t tick, uint64_t now_ms, double sim_t) {
     double cyc = fmod(sim_t, 28.0);
     uint16_t rpm, spd;
@@ -116,13 +142,39 @@ static void inject_sim_demo(uint32_t tick, uint64_t now_ms, double sim_t) {
     emu_bus_inject_gear(gmode, gnum, now_ms);
     emu_bus_inject_pdc(false, now_ms);
 }
+#endif
+
+static int check_ready(const char *shm_path, const char *ctrl_path, uint32_t source_tag) {
+    e84_shm_chan_t shm;
+    e84_ctrl_chan_t ctrl;
+    e84_telemetry_read_t sample;
+    if (!e84_shm_open_reader(&shm, shm_path)) return 1;
+    bool ready = e84_shm_read(&shm, &sample) && sample.source_tag == source_tag &&
+                 e84_shm_is_fresh(&sample, e84_mono_ms_lo(), 1000u) &&
+                 sample.backend_pid > 1u && kill((pid_t)sample.backend_pid, 0) == 0 &&
+                 e84_ctrl_open_client(&ctrl, ctrl_path);
+    e84_shm_close(&shm);
+    if (!ready) return 1;
+    e84_ctrl_close(&ctrl);
+    printf("%u\n", sample.backend_pid);
+    return 0;
+}
 
 int main(int argc, char **argv) {
     const char *shm_path  = E84_DEFAULT_SHM_PATH;
     const char *ctrl_path = E84_DEFAULT_CTRL_PATH;
     const char *cfg_path  = "config/dash.conf";
     const char *pid_file  = NULL;
+    const char *disabled_flag = NULL;
+#ifdef __QNXNTO__
+    pid_t hmi_pid = 0;
+#endif
     bool sim_demo = false;
+    bool probe = false;
+    bool vehicle_probe = false;
+#ifdef __QNXNTO__
+    bool cache_probe = false;
+#endif
     uint32_t max_frames = 0u;
     uint32_t period_ms = 16u;
     int i;
@@ -132,30 +184,71 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--ctrl-path") == 0 && i + 1 < argc) ctrl_path = argv[++i];
         else if (strcmp(argv[i], "--config") == 0 && i + 1 < argc) cfg_path = argv[++i];
         else if (strcmp(argv[i], "--pid-file") == 0 && i + 1 < argc) pid_file = argv[++i];
-        else if (strcmp(argv[i], "--sim-demo") == 0) sim_demo = true;
+        else if (strcmp(argv[i], "--disabled-flag") == 0 && i + 1 < argc) disabled_flag = argv[++i];
+#ifdef __QNXNTO__
+        else if (strcmp(argv[i], "--check-hmi-cache") == 0) cache_probe = true;
+        else if (strcmp(argv[i], "--hmi-pid") == 0 && i + 1 < argc) {
+            char *end;
+            const char *arg = argv[++i];
+            unsigned long pid = strtoul(arg, &end, 10);
+            if (*arg < '0' || *arg > '9' || *end || pid < 2 || pid > INT32_MAX) return 2;
+            hmi_pid = (pid_t)pid;
+        }
+#endif
+        else if (strcmp(argv[i], "--check-ready") == 0) probe = true;
+        else if (strcmp(argv[i], "--check-vehicle-ready") == 0) vehicle_probe = true;
+        else if (strcmp(argv[i], "--sim-demo") == 0) {
+#ifdef E84_ENABLE_SIM
+            sim_demo = true;
+#else
+            fprintf(stderr, "[e84_telemetry_d] --sim-demo is available only in simulator builds\n");
+            return 2;
+#endif
+        }
         else if (strcmp(argv[i], "--frames") == 0 && i + 1 < argc) max_frames = (uint32_t)strtoul(argv[++i], NULL, 10);
         else if (strcmp(argv[i], "--period-ms") == 0 && i + 1 < argc) {
             period_ms = (uint32_t)strtoul(argv[++i], NULL, 10);
             if (period_ms < 5u) period_ms = 5u;
             if (period_ms > 500u) period_ms = 500u;
+        } else {
+            fprintf(stderr, "[e84_telemetry_d] Invalid argument: %s\n", argv[i]);
+            return 2;
         }
     }
+
+    /* Only a bound vehicle HAL may advertise REAL_KCAN. */
+    uint32_t source_tag = sim_demo ? E84_SRC_SIM_DEMO : E84_SRC_UNAVAILABLE;
+    if (vehicle_probe) return check_ready(shm_path, ctrl_path, E84_SRC_REAL_KCAN);
+    if (probe) return check_ready(shm_path, ctrl_path, source_tag);
+#ifdef __QNXNTO__
+    if (hmi_pid || cache_probe) {
+        shm_path = E84_HMI_CACHE_PATH;
+        ctrl_path = E84_HMI_CACHE_CTRL;
+        if (cache_probe) return check_ready(shm_path, ctrl_path, E84_SRC_HMI_CACHE);
+    }
+#endif
+    if (e84_deployment_stopped(disabled_flag, cfg_path)) return 2;
 
     signal(SIGINT, on_sig);
     signal(SIGTERM, on_sig);
 
     f1_config_t cfg;
     (void)f1_config_load(&cfg, cfg_path);
-    if (sim_demo && cfg.bus_mode == BUS_MODE_PASSIVE_KCAN) {
+    if (!sim_demo) cfg.bus_mode = BUS_MODE_PASSIVE_KCAN;
+    else if (cfg.bus_mode == BUS_MODE_PASSIVE_KCAN) {
         /* Demo mode defaults to hybrid UDS so IAT displays in simulators unless overridden */
         cfg.bus_mode = BUS_MODE_HYBRID_UDS;
     }
 
     e84_shm_chan_t shm;
     e84_ctrl_chan_t ctrl;
-    if (!e84_shm_create_writer(&shm, shm_path, sim_demo ? E84_SRC_SIM_DEMO : E84_SRC_REAL_KCAN)) {
+    if (!e84_shm_create_writer(&shm, shm_path, source_tag)) {
         fprintf(stderr, "[e84_telemetry_d] FATAL: failed to create shm writer %s\n", shm_path);
         return 1;
+    }
+    if (e84_deployment_stopped(disabled_flag, cfg_path)) {
+        e84_shm_close(&shm);
+        return 2;
     }
     if (!e84_ctrl_create_owner(&ctrl, ctrl_path)) {
         fprintf(stderr, "[e84_telemetry_d] FATAL: failed to create ctrl mailbox %s\n", ctrl_path);
@@ -164,79 +257,104 @@ int main(int argc, char **argv) {
     }
 
     if (pid_file) {
-        char tmp_pid[320];
-        struct stat pst;
-        if (!(lstat(pid_file, &pst) == 0 && S_ISLNK(pst.st_mode)) &&
-            snprintf(tmp_pid, sizeof(tmp_pid), "%s.tmp", pid_file) < (int)sizeof(tmp_pid)) {
-            int pflags = O_WRONLY | O_CREAT | O_TRUNC;
-#ifdef O_NOFOLLOW
-            pflags |= O_NOFOLLOW;
-#endif
-            (void)unlink(tmp_pid);
-            int pfd = open(tmp_pid, pflags, 0644);
-            if (pfd >= 0) {
-                FILE *pf = fdopen(pfd, "wb");
-                if (pf) {
-                    fprintf(pf, "%u\n", (unsigned)getpid());
-                    if (fflush(pf) == 0 && fclose(pf) == 0) (void)rename(tmp_pid, pid_file);
-                    else (void)unlink(tmp_pid);
-                } else { close(pfd); (void)unlink(tmp_pid); }
-            }
+        /* Informational only. The writer lock and readiness check do not trust this file. */
+        (void)unlink(pid_file);
+        int fd = open(pid_file, O_WRONLY | O_CREAT | O_EXCL, 0644);
+        FILE *pf = fd < 0 ? NULL : fdopen(fd, "w");
+        if (!pf) {
+            perror("[e84_telemetry_d] PID file");
+            if (fd >= 0) close(fd);
+        } else {
+            fprintf(pf, "%u\n", (unsigned)getpid());
+            if (fclose(pf) != 0) perror("[e84_telemetry_d] PID file");
         }
     }
 
-    emu_sys_set_virtual_clock(false, 0u);
-    cic_bus_init();
-    emu_bus_config_uds(33, true, 0u);
-
+    telemetry_snapshot_t snap = {0};
+    uint32_t kcan_rx = 0u, uds_ok = 0u, uds_err = 0u, uds_blocked = 0u;
+#ifdef __QNXNTO__
+    int hmi_fd = -1;
+    e84_hmi_cache_t cache = {0};
+    if (hmi_pid) {
+        char path[48];
+        snprintf(path, sizeof(path), "/proc/%ld/as", (long)hmi_pid);
+        bound_proc_io();
+        hmi_fd = open(path, O_RDONLY);
+        if (hmi_fd >= 0 && !e84_hmi_build72(read_hmi, &hmi_fd)) {
+            close(hmi_fd);
+            hmi_fd = -1;
+        }
+        fprintf(stderr, "[e84_telemetry_d] Build 72 HMI cache %s\n",
+                hmi_fd >= 0 ? "attached read-only" : "unavailable");
+    }
+#endif
+#ifdef E84_ENABLE_SIM
     telemetry_pool_t pool;
     f1_collector_t col;
-    telemetry_snapshot_t snap;
-    f1_collector_init(&col, &pool);
-    f1_collector_set_bus_mode(&col, cfg.bus_mode);
-
-    fprintf(stdout, "[e84_telemetry_d] READY pid=%u shm=%s ctrl=%s mode=%s src=%s\n",
-            (unsigned)getpid(), shm_path, ctrl_path,
-            cfg.bus_mode == BUS_MODE_HYBRID_UDS ? "hybrid_uds" : "passive_kcan",
-            sim_demo ? "SIM_DEMO" : "BUS");
-    fflush(stdout);
-
+    if (sim_demo) {
+        cic_bus_init();
+        f1_collector_init(&col, &pool);
+        f1_collector_set_bus_mode(&col, cfg.bus_mode);
+    }
     uint64_t t0 = cic_sys_now_ms();
+#endif
     uint32_t tick = 0u;
     while (!g_stop && (max_frames == 0u || tick < max_frames)) {
-        uint64_t now = cic_sys_now_ms();
-        bool req_gmax = false, req_bus = false;
-        bus_mode_t req_mode = cfg.bus_mode;
-
-        if (e84_ctrl_poll(&ctrl, &req_gmax, &req_bus, &req_mode)) {
-            if (req_gmax) {
-                f1_collector_request_gmax_reset(&col);
+        if (e84_deployment_stopped(disabled_flag, cfg_path)) break;
+#ifdef __QNXNTO__
+        if (hmi_pid) {
+            if (hmi_fd < 0) break;
+            if (kill(hmi_pid, 0) != 0) break;
+            bool reset_gmax;
+            (void)e84_ctrl_poll(&ctrl, &reset_gmax, NULL, NULL);
+            uint64_t now = e84_mono_ms();
+            source_tag = e84_hmi_cache_sample(&cache, read_hmi, &hmi_fd, &cfg, now, reset_gmax, &snap)
+                       ? E84_SRC_HMI_CACHE : E84_SRC_UNAVAILABLE;
+            e84_shm_publish_source(&shm, &snap, e84_mono_ms_lo(), cfg.bus_mode, source_tag);
+        } else
+#endif
+        {
+#ifdef E84_ENABLE_SIM
+            if (sim_demo) {
+                uint64_t now = cic_sys_now_ms();
+                bool req_gmax, req_bus;
+                bus_mode_t req_mode = cfg.bus_mode;
+                (void)e84_ctrl_poll(&ctrl, &req_gmax, &req_bus, &req_mode);
+                if (req_gmax) f1_collector_request_gmax_reset(&col);
+                if (req_bus) {
+                    cfg.bus_mode = req_mode;
+                    f1_collector_set_bus_mode(&col, req_mode);
+                }
+                inject_sim_demo(tick, now, (double)(now - t0) / 1000.0);
+                f1_collector_step(&col, &cfg, &pool, now);
+                mem_pool_read_snapshot(&pool, &snap);
+                kcan_rx = (uint32_t)col.kcan_rx_count;
+                uds_ok = (uint32_t)col.uds_ok_count;
+                uds_err = (uint32_t)col.uds_err_count;
+                uds_blocked = (uint32_t)col.uds_blocked_count;
             }
-            if (req_bus) {
-                cfg.bus_mode = req_mode;
-                f1_collector_set_bus_mode(&col, req_mode);
-            }
+#endif
+            e84_shm_publish(&shm, &snap, e84_mono_ms_lo(), (uint32_t)cfg.bus_mode,
+                            kcan_rx, uds_ok, uds_err, uds_blocked, 0u);
         }
-
-        if (sim_demo) {
-            double sim_t = (double)(now - t0) / 1000.0;
-            inject_sim_demo(tick, now, sim_t);
+        if (tick == 0u) {
+            printf("[e84_telemetry_d] READY pid=%u shm=%s ctrl=%s mode=%s src=%s\n",
+                   (unsigned)getpid(), shm_path, ctrl_path,
+                   cfg.bus_mode == BUS_MODE_HYBRID_UDS ? "hybrid_uds" : "passive_kcan",
+                   sim_demo ? "SIM_DEMO" : source_tag == E84_SRC_HMI_CACHE ? "HMI_CACHE" : "UNAVAILABLE");
+            fflush(stdout);
         }
-
-        f1_collector_step(&col, &cfg, &pool, now);
-        mem_pool_read_snapshot(&pool, &snap);
-        e84_shm_publish(&shm, &snap, (uint32_t)(now & 0xFFFFFFFFu),
-                        (uint32_t)f1_collector_get_bus_mode(&col),
-                        (uint32_t)(col.kcan_rx_count & 0xFFFFFFFFu),
-                        (uint32_t)(col.uds_ok_count & 0xFFFFFFFFu),
-                        (uint32_t)(col.uds_err_count & 0xFFFFFFFFu),
-                        (uint32_t)(col.uds_blocked_count & 0xFFFFFFFFu));
         tick++;
         sleep_ms(period_ms);
     }
 
     if (pid_file) unlink(pid_file);
-    cic_bus_shutdown();
+#ifdef __QNXNTO__
+    if (hmi_fd >= 0) close(hmi_fd);
+#endif
+#ifdef E84_ENABLE_SIM
+    if (sim_demo) cic_bus_shutdown();
+#endif
     e84_ctrl_close(&ctrl);
     e84_shm_close(&shm);
     fprintf(stdout, "[e84_telemetry_d] EXIT clean ticks=%u seq=%u\n", tick, shm.last_seq);

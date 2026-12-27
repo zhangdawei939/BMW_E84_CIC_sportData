@@ -14,7 +14,12 @@ while [[ $# -gt 0 ]]; do
     --require-fpchg)  REQUIRE_FPCHG=1; shift ;;
     --nor-dir)        NOR_DIR="${2:-}"; shift 2 ;;
     -*)               echo "[FAIL] Unknown option: $1" >&2; exit 2 ;;
-    *)                BIN="$1"; shift ;;
+    *)
+      if [[ -n "$BIN" ]]; then
+        echo '[FAIL] Audit takes exactly one ELF file per invocation' >&2
+        exit 2
+      fi
+      BIN="$1"; shift ;;
   esac
 done
 
@@ -23,12 +28,10 @@ if [[ -z "$BIN" || ! -f "$BIN" || -L "$BIN" ]]; then
   exit 1
 fi
 
-for tool in readelf nm; do
-  if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "[FAIL] Required audit tool not found in PATH: $tool" >&2
-    exit 1
-  fi
-done
+if ! command -v readelf >/dev/null 2>&1; then
+  echo '[FAIL] Required audit tool not found in PATH: readelf' >&2
+  exit 1
+fi
 
 # 1. Must be a valid ELF executable/shared binary (rejects plain text, ET_REL .o, truncated ELFs)
 HDR="$(readelf -h "$BIN" 2>&1)" || {
@@ -93,7 +96,8 @@ if readelf -d "$BIN" 2>/dev/null | grep -q "TEXTREL"; then
 fi
 
 # 3. Reject forbidden libgcc software division symbols on SH-4
-if nm -u "$BIN" 2>/dev/null | grep -qE "__udivsi3|__sdivsi3"; then
+DYN_SYMS="$(readelf --dyn-syms -W "$BIN")"
+if grep -qE 'UND[[:space:]]+(__udivsi3|__sdivsi3)(@|[[:space:]]|$)' <<< "$DYN_SYMS"; then
   echo "[FAIL] Forbidden libgcc division symbol (__udivsi3/__sdivsi3) detected" >&2
   exit 1
 fi
@@ -108,9 +112,12 @@ fi
 if [[ "$ALLOW_HOST_SIM" -eq 0 ]]; then
   SH4_OBJDUMP="${OBJDUMP:-$(command -v qnx6-sh4-objdump || true)}"
   if [[ -n "$SH4_OBJDUMP" ]]; then
-    FPCHG_CNT="$("$SH4_OBJDUMP" -d "$BIN" 2>/dev/null | grep -cE '\bfpchg\b' || true)"
-    if [[ "${FPCHG_CNT:-0}" -gt 0 ]]; then
-      echo "[FAIL] Forbidden SH-4 fpchg instruction detected ($FPCHG_CNT occurrences) in $BIN" >&2
+    if ! DISASSEMBLY="$("$SH4_OBJDUMP" -d "$BIN")" || ! grep -q 'Disassembly of section' <<< "$DISASSEMBLY"; then
+      echo "[FAIL] SH-4 disassembly failed for $BIN" >&2
+      exit 1
+    fi
+    if grep -qE '[[:space:]]fpchg([[:space:]]|$)' <<< "$DISASSEMBLY"; then
+      echo "[FAIL] Forbidden SH-4 fpchg instruction detected in $BIN" >&2
       exit 1
     fi
   elif [[ "$REQUIRE_FPCHG" -eq 1 ]]; then
