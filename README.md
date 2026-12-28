@@ -7,6 +7,7 @@
 - **`DEV`（活跃开发分支）**：从 `main` 拉出，默认启用 `--sim-demo` 模拟数据导入与 `hybrid_uds`，用于日常开发与模拟器联调。
 
 ## 文档导航
+- [E84 X1 N20 实车信号 Mapping（CFW / mtp03 已验证）](docs/E84_SIGNAL_MAPPING.md)
 - [U 盘部署与操作手册（PRD）](docs/USB_DEPLOY_MANUAL.md)
 - [从零开始的 E84 CIC 交接手册](docs/HANDOFF.md)
 - [前后端分离与热插拔主题架构](docs/architecture.md)
