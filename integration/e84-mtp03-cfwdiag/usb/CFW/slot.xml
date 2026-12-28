@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pluginApps>
+  <pluginApp applicationType="@MENU@" applicationWeight="0" text="@TITLE@">
+    <actions>
+      <hmiAction id="21" target="20" />
+      <hmiAction id="22" target="10" />
+      <raAction id="101" />
+      <raAction id="110" />
+      <raAction id="111" />
+      <raAction id="112" />
+      <raAction id="113" />
+      <raAction id="114" />
+      <raAction id="115" />
+      <raAction id="116" />
+      <raAction id="117" />
+      <raAction id="118" />
+      <raAction id="119" />
+      <raAction id="120" />
+      <raAction id="121" />
+      <raAction id="122" />
+      <raAction id="123" />
+      <hmiAction id="31" target="30" />
+      <hmiAction id="51" target="50" />
+    </actions>
+    <models>
+      <raDataModel id="102" />
+      <raListModel id="103" />
+      <raListModel id="104" />
+      <raDataRequestModel id="230" modelType="vehicle.location" />
+      <raDataRequestModel id="231" modelType="vehicle.speed" />
+      <raDataRequestModel id="232" modelType="vehicle.parkingbrake" />
+      <raDataRequestModel id="233" modelType="vehicle.speedlock" />
+      <raDataRequestModel id="234" modelType="vehicle.acceleration" />
+      <raDataRequestModel id="235" modelType="vehicle.mileage_in_km" />
+      <raDataRequestModel id="236" modelType="vehicle.tankrange" />
+      <raDataRequestModel id="237" modelType="vehicle.vin" />
+      <raDataRequestModel id="238" modelType="mmi.language" />
+      <raDataRequestModel id="239" modelType="mmi.units" />
+      <raDataRequestModel id="240" modelType="mmi.timezone" />
+      <raDataRequestModel id="241" modelType="DateTime" />
+      <raDataRequestModel id="242" modelType="office.messagescount" />
+      <raDataRequestModel id="243" modelType="office.tts" />
+      <raDataModel id="150" />
+      <raDataModel id="151" />
+      <raDataModel id="152" />
+      <raDataModel id="153" />
+      <raDataModel id="154" />
+      <raDataModel id="155" />
+      <raDataModel id="156" />
+      <raBoolModel id="157" value="FALSE" />
+      <imageIdModel id="158" imageId="56992" preinst="TRUE" />
+      <imageIdModel id="159" imageId="57350" preinst="TRUE" />
+      <imageIdModel id="160" imageId="56991" preinst="TRUE" />
+      <raDataModel id="161" />
+      <raDataModel id="162" />
+      <raDataModel id="163" />
+      <raDataModel id="164" />
+      <raDataModel id="165" />
+      <raDataModel id="166" />
+      <raDataModel id="167" />
+      <raDataModel id="168" />
+      <raDataModel id="169" />
+      <raDataModel id="170" />
+      <raBoolModel id="171" value="FALSE" />
+    </models>
+    <hmiStates>
+      <hmiState id="10" text="@TITLE@">
+        <components>
+          <list id="14" model="103" action="111" />
+          <list id="114" model="104" action="111">
+            <properties>
+              <property id="3" value="false" />
+              <property id="6" value="60" />
+            </properties>
+          </list>
+          <label id="12" text="" model="102" />
+        </components>
+      </hmiState>
+      <terminalUI id="20" action="112" text="@TITLE@">
+        <properties><property id="26" value="2,0,8" /></properties>
+        <components />
+      </terminalUI>
+      <toolbarHmiState id="30" textModel="150">
+        <components>
+          <label id="33" model="151" />
+          <separator id="34" />
+          <button id="35" model="152" action="113" />
+          <radiobutton id="36" model="157" textModel="153" action="114" />
+          <list id="37" model="103" action="111" />
+          <list id="137" model="104" action="111">
+            <properties>
+              <property id="3" value="false" />
+              <property id="6" value="60" />
+            </properties>
+          </list>
+        </components>
+        <toolbarComponents>
+          <button id="38" model="158" tooltipModel="154" action="115" />
+          <button id="39" model="159" tooltipModel="155" action="116" />
+          <button id="40" model="160" tooltipModel="156" action="117" />
+        </toolbarComponents>
+      </toolbarHmiState>
+      <hmiState id="50" textModel="161">
+        <components>
+          <label id="53" model="162" />
+          <list id="54" model="103" action="111" />
+          <list id="154" model="104" action="111">
+            <properties>
+              <property id="3" value="false" />
+              <property id="6" value="60" />
+            </properties>
+          </list>
+        </components>
+        <optionComponents>
+          <button id="55" model="163" action="118" />
+          <button id="56" model="164" action="119" />
+          <button id="57" model="165" action="120" />
+          <checkbox id="58" model="171" textModel="166" action="121" />
+        </optionComponents>
+      </hmiState>
+      <popupHmiState id="60" textModel="167">
+        <components>
+          <label id="63" model="168" />
+          <button id="64" model="169" action="122" />
+          <button id="65" model="170" action="123" />
+        </components>
+      </popupHmiState>
+    </hmiStates>
+    <events>
+      <actionEvent id="23" action="21" />
+      <actionEvent id="24" action="22" />
+      <actionEvent id="32" action="31" />
+      <actionEvent id="52" action="51" />
+      <popupEvent id="62" target="60" />
+    </events>
+  </pluginApp>
+</pluginApps>
