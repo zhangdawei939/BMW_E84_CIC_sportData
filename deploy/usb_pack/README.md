@@ -1,6 +1,8 @@
-# E84 CIC · Step 0 + Step 1 实车冒烟 U 盘
+# E84 CIC · Step 0 + Step 1 实车冒烟 U 盘（历史说明）
 
-## 当前状态：已装填（会写 flash、会重启），带回滚护栏
+> **注意（2026-12-29 基线更新）**：当前目录根目录 `copie_scr.sh`（`3,500 B`）**已替换为纯 HDD `cfwdiagd_mtp03` 交换脚本**（零 NOR 写入，不会安装 CFW 0.12.0 底座）。请优先参考 [USB_DEPLOY_MANUAL.md](USB_DEPLOY_MANUAL.md) 与仓库根目录 `README.md`。以下为最初刷装 CFW 0.12.0 底座时的历史记录，仅供回滚与排查对照。
+
+## 当前状态（历史）：已装填（会写 flash、会重启），带回滚护栏
 
 根目录 `copie_scr.sh` 是**打过补丁的官方 0.12.0 安装器**，官方原版备份在 `E84ROLLBACK/copie_scr.official.bin`。补丁只做四件事：
 

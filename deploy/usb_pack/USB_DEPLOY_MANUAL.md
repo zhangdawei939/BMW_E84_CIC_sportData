@@ -2,6 +2,8 @@
 
 本目录 **`deploy/usb_pack/`** 为实车已验证路线的 **FAT32 U 盘根目录镜像**：将本目录下所有文件直接拷贝到 **FAT32 U 盘根目录**，插上手套箱 USB 即可使用，无需修改任何文件或重新编译。
 
+> **空白车机前置条件**：当前 `copie_scr.sh`（`3,500 B`）仅执行 HDD 上的 `cfwdiagd_mtp03` 替换（零 NOR 写入），**不会**在空白车机上自动安装 CFW 0.12.0。空白车机请先刷 `HU_CIC -> 3000 HMI -> REMOTE_HMI = aktiv` 并装好官方 **CFW 0.12.0** 底座。
+
 ## 1. 目录清单
 - `copie_scr.sh`：U 盘插盘自动执行入口（加密纯 `ksh` 修复版，对应 `E84_MTP03_CFWDIAG/copie_scr_plain.ksh`），自动将 `/mnt/hbdebug/cicfw/cfwdiagd` 替换为原生 `mtp03` 版本（零 NOR 写入）。
 - `E84_MTP03_CFWDIAG/`：`cfwdiagd_mtp03`（`27,888 B`）与明文脚本（刻意**不含** `DONE`，确保新车/首次插盘会自动执行安装）。
