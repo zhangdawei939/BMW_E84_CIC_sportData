@@ -8,7 +8,7 @@
 
 - `copie_scr.sh`：插盘自动执行入口（编码纯 `ksh` 脚本，对应 `E84_MTP03_CFWDIAG/copie_scr_plain.ksh`），将 `/mnt/hbdebug/cicfw/cfwdiagd` 安装为原生 `mtp03` 版本 `cfwdiagd_mtp03`（首次自动备份 `cfwdiagd.orig`，零 NOR 写入）。
 - `E84_MTP03_CFWDIAG/`：`cfwdiagd_mtp03`（`27,888 B`，SHA-256 `bc93b7ff...`）与明文脚本（不含 `DONE`，确保首次插盘自动执行）。
-- `plugins/e84-sport/`：`E84 Sport v2.0.0` 预编译 SH-4 插件（`app.so` `41,992 B`、`plugin.ini`、`receipt.json`，`menu=VehicleInformation`，`min_framework=7`）。
+- `plugins/e84-sport/`：`E84 Sport v3.0.0` 预编译 SH-4 插件（`app.so` `291,500 B`，8 套 1:1 C99 主题 `#01/#04/#06/#07/#08/#09/#10/#16`，主油门 `12:22480B`，后台输出 `CFW_DATA/e84-sport/e84_dsc_matrix.csv`；`fpchg == 0`，零 `DT_NEEDED`，`menu=VehicleInformation`，`min_framework=7`）。
 - `CFW/`、`E84ROLLBACK/`、`LEEME.TXT`、`receipt.json`、`README.md`：CFW 0.12.0 运行包、回滚组件与说明文件。
 - `SHA256SUMS`：本目录 30 个文件的 SHA-256 校验清单。
 
