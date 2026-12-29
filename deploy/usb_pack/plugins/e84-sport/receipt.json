@@ -1,14 +1,14 @@
 {
   "id": "e84-sport",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "files": {
-    "app.so": "eb8b664cf3f69f4f61f4a79d3a3091764ce4268688356a8b4a37fcdfe0b09675",
-    "plugin.ini": "740596e4cda20cc8d72ba23996e2e27b4990a3cff30d5300bcbb57b7f475886b"
+    "app.so": "133498aa83eb6b973fdda0c6d477b3810f099ddb361cbffb6362546cf803b0e6",
+    "plugin.ini": "5049a7e252863a75e6e451fe1825362e9cfdf9a6293ba6f8647714aa491a2db3"
   },
   "bytes": {
-    "app.so": 291500
+    "app.so": 293260
   },
   "fpchg": 0,
   "dt_needed": [],
-  "validation": "v3.0.0 8x 1:1 C99 themes (#01/#04/#06/#07/#08/#09/#10/#16, #13 removed) + DME 12:22480B pedal + CFW:234 0.026 m/s^2/raw + background e84_dsc_matrix.csv (20k row cap, 29:2106..211F sweep); SH-4 QNX 6.3.2 QEMU 8-theme cycle + cicfw-app verified; real-car road validation pending"
+  "validation": "v3.1.0 5x redesigned C99 themes (#06 GT3 tapered boost, #07 RS HUD boost tape, #09 McLaren SF90 brow, #10 GT-R 20s trace, #16 BMW iD8.5 Live trace); pure positive 0.00-1.50 bar (12:224205 - 12:224201), +-360 deg steer, pure 1..8/R/PN gear, 0xFFRRGGBB direct LVGL canvas (BSS -2.71 MiB), 15Hz lv_refr_now(), app-side throttling (4402 3s / 4201 30s / 5881 250ms), 250ms timeout + ECU backoff; SH-4 QNX 6.3.2 QEMU verified (fpchg=0, zero DT_NEEDED, PDC_OK); real-car road validation pending"
 }
