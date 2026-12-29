@@ -44,7 +44,7 @@ THEME_SOS := \
 	build/themes/13_amg_engine.so \
 	build/themes/16_bmw_live.so
 
-.PHONY: all smoke ut ut-cov test uat qa-fixes qa-r2 vm coverage asan tsan rollback-test verify-all themes dual test-plugins clean
+.PHONY: all smoke ut ut-cov test uat qa-fixes qa-r2 vm coverage asan tsan rollback-test verify-all themes dual test-plugins test-probes clean
 
 all: build/test_smoke build/test_ut_suite build/test_f1_v2 build/test_e2e_uat build/test_qa_round1_fixes build/test_qa_round2_fixes build/cic_host_vm dual
 
@@ -101,6 +101,13 @@ build/test_e84_hmi_cache: src/e84_hmi_cache.c src/f1_config.c tests/test_e84_hmi
 		../docs/research/e84-passive-telemetry/e84_telemetry_probe_spec.h | build
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
+build/test_e84_moip_ro: src/e84_moip_ro.c tests/test_e84_moip_ro.c include/e84_moip_ro.h | build
+	$(CC) $(CFLAGS) src/e84_moip_ro.c tests/test_e84_moip_ro.c -o $@ $(LDFLAGS)
+
+build/e84_field_probe_host: src/e84_moip_ro.c src/e84_hmi_cache.c src/f1_config.c \
+		../integration/e84-passive-probe/e84_field_probe.c $(DUAL_HEADERS) | build
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
+
 themes: $(THEME_SOS) build/bad_plugins/99_wrong_abi.so
 
 dual: build/e84_telemetry_d build/e84_dash_ui themes
@@ -109,6 +116,12 @@ test-plugins: dual build/test_theme_plugins_menu build/test_e84_ioc_input build/
 	./build/test_theme_plugins_menu
 	./build/test_e84_ioc_input
 	./build/test_e84_hmi_cache
+
+# Read-only probe channels: MOIP client against a loopback ECU, plus a no-data host run
+test-probes: build/test_e84_moip_ro build/e84_field_probe_host
+	./build/test_e84_moip_ro
+	mkdir -p build/field-probe-smoke
+	sh -c './build/e84_field_probe_host -d 1 -p 1 -o build/field-probe-smoke; test $$? -eq 3'
 
 # Tier 1: Fast 6-Gate Smoke Test (< 2s)
 smoke: build/test_smoke build/cic_host_vm
@@ -180,7 +193,7 @@ tsan: | build
 rollback-test: build/cic_host_vm
 	env -u BASH_ENV bash tests/test_shell_rollback.sh
 
-verify-all: smoke ut ut-cov test uat qa-fixes qa-r2 asan tsan rollback-test vm
+verify-all: smoke ut ut-cov test uat qa-fixes qa-r2 asan tsan rollback-test vm test-probes
 	env -u BASH_ENV bash deploy/audit_sh4_elf.sh --allow-host-sim build/cic_host_vm
 
 # The validated QNX GF/layermanager adapter and link libraries live in the local E84 workspace.
@@ -207,6 +220,17 @@ qnx-passive-probe:
 		$(QNX_LINK) -L"$(PROBE_NATIVE_DIR)" -Wl,-l:libproject_qnxapp_collect_srvlayermanager_client.so -Wl,-l:libgf.so.1 -lm \
 		-o instrument/build/e84-passive-v2/e84_probe_ui
 	python3 $(PROBE_SRC)/build_probe_zip.py build/e84-passive-v2 build/E84_PASSIVE_PROBE_V2_VALIDATION.zip
+
+.PHONY: qnx-field-probe
+qnx-field-probe:
+	mkdir -p build/e84-field-v3
+	cd .. && $(QNX_CC) $(PROBE_QNX_FLAGS) $(QNX_LINK) -Wall -Wextra -Werror \
+		instrument/src/e84_moip_ro.c instrument/src/e84_hmi_cache.c instrument/src/f1_config.c \
+		integration/e84-passive-probe/e84_field_probe.c -lsocket -lm \
+		-o instrument/build/e84-field-v3/e84_field_probe
+	cd .. && $(QNX_CC) $(PROBE_QNX_FLAGS) $(QNX_LINK) -Wall -Wextra -Werror \
+		integration/e84-passive-probe/e84_probe_run.c -o instrument/build/e84-field-v3/e84_probe_run
+	python3 $(PROBE_SRC)/build_probe_zip.py build/e84-field-v3 build/E84_FIELD_PROBE_V3_VALIDATION.zip v3
 
 .PHONY: qnx-ioc-capture
 qnx-ioc-capture:

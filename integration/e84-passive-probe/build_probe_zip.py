@@ -7,12 +7,27 @@ import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 source = Path(__file__).resolve().parent
-build, archive = map(Path, sys.argv[1:])
-tag = "E84-FULL-PROBE-V2.TAG"
-files = {name: (source / name).read_bytes() for name in (
-    tag, "README.md", "e84_probe_usb_entry.ksh", "e84_passive_probe.ksh",
-)}
-for name in ("e84_probe_run", "e84_ndr_probe", "e84_probe_ui"):
+build, archive = map(Path, sys.argv[1:3])
+mode = sys.argv[3] if len(sys.argv) > 3 else "v2"
+
+PACKAGES = {
+    "v2": (
+        "E84-FULL-PROBE-V2.TAG",
+        ("E84-FULL-PROBE-V2.TAG", "README.md", "e84_probe_usb_entry.ksh", "e84_passive_probe.ksh"),
+        ("e84_probe_run", "e84_ndr_probe", "e84_probe_ui"),
+    ),
+    "v3": (
+        "E84-FULL-PROBE-V3.TAG",
+        ("E84-FULL-PROBE-V3.TAG", "README.md", "e84_field_probe_usb_entry.ksh"),
+        ("e84_probe_run", "e84_field_probe"),
+    ),
+}
+if mode not in PACKAGES:
+    raise SystemExit(f"unknown package mode: {mode}")
+
+tag, sources, binaries = PACKAGES[mode]
+files = {name: (source / name).read_bytes() for name in sources}
+for name in binaries:
     files[name] = (build / name).read_bytes()
 manifest = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in files.items())
 
