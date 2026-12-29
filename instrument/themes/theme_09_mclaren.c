@@ -2,48 +2,64 @@
 #include <math.h>
 #include <stdio.h>
 
-#define MC_CELLS 44
+extern void e84_fast_bg_boost_brow(int32_t fx, int32_t fy, int32_t fw, int32_t fh);
+extern void e84_fast_render_boost_brow(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                                       int32_t fx, int32_t fy, int32_t fw, int32_t fh,
+                                       const telemetry_snapshot_t *s, uint32_t c_lo, uint32_t c_mid, uint32_t c_hot);
+extern void e84_fast_update_seg_group(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                                      int32_t first, int32_t count, const uint32_t *cols);
 
+#define MC_CELLS 34
+#define BROW_X   456
+#define BROW_Y   344
+#define BROW_W   416
+#define BROW_H   104
+
+/*
+ * #09 McLaren 720S Folding Track Strip × #09 Ferrari SF90 Sweeping 24-Seg Boost Brow
+ */
 static void t09_bake(void *st, const e84_host_api_t *api, uint32_t *canvas, int32_t stride,
                      int32_t slot_idx, int32_t slot_total) {
-    double rx = (double)(E84_SAFE_X + 8);
-    double rw = (double)(E84_SAFE_W - 16);
-    double ry = 82.0;
-    double cw = (rw - (double)(MC_CELLS - 1) * 4.0) / (double)MC_CELLS;
+    double rx = (double)(E84_SAFE_X + 4);
+    double rw = (double)(E84_SAFE_W - 8);
+    double yb = 124.0;
+    double sp = rw / (double)MC_CELLS;
     int i, m;
     (void)st;
     api->reset_buf_state();
-    api->bg_backdrop(E84_HEX(0x0b0c10), E84_HEX(0x030406), true);
-    api->bg_glow(640.0, 125.0, 420.0, E84_HEX(0xff8000), 0.12);
-    api->text_left(api->buf->bg, E84_GFX_W, E84_SAFE_X + 8, E84_SAFE_Y + 14, E84_FONT_11B,
+    api->bg_backdrop(E84_HEX(0x090a0d), E84_HEX(0x050608), true);
+    api->bg_glow(640.0, 120.0, 420.0, E84_HEX(0xff8000), 0.10);
+    api->text_left(api->buf->bg, E84_GFX_W, E84_SAFE_X + 4, E84_SAFE_Y + 14, E84_FONT_11B,
                    "TRACK MODE  `  SLIM TELEMETRY", E84_HEX(0xff8000));
     api->bg_oem_badge(slot_idx, slot_total, "09", "MCLAREN", E84_HEX(0xff8000), true);
 
     for (i = 0; i < MC_CELLS; ++i) {
         double f = (double)i / (double)(MC_CELLS - 1);
-        double h_cell = 18.0 + pow(f, 1.8) * 26.0;
-        double x0 = rx + (double)i * (cw + 4.0);
-        double y0 = ry + 44.0 - h_cell;
-        double px[4] = {x0, x0 + cw, x0 + cw, x0};
-        double py[4] = {y0, y0, ry + 44.0, ry + 44.0};
-        (void)api->bake_quad_seg(px, py, E84_HEX(0xffffff), 20u);
+        double h_cell = 18.0 + f * 22.0;
+        double x0 = rx + (double)i * sp;
+        double x1 = x0 + sp - 4.0;
+        double px[4] = {x0, x1, x1, x0};
+        double py[4] = {yb - h_cell, yb - h_cell, yb, yb};
+        (void)api->bake_quad_seg(px, py, E84_HEX(0xffffff), 24u);
     }
     for (m = 0; m <= 8; ++m) {
         char b[16];
         int32_t mx = (int32_t)llround(rx + ((double)m / 8.0) * rw);
-        uint32_t col = (m >= 7) ? E84_HEX(0xff2d20) : E84_HEX(0x94a3b8);
+        uint32_t col = (m >= 7) ? E84_HEX(0xff2d20) : E84_HEX(0xa0a8b4);
         snprintf(b, sizeof(b), "%d", m);
-        if (m == 0) api->text_left(api->buf->bg, E84_GFX_W, mx, (int32_t)(ry + 58.0), E84_FONT_11B, b, col);
-        else if (m == 8) api->text_right(api->buf->bg, E84_GFX_W, mx, (int32_t)(ry + 58.0), E84_FONT_11B, b, col);
-        else api->text_center(api->buf->bg, E84_GFX_W, mx, (int32_t)(ry + 58.0), E84_FONT_11B, b, col);
+        if (m == 0) api->text_left(api->buf->bg, E84_GFX_W, mx, (int32_t)(yb + 16.0), E84_FONT_11B, b, col);
+        else if (m == 8) api->text_right(api->buf->bg, E84_GFX_W, mx, (int32_t)(yb + 16.0), E84_FONT_11B, b, col);
+        else api->text_center(api->buf->bg, E84_GFX_W, mx, (int32_t)(yb + 16.0), E84_FONT_11B, b, col);
     }
 
-    api->text_center(api->buf->bg, E84_GFX_W, 315, 304, E84_FONT_13B, "KM/H", E84_HEX(0x94a3b8));
-    api->fill_rect_a(api->buf->bg, E84_GFX_W, E84_SAFE_X + 8, 338, E84_SAFE_W - 16, 2, E84_HEX(0xff8000), 90u);
-    api->bg_gplot(640, 392, 34, E84_HEX(0xff8000), 102u);
-    api->text_center(api->buf->bg, E84_GFX_W, 928, 372, E84_FONT_11B, "CLT", E84_HEX(0x94a3b8));
-    api->text_center(api->buf->bg, E84_GFX_W, 1026, 372, E84_FONT_11B, "OIL", E84_HEX(0x94a3b8));
-    api->text_center(api->buf->bg, E84_GFX_W, 1124, 372, E84_FONT_11B, "IAT", E84_HEX(0x94a3b8));
+    api->text_center(api->buf->bg, E84_GFX_W, 315, 302, E84_FONT_13B, "KM/H", E84_HEX(0x94a3b8));
+    api->fill_rect_a(api->buf->bg, E84_GFX_W, E84_SAFE_X + 4, 332, E84_SAFE_W - 8, 2, E84_HEX(0xff8000), 110u);
+
+    e84_fast_bg_boost_brow(BROW_X, BROW_Y, BROW_W, BROW_H);
+
+    api->text_center(api->buf->bg, E84_GFX_W, 938, 372, E84_FONT_11B, "CLT", E84_HEX(0x94a3b8));
+    api->text_center(api->buf->bg, E84_GFX_W, 1048, 372, E84_FONT_11B, "OIL", E84_HEX(0x94a3b8));
+    api->text_center(api->buf->bg, E84_GFX_W, 1158, 372, E84_FONT_11B, "IAT", E84_HEX(0x94a3b8));
     api->reset_and_blit_bg(canvas, stride);
 }
 
@@ -62,77 +78,75 @@ static void t09_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
     (void)st;
 
     if (!b->primed || ctx->force_full || b->rpm != rpm_k || b->shift_flash != flash) {
+        uint32_t cols[MC_CELLS];
+        int32_t red_thr = (int32_t)ctx->rpm_redline * (MC_CELLS - 1);
+        int32_t shf_thr = (int32_t)ctx->rpm_shift_flash * (MC_CELLS - 1);
         lit = s->rpm_valid ? (int32_t)((s->rpm * MC_CELLS + 4000u) / 8000u) : 0;
         if (lit > MC_CELLS) lit = MC_CELLS;
         for (i = 0; i < MC_CELLS; ++i) {
-            double f = (double)i / (double)(MC_CELLS - 1);
-            uint32_t col = (i >= lit) ? 0u :
-                           (f >= (double)ctx->rpm_redline / 8000.0 ? E84_HEX(0xff2d20) :
-                           (f >= (double)ctx->rpm_shift_flash / 8000.0 ? E84_HEX(0xffb000) : E84_HEX(0xff8000)));
-            api->update_seg(canvas, stride, dl, i, col);
+            int32_t irpm = i * 8000;
+            cols[i] = (i >= lit) ? 0u :
+                      ((irpm >= red_thr) ? E84_HEX(0xff2d20) :
+                      ((irpm >= shf_thr) ? E84_HEX(0xffb000) : E84_HEX(0xff8000)));
         }
-        api->restore_box(canvas, stride, dl, 825, 190, 280, 92);
+        e84_fast_update_seg_group(canvas, stride, dl, 0, MC_CELLS, cols);
+        api->restore_box(canvas, stride, dl, 825, 188, 280, 92);
         if (s->rpm_valid) snprintf(buf, sizeof(buf), "%u", (unsigned)s->rpm);
         else snprintf(buf, sizeof(buf), "--");
-        api->text_center(canvas, stride, 965, 236, E84_FONT_96I, buf,
+        api->text_center(canvas, stride, 965, 234, E84_FONT_96I, buf,
                          shift_on ? E84_HEX(0xff2d20) : E84_HEX(0xe2e8f0));
     }
     if (!b->primed || ctx->force_full || b->torque != trq_k) {
-        api->restore_box(canvas, stride, dl, 835, 290, 260, 28);
+        api->restore_box(canvas, stride, dl, 835, 288, 260, 28);
         if (s->torque_valid) snprintf(buf, sizeof(buf), "RPM  `  TRQ %d Nm", (int)trq_k);
         else snprintf(buf, sizeof(buf), "RPM  `  TRQ -- Nm");
-        api->text_center(canvas, stride, 965, 304, E84_FONT_13B, buf, E84_HEX(0xff8000));
+        api->text_center(canvas, stride, 965, 302, E84_FONT_13B, buf, E84_HEX(0xff8000));
     }
     if (!b->primed || ctx->force_full || b->speed != spd_k) {
         api->restore_box(canvas, stride, dl, 175, 184, 280, 104);
         if (s->speed_valid) snprintf(buf, sizeof(buf), "%u", (unsigned)s->speed_kmh);
         else snprintf(buf, sizeof(buf), "--");
-        api->text_center(canvas, stride, 315, 236, E84_FONT_96I, buf, s->speed_valid ? E84_HEX(0xffffff) : E84_HEX(0x3f4754));
+        api->text_center(canvas, stride, 315, 234, E84_FONT_96I, buf, s->speed_valid ? E84_HEX(0xffffff) : E84_HEX(0x3f4754));
     }
     if (!b->primed || ctx->force_full || b->gear_key != gk || b->shift_flash != flash) {
         api->fmt_gear(s, gtxt);
-        api->restore_box(canvas, stride, dl, 540, 160, 200, 156);
-        api->fill_rr(canvas, stride, 542, 162, 196, 152, 8,
+        api->restore_box(canvas, stride, dl, 540, 158, 200, 154);
+        api->fill_rr(canvas, stride, 542, 160, 196, 150, 10,
                      flash ? E84_HEX(0xff2d20) : E84_HEX(0xff8000),
-                     flash ? 56u : 22u,
+                     flash ? 56u : 28u,
                      flash ? E84_HEX(0xff2d20) : E84_HEX(0xff8000), 255u, 3);
-        api->text_center(canvas, stride, 640, 240, E84_FONT_96I, gtxt,
+        api->text_center(canvas, stride, 640, 236, E84_FONT_96I, gtxt,
                          s->gear_valid ? (flash ? E84_HEX(0xff2d20) : E84_HEX(0xff8000)) : E84_HEX(0x3f4754));
     }
 
-    api->render_pedals(canvas, stride, dl, E84_SAFE_X + 8, 358, 260, s, E84_HEX(0xff8000), E84_HEX(0xff2d20), E84_HEX(0x94a3b8));
-    api->render_steer(canvas, stride, dl, E84_SAFE_X + 304, 376, 220, s, E84_HEX(0xff8000), E84_HEX(0x94a3b8));
-    api->render_gplot(canvas, stride, dl, 640, 392, 34, s, E84_HEX(0xff8000));
-    if (!b->primed || ctx->force_full || b->g_tot_x100 != s->g_total_x100 || b->g_max_x100 != s->g_max_x100) {
-        api->restore_box(canvas, stride, dl, 686, 378, 178, 28);
-        if (s->g_valid) snprintf(buf, sizeof(buf), "%.2fG / MAX %.2f", (double)s->g_total_x100 / 100.0, (double)s->g_max_x100 / 100.0);
-        else snprintf(buf, sizeof(buf), "--");
-        api->text_center(canvas, stride, 775, 392, E84_FONT_13B, buf, E84_HEX(0xcbd5e1));
-    }
+    api->render_pedals(canvas, stride, dl, 60, 354, 186, s, E84_HEX(0xff8000), E84_HEX(0xff2d20), E84_HEX(0x94a3b8));
+    api->render_steer(canvas, stride, dl, 264, 374, 172, s, E84_HEX(0xff8000), E84_HEX(0x94a3b8));
+    e84_fast_render_boost_brow(canvas, stride, dl, BROW_X, BROW_Y, BROW_W, BROW_H, s,
+                               E84_HEX(0xff8000), E84_HEX(0xffb000), E84_HEX(0xff2d20));
 
     if (!b->primed || ctx->force_full || ctx->do_slow) {
         int32_t clt = s->coolant.valid ? (int32_t)s->coolant.value_c : -999;
         int32_t oil = s->oil.valid ? (int32_t)s->oil.value_c : -999;
         int32_t iat = s->iat.valid ? (int32_t)s->iat.value_c : -999;
         if (!b->primed || ctx->force_full || b->clt != clt) {
-            api->restore_box(canvas, stride, dl, 882, 384, 92, 32);
+            api->restore_box(canvas, stride, dl, 892, 388, 92, 32);
             if (s->coolant.valid) snprintf(buf, sizeof(buf), "%d~C", (int)clt);
             else snprintf(buf, sizeof(buf), "--");
-            api->text_center(canvas, stride, 928, 400, E84_FONT_24B, buf,
+            api->text_center(canvas, stride, 938, 404, E84_FONT_24B, buf,
                              s->coolant.valid ? api->temp_col(clt, 108, 100, E84_HEX(0xffffff)) : E84_HEX(0x475569));
         }
         if (!b->primed || ctx->force_full || b->oil != oil) {
-            api->restore_box(canvas, stride, dl, 980, 384, 92, 32);
+            api->restore_box(canvas, stride, dl, 1002, 388, 92, 32);
             if (s->oil.valid) snprintf(buf, sizeof(buf), "%d~C", (int)oil);
             else snprintf(buf, sizeof(buf), "--");
-            api->text_center(canvas, stride, 1026, 400, E84_FONT_24B, buf,
+            api->text_center(canvas, stride, 1048, 404, E84_FONT_24B, buf,
                              s->oil.valid ? api->temp_col(oil, 128, 115, E84_HEX(0xffffff)) : E84_HEX(0x475569));
         }
         if (!b->primed || ctx->force_full || b->iat != iat) {
-            api->restore_box(canvas, stride, dl, 1078, 384, 92, 32);
+            api->restore_box(canvas, stride, dl, 1112, 388, 92, 32);
             if (s->iat.valid) snprintf(buf, sizeof(buf), "%d~C", (int)iat);
             else snprintf(buf, sizeof(buf), "--");
-            api->text_center(canvas, stride, 1124, 400, E84_FONT_24B, buf,
+            api->text_center(canvas, stride, 1158, 404, E84_FONT_24B, buf,
                              s->iat.valid ? api->temp_col(iat, 50, 42, E84_HEX(0xffffff)) : E84_HEX(0x475569));
         }
     }
@@ -144,7 +158,7 @@ static void t09_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
 
 static const e84_theme_plugin_v1_t g_theme_09 = {
     E84_THEME_ABI_VERSION, (uint32_t)sizeof(e84_theme_plugin_v1_t),
-    "09", "mclaren_720s", "MCLAREN", "McLaren 720S Folding Track Strip",
+    "09", "mclaren_720s", "MCLAREN", "McLaren 720S Sweeping Boost Brow",
     E84_THEME_CAT_CLUSTER, 0xff8000u,
     NULL, t09_bake, t09_render, NULL
 };

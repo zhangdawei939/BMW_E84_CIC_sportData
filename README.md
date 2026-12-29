@@ -24,13 +24,13 @@ flowchart LR
     APP -.->|"Passive push (0 bus cost)"| PUSH["CFW:231 Speed · CFW:234 Accel"]
 ```
 
-## E84 Sport v3.0.0 — 8× 1:1 C99 Themes (QEMU SH-4 Preview)
+## E84 Sport v3.1.0 — 5× Redesigned C99 Themes (QEMU SH-4 Preview)
 
-Reproducible source lives in [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/) (`app_e84_sport_v3.c`, `f1_host_gfx_fast.c`, `theme_08_fast.c`, `e84_math.c`, `app.ver`, `build_cfw_app.sh`). Built with `qnx6-sh4-gcc 13.5.0`: `294,160 B`, SHA-256 `a4fa09169b934a02e08c02051719353259552dbc5dff8cfdb46e294047d73709`, `fpchg == 0`, zero `DT_NEEDED`. Uses DME `12:22480B` (accelerator pedal) instead of `12:224600` (throttle butterfly), `CFW:234` `0.026 m/s²/raw`, and a 4 KB RAM-buffered background `e84_dsc_matrix.csv` logger (`20,000`-row cap, `29:2102`/`29:2104` raw frames, `29:2106..211F` staggered sweep). Performance pass (QEMU SH-4): `bake_ms` −22% to −80%, `#08 Lexus LFA` redline `render_max` `546 ms → 4 ms` (cached dial patches + 200 RPM hysteresis), `polls` `433 → 958` (+121%), `queries/poll` `6.26 → 5.00`.
+Reproducible source lives in [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/) (`app_e84_sport_v3.c`, `f1_host_gfx_fast.c`, `e84_math.c`, `app.ver`, `build_cfw_app.sh`). Built with `qnx6-sh4-gcc 13.5.0`: `293,260 B`, SHA-256 `133498aa83eb6b973fdda0c6d477b3810f099ddb361cbffb6362546cf803b0e6`, `fpchg == 0`, zero `DT_NEEDED`, `.bss` `4,955,936 B` (`-2.71 MiB` vs prior `7.44 MiB`). Keeps 5 curated themes (`#06 GT3 Boost`, `#07 RS Runway HUD`, `#09 McLaren Brow`, `#10 GT-R Trace`, `#16 BMW iD8.5 Live Trace`; dropped `#01`, `#04`, `#08`), pure positive `0.00–1.50 bar` boost (`12:224205 − 12:224201`), `±360°` steering slider, pure gear `1..8/R/PN`, native LVGL `0xFFRRGGBB` direct canvas (zero `g_fb`), `15.15 Hz` (`66 ms`) + `lv_refr_now()`, PDC no-rebake resume, and app-side real polling throttles (`4402` 3s / `4201` 30s / `5881` 250ms, `250 ms` timeout + ECU backoff).
 
-![E84 Sport v3.0.0 — 8× 1:1 C99 Themes (QEMU SH-4 QNX 6.3.2)](instrument/cfw_sport_v3/previews/e84_sport_v3_8themes_sheet.png)
+![E84 Sport v3.1.0 — 5× Redesigned C99 Themes (QEMU SH-4 QNX 6.3.2)](instrument/cfw_sport_v3/previews/e84_sport_v3_5themes_sheet.png)
 
-Individual `1280×480` renders: [`#01 BMW iD7`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#04 AMG Supersport`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#06 Porsche 992 GT3 (redline)`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#07 Audi RS Runway (redline)`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#08 Lexus LFA`](instrument/cfw_sport_v3/previews/theme_4.png) · [`#09 McLaren 720S`](instrument/cfw_sport_v3/previews/theme_5.png) · [`#10 GT-R R35 MFD`](instrument/cfw_sport_v3/previews/theme_6.png) · [`#16 BMW iD8.5 M Live`](instrument/cfw_sport_v3/previews/theme_7.png)
+Individual `1280×480` renders: [`#06 Porsche 992 GT3 Boost`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#07 Audi RS Runway HUD (overboost)`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#07 Audi RS Runway HUD (normal)`](instrument/cfw_sport_v3/previews/theme_1_norm.png) · [`#09 McLaren 720S Brow`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#10 GT-R R35 MFD Trace`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#16 BMW iD8.5 M Live Trace`](instrument/cfw_sport_v3/previews/theme_4.png)
 
 ## Verification Status (Fact vs. Pending)
 
@@ -123,13 +123,13 @@ flowchart LR
     APP -.->|"被动推送 (0 总线耗时)"| PUSH["CFW:231 车速 · CFW:234 加速度"]
 ```
 
-## E84 Sport v3.0.0 — 8 套 1:1 C99 主题（QEMU SH-4 实机预览）
+## E84 Sport v3.1.0 — 5 套重构 C99 主题（QEMU SH-4 实机预览）
 
-可复现源码位于 [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/)（`app_e84_sport_v3.c`、`f1_host_gfx_fast.c`、`theme_08_fast.c`、`e84_math.c`、`app.ver`、`build_cfw_app.sh`）。由 `qnx6-sh4-gcc 13.5.0` 编译：`294,160 B`，SHA-256 `a4fa09169b934a02e08c02051719353259552dbc5dff8cfdb46e294047d73709`，`fpchg == 0`，零 `DT_NEEDED`。主油门改用 `12:22480B`（加速踏板）而非 `12:224600`（节气门蝶阀），`CFW:234` 按 `0.026 m/s²/raw` 换算，并内置 `4 KB` 缓冲后台 `e84_dsc_matrix.csv` 采集（`20,000` 行上限，含 `29:2102`/`29:2104` 全包及错峰 `29:2106..211F` 扫频）。性能优化（QEMU SH-4）：各主题 `bake_ms` 下降 `22%–80%`，`#08 Lexus LFA` 红线 `render_max` 从 `546 ms` 降至 `4 ms`（双底盘补丁缓存 + `200 RPM` 迟滞），轮询吞吐 `polls` `433 → 958`（`+121%`），单次查询 `6.26 → 5.00`。
+可复现源码位于 [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/)（`app_e84_sport_v3.c`、`f1_host_gfx_fast.c`、`e84_math.c`、`app.ver`、`build_cfw_app.sh`）。由 `qnx6-sh4-gcc 13.5.0` 编译：`293,260 B`，SHA-256 `133498aa83eb6b973fdda0c6d477b3810f099ddb361cbffb6362546cf803b0e6`，`fpchg == 0`，零 `DT_NEEDED`，`.bss` `4,955,936 B`（较前版 `7.44 MiB` 下降 `2.71 MiB`）。保留 5 套重构主题（`#06 GT3 Boost`、`#07 RS Runway HUD`、`#09 McLaren 眉弓`、`#10 GT-R 曲线`、`#16 BMW iD8.5 Live 曲线`；下线 `#01/#04/#08`），采用纯正压 `0.00–1.50 bar`（`12:224205 − 12:224201`）、`±360°` 方向盘滑条、纯档位 `1..8/R/PN`、原生 LVGL `0xFFRRGGBB` 直绘（删除 `g_fb`）、`15.15 Hz`（`66 ms`）+ `lv_refr_now()`、PDC 切回免重烘焙及应用层真节流（`4402` `3 s` / `4201` `30 s` / `5881` `250 ms`、`250 ms` 超时与 ECU 退避）。
 
-![E84 Sport v3.0.0 — 8 套 1:1 C99 主题（QEMU SH-4 QNX 6.3.2）](instrument/cfw_sport_v3/previews/e84_sport_v3_8themes_sheet.png)
+![E84 Sport v3.1.0 — 5 套重构 C99 主题（QEMU SH-4 QNX 6.3.2）](instrument/cfw_sport_v3/previews/e84_sport_v3_5themes_sheet.png)
 
-单张 `1280×480` 原图：[`#01 BMW iD7`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#04 AMG Supersport`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#06 Porsche 992 GT3（红线）`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#07 Audi RS Runway（红线）`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#08 Lexus LFA`](instrument/cfw_sport_v3/previews/theme_4.png) · [`#09 McLaren 720S`](instrument/cfw_sport_v3/previews/theme_5.png) · [`#10 GT-R R35 MFD`](instrument/cfw_sport_v3/previews/theme_6.png) · [`#16 BMW iD8.5 M Live`](instrument/cfw_sport_v3/previews/theme_7.png)
+单张 `1280×480` 原图：[`#06 Porsche 992 GT3 Boost`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#07 Audi RS Runway HUD（超增压）`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#07 Audi RS Runway HUD（常规）`](instrument/cfw_sport_v3/previews/theme_1_norm.png) · [`#09 McLaren 720S 眉弓`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#10 GT-R R35 MFD 曲线`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#16 BMW iD8.5 M Live 曲线`](instrument/cfw_sport_v3/previews/theme_4.png)
 
 ## 验证状态（事实与待测边界）
 

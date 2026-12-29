@@ -21,14 +21,15 @@
 #define E84_SAFE_W       1168
 #define E84_SAFE_H       416
 #define E84_MAX_DIRTY    64
-#define E84_MAX_SPANS    65536
+#define E84_MAX_SPANS    4096
 #define E84_MAX_SEGS     160
 #define E84_NEEDLE_STEPS 240
-#define E84_MAX_NPX      6144
+#define E84_MAX_NPX      2048
 
+/* Native LVGL 32-bit LE pixel format: 0xFFRRGGBB (zero conversion/copy to lv_canvas). */
 #define E84_NAT(r, g, b) \
-    ((((uint32_t)(r) & 0xFFu) << 24) | (((uint32_t)(g) & 0xFFu) << 16) | \
-     (((uint32_t)(b) & 0xFFu) << 8)  | 0xFFu)
+    (0xFF000000u | (((uint32_t)(r) & 0xFFu) << 16) | \
+     (((uint32_t)(g) & 0xFFu) << 8) | ((uint32_t)(b) & 0xFFu))
 #define E84_HEX(rgb) E84_NAT(((rgb) >> 16) & 0xFFu, ((rgb) >> 8) & 0xFFu, (rgb) & 0xFFu)
 
 typedef enum {

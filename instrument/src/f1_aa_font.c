@@ -9070,7 +9070,8 @@ int32_t aaf_measure_w(aaf_id_t fid, const char *s) {
 static void aaf_draw_top(uint32_t *fb, int32_t stride, int32_t fb_w, int32_t fb_h, int32_t x, int32_t y, aaf_id_t fid, const char *s, uint32_t fg_nat) {
     if (!fb || !s || (unsigned)fid >= (unsigned)AAF_COUNT) return;
     const aaf_face_t *f = &g_aaf_faces[fid];
-    const uint32_t fg_rb = (fg_nat >> 8) & 0x00FF00FFu, fg_g = (fg_nat >> 16) & 0xFFu;
+    /* Native LVGL 0xFFRRGGBB: RB mask is direct, zero >>8 shift on fg/dst/out */
+    const uint32_t fg_rb = fg_nat & 0x00FF00FFu, fg_g = (fg_nat >> 8) & 0xFFu;
     int32_t pen_x = x;
     while (*s) {
         unsigned char c = (unsigned char)*s++; if (c >= 128u) continue;
@@ -9089,10 +9090,10 @@ static void aaf_draw_top(uint32_t *fb, int32_t stride, int32_t fb_w, int32_t fb_
                     if (a >= 252u) dst[col] = fg_nat;
                     else {
                         uint32_t bg = dst[col], ia = 255u - a;
-                        uint32_t d_rb = (bg >> 8) & 0x00FF00FFu, d_g = (bg >> 16) & 0xFFu;
+                        uint32_t d_rb = bg & 0x00FF00FFu, d_g = (bg >> 8) & 0xFFu;
                         uint32_t o_rb = ((fg_rb * a + d_rb * ia + 0x00800080u) >> 8) & 0x00FF00FFu;
                         uint32_t o_g  = ((fg_g  * a + d_g  * ia + 0x80u) >> 8) & 0xFFu;
-                        dst[col] = (o_rb << 8) | (o_g << 16) | 0xFFu;
+                        dst[col] = 0xFF000000u | o_rb | (o_g << 8);
                     }
                 }
             }

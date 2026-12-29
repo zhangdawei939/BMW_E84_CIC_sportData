@@ -2,59 +2,75 @@
 #include <math.h>
 #include <stdio.h>
 
-#define RW_ROWS 16
+extern void e84_fast_bg_boost_hud(int32_t x, int32_t y, int32_t w, int32_t h);
+extern void e84_fast_render_boost_hud(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                                      int32_t x, int32_t y, int32_t w, int32_t h,
+                                      const telemetry_snapshot_t *s, uint32_t c_norm, uint32_t c_hot);
+extern void e84_fast_update_seg_group(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                                      int32_t first, int32_t count, const uint32_t *cols);
+
+#define RW_ROWS 14
+#define HUD_X   988
+#define HUD_Y   96
+#define HUD_W   236
+#define HUD_H   184
 
 /*
- * #07 Audi Virtual Cockpit - RS Runway
- * User-verified fix preserved: tight erase boxes (557,252,166,76) & (586,149,108,58)
- * PLUS repaint_segs_in_box() immediately after restore_box() so trapezoid inner edges
- * NEVER notch when digits redraw.
+ * #07 Audi Virtual Cockpit RS Runway × #08 Koenigsegg Fighter-Jet HUD Vertical Boost Tape
+ * Narrowed runway (hw 310..148) gives clean flanks for Torque/Steer (left) and HUD/Thermals (right).
  */
 static void t07_bake(void *st, const e84_host_api_t *api, uint32_t *canvas, int32_t stride,
                      int32_t slot_idx, int32_t slot_total) {
-    double px[4] = {E84_SAFE_X + 14.0, E84_SAFE_X + 30.0, E84_SAFE_X + 22.0, E84_SAFE_X + 6.0};
-    double py[4] = {E84_SAFE_Y + 8.0, E84_SAFE_Y + 8.0, E84_SAFE_Y + 24.0, E84_SAFE_Y + 24.0};
+    double r1x[4] = {60.0, 70.0, 64.0, 54.0}, r1y[4] = {38.0, 38.0, 54.0, 54.0};
+    double r2x[4] = {73.0, 83.0, 77.0, 67.0}, r2y[4] = {38.0, 38.0, 54.0, 54.0};
     double vx = 640.0;
     int i;
     (void)st;
     api->reset_buf_state();
-    api->bg_backdrop(E84_HEX(0x0a0d14), E84_HEX(0x030407), false);
-    api->bg_glow(640.0, 120.0, 320.0, E84_HEX(0xe60012), 0.16);
-    api->bg_poly_fill(px, py, 4, E84_HEX(0xe60012));
-    api->text_left(api->buf->bg, E84_GFX_W, E84_SAFE_X + 38, E84_SAFE_Y + 17, E84_FONT_13B, "RS  RUNWAY", E84_HEX(0xf8fafc));
+    api->bg_backdrop(E84_HEX(0x0b0c10), E84_HEX(0x040507), false);
+    api->bg_glow(640.0, 200.0, 320.0, E84_HEX(0xe60012), 0.14);
+    api->bg_poly_fill(r1x, r1y, 4, E84_HEX(0xe60012));
+    api->bg_poly_fill(r2x, r2y, 4, E84_HEX(0xf8fafc));
+    api->text_left(api->buf->bg, E84_GFX_W, 92, E84_SAFE_Y + 14, E84_FONT_13B, "RS RUNWAY  `  HUD BOOST", E84_HEX(0xe2e8f0));
     api->bg_oem_badge(slot_idx, slot_total, "07", "RS RUNWAY", E84_HEX(0xe60012), true);
 
-    api->bg_aa_line(320.0, 428.0, 548.0, 86.0, 0.9, E84_HEX(0xffffff), 56u);
-    api->bg_aa_line(960.0, 428.0, 732.0, 86.0, 0.9, E84_HEX(0xffffff), 56u);
+    /* Narrowed perspective rails: bottom ±320 (320..960), top ±156 (484..796) */
+    api->bg_aa_line(320.0, 424.0, 484.0, 90.0, 1.0, E84_HEX(0xffffff), 72u);
+    api->bg_aa_line(960.0, 424.0, 796.0, 90.0, 1.0, E84_HEX(0xffffff), 72u);
 
     for (i = 0; i < RW_ROWS; ++i) {
         double f0 = (double)i / (double)RW_ROWS;
         double f1 = ((double)i + 0.72) / (double)RW_ROWS;
-        double p0 = pow(f0, 0.85), p1 = pow(f1, 0.85);
-        double y0 = 420.0 - p0 * 324.0, y1 = 420.0 - p1 * 324.0;
-        double hw0 = 296.0 - p0 * 204.0, hw1 = 296.0 - p1 * 204.0;
-        double gap0 = hw0 * 0.48, gap1 = hw1 * 0.48;
+        double p0 = pow(f0, 0.78), p1 = pow(f1, 0.78);
+        double y0 = 424.0 - p0 * 328.0, y1 = 424.0 - p1 * 328.0;
+        double hw0 = 310.0 - p0 * 162.0, hw1 = 310.0 - p1 * 162.0;
+        double gap0 = hw0 * 0.50, gap1 = hw1 * 0.50;
         double lx[4] = {vx - hw0, vx - gap0, vx - gap1, vx - hw1};
         double ly[4] = {y0, y0, y1, y1};
         double rx[4] = {vx + gap0, vx + hw0, vx + hw1, vx + gap1};
         double ry[4] = {y0, y0, y1, y1};
-        (void)api->bake_quad_seg(lx, ly, E84_HEX(0xffffff), 16u);
-        (void)api->bake_quad_seg(rx, ry, E84_HEX(0xffffff), 16u);
+        (void)api->bake_quad_seg(lx, ly, E84_HEX(0x2c303a), 140u);
+        (void)api->bake_quad_seg(rx, ry, E84_HEX(0x2c303a), 140u);
         if ((i & 1) == 0) {
             char lb[16];
-            bool in_red = (f0 >= 7000.0 / 8000.0 - 0.02);
+            bool in_red = (i >= 12);
             uint32_t lc = in_red ? E84_HEX(0xe60012) : E84_HEX(0x94a3b8);
             snprintf(lb, sizeof(lb), "%d", i / 2);
-            api->text_right(api->buf->bg, E84_GFX_W, (int32_t)llround(vx - hw0 - 18.0), (int32_t)llround((y0 + y1) * 0.5), E84_FONT_13B, lb, lc);
-            api->text_left(api->buf->bg, E84_GFX_W, (int32_t)llround(vx + hw0 + 18.0), (int32_t)llround((y0 + y1) * 0.5), E84_FONT_13B, lb, lc);
+            api->text_right(api->buf->bg, E84_GFX_W, (int32_t)llround(vx - hw0 - 16.0), (int32_t)llround((y0 + y1) * 0.5), E84_FONT_13B, lb, lc);
+            api->text_left(api->buf->bg, E84_GFX_W, (int32_t)llround(vx + hw0 + 16.0), (int32_t)llround((y0 + y1) * 0.5), E84_FONT_13B, lb, lc);
         }
     }
 
-    api->text_left(api->buf->bg, E84_GFX_W, E84_SAFE_X + 14, 118, E84_FONT_11B, "TORQUE", E84_HEX(0x94a3b8));
-    api->bg_gplot(1106, 162, 50, E84_HEX(0xe60012), 108u);
-    api->text_left(api->buf->bg, E84_GFX_W, 1004, 270, E84_FONT_11B, "CLT", E84_HEX(0x94a3b8));
-    api->text_left(api->buf->bg, E84_GFX_W, 1004, 310, E84_FONT_11B, "OIL", E84_HEX(0x94a3b8));
-    api->text_left(api->buf->bg, E84_GFX_W, 1004, 350, E84_FONT_11B, "IAT", E84_HEX(0x94a3b8));
+    /* Left flank headers */
+    api->text_left(api->buf->bg, E84_GFX_W, 56, 114, E84_FONT_11B, "TORQUE", E84_HEX(0x94a3b8));
+
+    /* Right flank HUD Boost + compact aligned thermal strip (100% clear of runway!) */
+    e84_fast_bg_boost_hud(HUD_X, HUD_Y, HUD_W, HUD_H);
+    api->text_left(api->buf->bg, E84_GFX_W, HUD_X + 4, 312, E84_FONT_11B, "CLT", E84_HEX(0x94a3b8));
+    api->text_left(api->buf->bg, E84_GFX_W, HUD_X + 4, 350, E84_FONT_11B, "OIL", E84_HEX(0x94a3b8));
+    api->text_left(api->buf->bg, E84_GFX_W, HUD_X + 4, 388, E84_FONT_11B, "IAT", E84_HEX(0x94a3b8));
+    for (i = 0; i < 3; ++i)
+        api->fill_rect_a(api->buf->bg, E84_GFX_W, HUD_X + 4, 330 + i * 38, HUD_W - 8, 1, E84_HEX(0xffffff), 24u);
     api->reset_and_blit_bg(canvas, stride);
 }
 
@@ -73,32 +89,31 @@ static void t07_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
     (void)st;
 
     if (!b->primed || ctx->force_full || b->rpm != rpm_k) {
+        uint32_t cols[RW_ROWS * 2];
         lit = s->rpm_valid ? (int32_t)((s->rpm * RW_ROWS + 4000u) / 8000u) : 0;
         if (lit > RW_ROWS) lit = RW_ROWS;
         for (i = 0; i < RW_ROWS; ++i) {
-            double f0 = (double)i / (double)RW_ROWS;
             uint32_t col = (i >= lit) ? 0u :
-                           (f0 >= (double)ctx->rpm_redline / 8000.0 - 0.02 ? E84_HEX(0xe60012) :
-                           (f0 >= (double)ctx->rpm_shift_flash / 8000.0 - 0.02 ? E84_HEX(0xf59e0b) : E84_HEX(0xe2e8f0)));
-            api->update_seg(canvas, stride, dl, i * 2, col);
-            api->update_seg(canvas, stride, dl, i * 2 + 1, col);
+                           ((i >= 11) ? E84_HEX(0xe60012) :
+                           ((i >= 10) ? E84_HEX(0xf59e0b) : E84_HEX(0xe8ecf4)));
+            cols[i * 2] = col;
+            cols[i * 2 + 1] = col;
         }
-        api->restore_box(canvas, stride, dl, 550, 340, 180, 24);
-        api->repaint_segs_in_box(canvas, stride, 550, 340, 180, 24);
+        e84_fast_update_seg_group(canvas, stride, dl, 0, RW_ROWS * 2, cols);
+        api->restore_box(canvas, stride, dl, 550, 338, 180, 24);
+        api->repaint_segs_in_box(canvas, stride, 550, 338, 180, 24);
         if (s->rpm_valid) snprintf(buf, sizeof(buf), "KM/H  `  %u RPM", (unsigned)s->rpm);
         else snprintf(buf, sizeof(buf), "KM/H  `  -- RPM");
-        api->text_center(canvas, stride, 640, 352, E84_FONT_13B, buf, E84_HEX(0x94a3b8));
+        api->text_center(canvas, stride, 640, 350, E84_FONT_13B, buf, E84_HEX(0x94a3b8));
     }
     if (!b->primed || ctx->force_full || b->gear_key != gk || b->red_state != (shift_on ? 1 : 0)) {
         api->fmt_gear(s, gtxt);
-        /* Tight box + structural segment protection (covers italic overhang, 0 notch!) */
         api->restore_box(canvas, stride, dl, 582, 147, 118, 62);
         api->repaint_segs_in_box(canvas, stride, 582, 147, 118, 62);
         api->text_center(canvas, stride, 640, 178, E84_FONT_72I, gtxt,
                          s->gear_valid ? (shift_on ? E84_HEX(0xe60012) : E84_HEX(0xffffff)) : E84_HEX(0x475569));
     }
     if (!b->primed || ctx->force_full || b->speed != spd_k) {
-        /* Tight box + structural segment protection (covers italic overhang, 0 notch!) */
         api->restore_box(canvas, stride, dl, 552, 250, 180, 80);
         api->repaint_segs_in_box(canvas, stride, 552, 250, 180, 80);
         if (s->speed_valid) snprintf(buf, sizeof(buf), "%u", (unsigned)s->speed_kmh);
@@ -106,45 +121,41 @@ static void t07_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
         api->text_center(canvas, stride, 640, 290, E84_FONT_96I, buf, s->speed_valid ? E84_HEX(0xffffff) : E84_HEX(0x475569));
     }
     if (!b->primed || ctx->force_full || b->torque != trq_k) {
-        api->restore_box(canvas, stride, dl, E84_SAFE_X + 10, 134, 150, 72);
+        api->restore_box(canvas, stride, dl, 52, 134, 156, 72);
         if (s->torque_valid) snprintf(buf, sizeof(buf), "%d", (int)trq_k);
         else snprintf(buf, sizeof(buf), "--");
-        api->text_left(canvas, stride, E84_SAFE_X + 14, 158, E84_FONT_52I, buf, s->torque_valid ? E84_HEX(0xf8fafc) : E84_HEX(0x475569));
+        api->text_left(canvas, stride, 56, 158, E84_FONT_52I, buf, s->torque_valid ? E84_HEX(0xf8fafc) : E84_HEX(0x475569));
         snprintf(buf, sizeof(buf), "Nm / %d", (int)trq_max);
-        api->text_left(canvas, stride, E84_SAFE_X + 14, 194, E84_FONT_11B, buf, E84_HEX(0xe60012));
+        api->text_left(canvas, stride, 56, 194, E84_FONT_11B, buf, E84_HEX(0xe60012));
     }
-    api->render_pedals(canvas, stride, dl, E84_SAFE_X + 14, 238, 210, s, E84_HEX(0x38bdf8), E84_HEX(0xe60012), E84_HEX(0x94a3b8));
-    api->render_steer(canvas, stride, dl, E84_SAFE_X + 14, 326, 210, s, E84_HEX(0xe60012), E84_HEX(0x94a3b8));
-    api->render_gplot(canvas, stride, dl, 1106, 162, 50, s, E84_HEX(0xe60012));
-    if (!b->primed || ctx->force_full || b->g_max_x100 != s->g_max_x100) {
-        api->restore_box(canvas, stride, dl, 1044, 214, 124, 24);
-        if (s->g_valid) snprintf(buf, sizeof(buf), "MAX %.2fG", (double)s->g_max_x100 / 100.0);
-        else snprintf(buf, sizeof(buf), "MAX --");
-        api->text_center(canvas, stride, 1106, 226, E84_FONT_13B, buf, E84_HEX(0xcbd5e1));
-    }
+    api->render_pedals(canvas, stride, dl, 56, 244, 224, s, E84_HEX(0x38bdf8), E84_HEX(0xe60012), E84_HEX(0x94a3b8));
+    api->render_steer(canvas, stride, dl, 56, 342, 224, s, E84_HEX(0xe60012), E84_HEX(0x94a3b8));
+
+    e84_fast_render_boost_hud(canvas, stride, dl, HUD_X, HUD_Y, HUD_W, HUD_H, s, E84_HEX(0x38bdf8), E84_HEX(0xe60012));
+
     if (!b->primed || ctx->force_full || ctx->do_slow) {
         int32_t clt = s->coolant.valid ? (int32_t)s->coolant.value_c : -999;
         int32_t oil = s->oil.valid ? (int32_t)s->oil.value_c : -999;
         int32_t iat = s->iat.valid ? (int32_t)s->iat.value_c : -999;
         if (!b->primed || ctx->force_full || b->clt != clt) {
-            api->restore_box(canvas, stride, dl, 1094, 254, 118, 30);
+            api->restore_box(canvas, stride, dl, HUD_X + 100, 296, 134, 30);
             if (s->coolant.valid) snprintf(buf, sizeof(buf), "%d~C", (int)clt);
             else snprintf(buf, sizeof(buf), "--");
-            api->text_right(canvas, stride, 1210, 270, E84_FONT_24B, buf,
+            api->text_right(canvas, stride, HUD_X + HUD_W - 4, 312, E84_FONT_24B, buf,
                             s->coolant.valid ? api->temp_col(clt, 108, 100, E84_HEX(0xf8fafc)) : E84_HEX(0x475569));
         }
         if (!b->primed || ctx->force_full || b->oil != oil) {
-            api->restore_box(canvas, stride, dl, 1094, 294, 118, 30);
+            api->restore_box(canvas, stride, dl, HUD_X + 100, 334, 134, 30);
             if (s->oil.valid) snprintf(buf, sizeof(buf), "%d~C", (int)oil);
             else snprintf(buf, sizeof(buf), "--");
-            api->text_right(canvas, stride, 1210, 310, E84_FONT_24B, buf,
+            api->text_right(canvas, stride, HUD_X + HUD_W - 4, 350, E84_FONT_24B, buf,
                             s->oil.valid ? api->temp_col(oil, 128, 115, E84_HEX(0xf8fafc)) : E84_HEX(0x475569));
         }
         if (!b->primed || ctx->force_full || b->iat != iat) {
-            api->restore_box(canvas, stride, dl, 1094, 334, 118, 30);
+            api->restore_box(canvas, stride, dl, HUD_X + 100, 372, 134, 30);
             if (s->iat.valid) snprintf(buf, sizeof(buf), "%d~C", (int)iat);
             else snprintf(buf, sizeof(buf), "--");
-            api->text_right(canvas, stride, 1210, 350, E84_FONT_24B, buf,
+            api->text_right(canvas, stride, HUD_X + HUD_W - 4, 388, E84_FONT_24B, buf,
                             s->iat.valid ? api->temp_col(iat, 50, 42, E84_HEX(0xf8fafc)) : E84_HEX(0x475569));
         }
     }
@@ -155,7 +166,7 @@ static void t07_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
 
 static const e84_theme_plugin_v1_t g_theme_07 = {
     E84_THEME_ABI_VERSION, (uint32_t)sizeof(e84_theme_plugin_v1_t),
-    "07", "audi_rs_runway", "RS RUNWAY", "Audi Virtual Cockpit RS Runway",
+    "07", "audi_rs_runway", "RS RUNWAY", "Audi RS Runway HUD Boost",
     E84_THEME_CAT_CLUSTER, 0xe60012u,
     NULL, t07_bake, t07_render, NULL
 };
