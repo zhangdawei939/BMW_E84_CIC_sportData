@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build CFW 0.12.0 e84-sport v3.2.0 app.so (6 curated C99 themes, fpchg == 0, zero DT_NEEDED).
+# Build CFW 0.12.0 e84-sport v3.3.0 app.so (6 curated C99 themes, fpchg == 0, zero DT_NEEDED).
 # Requires qnx6-sh4-gcc 13.5.0 inside bwrap (Debian 12 sh4-linux-gnu-gcc 12.2 miscompiles -Os -fPIC).
 set -eu
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

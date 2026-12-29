@@ -1,13 +1,14 @@
-/* E84 Sport v3.2.0 — CFW 0.12.0 isolated app hosting 6 curated C99 themes
- * (#06 GT3 Boost, #07 RS Runway HUD, #09 McLaren Brow, #10 GT-R Trace,
- *  #16 BMW iD8.5 Live Trace, #17 Ferrari 296 Corsa).
+/* E84 Sport v3.3.0 — CFW 0.12.0 isolated app hosting 6 curated C99 themes
+ * (#10 GT-R MFD v2 Flat default, #09 McLaren Brow, #06 GT3 Boost,
+ *  #07 RS Runway HUD, #16 BMW iD8.5 Live Trace, #17 Ferrari 296 Corsa).
  *
  * Performance & lifecycle hardened for SH-4A (QNX 6.3.2):
  *  - Native LVGL 0xFFRRGGBB direct canvas rendering (single g_lv_fb, zero g_fb / zero byte-shift copy).
  *  - 15.15 Hz steady cadence (RENDER_PERIOD_MS=66) aligned 1:1 with LVGL + explicit lv_refr_now().
  *  - PDC hide/resume skips re-bake when theme unchanged; flushes fresh timestamps & clears trace gap.
- *  - App-side real polling throttles (cfwdiagd_mtp03 has no max_age cache), 250ms timeout + ECU backoff.
- *  - Theme index persisted via CFW_DATA in app_start()/app_stop(); fail-fast 1280x480 check in app_open().
+ *  - Real-car-tuned polling (600ms timeout, skip <5 fails, 1.5s->3s backoff >=5 fails, 15ms gap, relaxed stale).
+ *  - DME 12:225881 == 0 refreshes PN directly so EGS 18:210A hiccups never blank PN; CFW:231 speed held while parked.
+ *  - Theme index persisted via CFW_DATA ("theme_v33") in app_start()/app_stop(); fail-fast 1280x480 check in app_open().
  */
 #include <stdint.h>
 #include <stdbool.h>
@@ -21,15 +22,19 @@
 /* ---- Tunable runtime parameters ---- */
 #define RENDER_PERIOD_MS  66u    /* 15.15 Hz, 1:1 with LV_DISP_DEF_REFR_PERIOD (tunable: 50 / 33) */
 #define EMA_TAU_MS        120u   /* time-constant smoothing across real ECU samples */
-#define STALE_FAST_MS     2000u  /* mark fast channels '--' if silent > 2s */
-#define STALE_TEMP_MS     2500u  /* CLT / IAT stale limit */
-#define STALE_OIL_MS      8000u  /* Oil temp stale limit (> 2.6x OIL_PERIOD_MS) */
-#define QUERY_TIMEOUT_MS  250u   /* tight timeout so silent ECU cannot stall loop 600ms */
+#define STALE_FAST_MS     8000u  /* mark polled fast channels '--' only if silent > 8s */
+#define STALE_TEMP_MS     15000u /* CLT / IAT stale limit */
+#define STALE_OIL_MS      20000u /* Oil temp stale limit */
+#define QUERY_TIMEOUT_MS  600u   /* covers real-car mtp03 452-563ms tail spikes */
 #define OIL_PERIOD_MS     3000u  /* real app-side throttle for 12:224402 */
 #define BARO_PERIOD_MS    30000u /* real app-side throttle for 12:224201 */
 #define PN_PERIOD_MS      250u   /* real app-side throttle for 12:225881 (< 2 km/h) */
-#define BACKOFF_INIT_MS   2000u
-#define BACKOFF_MAX_MS    5000u
+#define POLL_GAP_MS       15u    /* yield between cycles so mtp03/ZGW is never flooded */
+#define BACKOFF_FAILS     5u     /* skip transient timeouts; back off only after 5 straight fails */
+#define BACKOFF_MAX_FAILS 8u     /* step from 1.5s probe to 3s cap for offline ECUs */
+#define BACKOFF_INIT_MS   1500u
+#define BACKOFF_MAX_MS    3000u
+#define THEME_PREF_KEY    "theme_v33"
 
 /* ---- Minimal CFW 0.12.0 + LVGL 8.3 ABI declarations ---- */
 #define CFW_APP_ABI            1u
@@ -121,13 +126,13 @@ extern const e84_theme_plugin_v1_t *theme_entry_17(void);
 
 static const e84_theme_plugin_v1_t *get_theme(int idx) {
     switch (idx) {
-    case 0: return theme_entry_06();
-    case 1: return theme_entry_07();
-    case 2: return theme_entry_09();
-    case 3: return theme_entry_10();
-    case 4: return theme_entry_16();
-    case 5: return theme_entry_17();
-    default: return theme_entry_06();
+    case 0: return theme_entry_10(); /* Default: #10 GT-R MFD v2 Flat (fastest 37ms bake) */
+    case 1: return theme_entry_09(); /* #09 McLaren 720S */
+    case 2: return theme_entry_06(); /* #06 GT3 Boost */
+    case 3: return theme_entry_07(); /* #07 RS Runway HUD */
+    case 4: return theme_entry_16(); /* #16 BMW iD8.5 Live Trace */
+    case 5: return theme_entry_17(); /* #17 Ferrari 296 Corsa */
+    default: return theme_entry_10();
     }
 }
 
@@ -212,8 +217,8 @@ static int query_1(unsigned ecu, const uint8_t *req, uint32_t rlen, uint32_t max
             g_ecu_backoff[idx] = 0u;
         } else if (rc == 2 || rc < 0) {
             uint32_t n = ++g_ecu_fail[idx];
-            if (n >= 2u) {
-                uint32_t wait_ms = (n >= 4u) ? BACKOFF_MAX_MS : BACKOFF_INIT_MS;
+            if (n >= BACKOFF_FAILS) {
+                uint32_t wait_ms = (n >= BACKOFF_MAX_FAILS) ? BACKOFF_MAX_MS : BACKOFF_INIT_MS;
                 g_ecu_backoff[idx] = 1u;
                 g_ecu_next_ms[idx] = cfw_time_ms() + wait_ms;
             }
@@ -346,8 +351,20 @@ static void poll_work(void *arg) {
             now = cfw_time_ms();
             if (!has_5881 || (now - last_5881_ms) >= PN_PERIOD_MS) {
                 if (query_1(0x12, r_5881, 3, 250u, &rep) == 0 && rep.size >= 4) {
+                    uint32_t ts = cfw_time_ms();
                     gear_dme = rep.bytes[3];
                     gear_dme_valid = 1;
+                    /* Refresh PN directly from DME so EGS 18:210A timeouts never drop PN to '-' */
+                    if (gear_dme == 0u) {
+                        cfw_lock();
+                        if (g_target_spd < 10) {
+                            g_live.gear_mode = GEAR_P;
+                            g_live.gear_num = 0;
+                            g_live.gear_valid = true;
+                            g_live.gear_updated_ms = ts;
+                        }
+                        cfw_unlock();
+                    }
                 }
                 has_5881 = 1;
                 last_5881_ms = cfw_time_ms();
@@ -408,8 +425,9 @@ static void poll_work(void *arg) {
             }
         }
         cycle++;
-        /* Prevent 100% CPU busy-spin starving LVGL/UI when all ECUs are in backoff */
-        if (!g_poll_did_query) cfw_sleep_ms(200u);
+        /* Sleep 200ms when all ECUs are in backoff (prevents 100% CPU busy-spin);
+         * otherwise yield 15ms so mtp03/ZGW is never flooded back-to-back. */
+        cfw_sleep_ms(g_poll_did_query ? POLL_GAP_MS : 200u);
     }
     cfw_lock();
     g_poll_running = 0;
@@ -444,9 +462,9 @@ static void flush_dirty_to_lvgl(int full) {
 static int app_start(void) {
     memset(&g_live, 0, sizeof(g_live));
     f1_host_gfx_init(&g_api, &g_buf);
-    if (cfw_file_size(CFW_DATA, "theme") >= 1) {
+    if (cfw_file_size(CFW_DATA, THEME_PREF_KEY) >= 1) {
         uint8_t ch = 0;
-        if (cfw_file_read(CFW_DATA, "theme", 0u, &ch, 1u) == 1 && ch >= '0' && ch < (uint8_t)('0' + THEME_COUNT)) {
+        if (cfw_file_read(CFW_DATA, THEME_PREF_KEY, 0u, &ch, 1u) == 1 && ch >= '0' && ch < (uint8_t)('0' + THEME_COUNT)) {
             g_theme_idx = (int)(ch - '0');
         }
     }
@@ -458,18 +476,22 @@ static void app_stop(void) {
     cfw_lock();
     g_visible = 0;
     cfw_unlock();
-    (void)cfw_file_write(CFW_DATA, "theme", &ch, 1u);
+    (void)cfw_file_write(CFW_DATA, THEME_PREF_KEY, &ch, 1u);
 }
 
 static int app_open(void *ui, int width, int height) {
     (void)ui;
+    cfw_log("e84-sport: open %dx%d theme=%d", width, height, g_theme_idx);
     if (width != CIC_SCREEN_W || height != CIC_SCREEN_H) {
         cfw_log("e84-sport: unsupported screen %dx%d (need %dx%d)", width, height, CIC_SCREEN_W, CIC_SCREEN_H);
         return -1;
     }
     lv_disp_t *disp = lv_disp_get_default();
     lv_obj_t *scr = lv_disp_get_scr_act(disp);
-    if (!scr) return -1;
+    if (!scr) {
+        cfw_log("e84-sport: lv_disp_get_scr_act returned NULL");
+        return -1;
+    }
     lv_obj_clear_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(scr, 0x050608u, 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
@@ -586,9 +608,9 @@ static void app_tick(uint32_t elapsed_ms) {
     if (hist_cnt > 0) memcpy(hist_copy, g_boost_hist, (size_t)hist_cnt);
     cfw_unlock();
 
-    /* Expire stale values after PDC hide / MOIP reconnect (show '--' instead of frozen old data) */
+    /* Expire stale polled values after prolonged ECU silence (show '--' instead of frozen old data).
+     * CFW:231 speed is pushed over HmiMain's local pipe (not mtp03), so keep it valid while parked at 0 km/h. */
     if (snap.rpm_valid && (now - snap.rpm_updated_ms) > STALE_FAST_MS) snap.rpm_valid = false;
-    if (snap.speed_valid && (now - snap.speed_updated_ms) > STALE_FAST_MS) snap.speed_valid = false;
     if (snap.torque_valid && (now - snap.torque_updated_ms) > STALE_FAST_MS) snap.torque_valid = false;
     if (snap.gear_valid && (now - snap.gear_updated_ms) > STALE_FAST_MS) snap.gear_valid = false;
     if (snap.thr_valid && (now - snap.thr_updated_ms) > STALE_FAST_MS) snap.thr_valid = false;
