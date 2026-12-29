@@ -170,15 +170,24 @@ static int query_1(unsigned ecu, const uint8_t *req, uint32_t rlen, uint32_t max
     return cfw_car_query(ecu, &st, 1u, max_age, 600u, rep);
 }
 
+static char g_csv_buf[4096];
+static uint32_t g_csv_len = 0;
+static void matrix_flush(void) {
+    if (g_csv_len == 0) return;
+    (void)cfw_file_append(CFW_USB, "e84_dsc_matrix.csv", g_csv_buf, g_csv_len);
+    g_csv_len = 0;
+}
 static void matrix_append_row(uint32_t now, uint8_t sweep_did, const uint8_t *sweep_b, uint32_t sweep_n,
                               int32_t spd_x10, int32_t acc_raw, int16_t str_x10, int16_t brk_raw,
                               uint16_t rpm, int16_t trq_x10, uint16_t ped_raw, uint8_t bfly, uint8_t e03,
                               const uint8_t *d02, uint32_t d02_n, const uint8_t *d04, uint32_t d04_n) {
     char h02[64], h04[64], hsw[64], line[360];
     if (g_matrix_rows >= 20000u) return;
-    if (g_matrix_rows == 0) {
+    if (g_matrix_rows == 0 && g_csv_len == 0) {
         const char *hdr = "ts_ms,spd_x10,acc_raw,str_x10,brk_raw,rpm,trq_x10,ped_raw,thr_bfly_pct,egs_ped,d02_hex,d04_hex,sweep_did,sweep_hex\n";
-        (void)cfw_file_append(CFW_USB, "e84_dsc_matrix.csv", hdr, (uint32_t)strlen(hdr));
+        uint32_t hl = (uint32_t)strlen(hdr);
+        memcpy(g_csv_buf, hdr, hl);
+        g_csv_len = hl;
     }
     fmt_hex(d02, d02_n, h02, sizeof(h02));
     fmt_hex(d04, d04_n, h04, sizeof(h04));
@@ -188,8 +197,9 @@ static void matrix_append_row(uint32_t now, uint8_t sweep_did, const uint8_t *sw
                      (unsigned)rpm, (int)trq_x10, (unsigned)ped_raw, (unsigned)bfly, (unsigned)e03,
                      h02, h04, (unsigned)sweep_did, hsw);
     if (n > 0 && n < (int)sizeof(line)) {
-        int frc = cfw_file_append(CFW_USB, "e84_dsc_matrix.csv", line, (uint32_t)n);
-        if (g_matrix_rows == 0) cfw_log("MATRIX_FIRST_ROW rc=%d len=%d", frc, n);
+        if (g_csv_len + (uint32_t)n >= sizeof(g_csv_buf)) matrix_flush();
+        memcpy(g_csv_buf + g_csv_len, line, (uint32_t)n);
+        g_csv_len += (uint32_t)n;
         g_matrix_rows++;
     }
 }
@@ -247,8 +257,8 @@ static void poll_work(void *arg) {
             cfw_unlock();
         }
 
-        /* 3. EGS real 8-speed gear + DME P/N check */
-        if (query_1(0x12, r_5881, 3, 200, &rep) == 0 && rep.size >= 4) {
+        /* 3. EGS real 8-speed gear; query DME 12:225881 only near standstill (< 2 km/h) for P/N */
+        if (g_target_spd < 20 && query_1(0x12, r_5881, 3, 250, &rep) == 0 && rep.size >= 4) {
             gear_dme = rep.bytes[3];
         }
         if (query_1(0x18, r_e0a, 2, 0, &rep) == 0 && rep.size >= 4) {
@@ -280,24 +290,33 @@ static void poll_work(void *arg) {
             cfw_unlock();
         }
 
-        /* 5. Slow / Matrix round-robin (~every 4th cycle) */
-        if ((cycle & 3u) == 0u) {
-            if (query_1(0x12, r_4402, 3, 2000, &rep) == 0 && rep.size >= 5) {
+        /* 5. Staggered slow/matrix tier: max 1 extra query per cycle (no burst stalls) */
+        switch (cycle % 5u) {
+        case 0u:
+            if (query_1(0x12, r_4402, 3, 3000, &rep) == 0 && rep.size >= 5) {
                 int16_t oil = (int16_t)((int32_t)get_u16be(rep.bytes + 3) * 3 / 4 - 48);
                 cfw_lock();
                 g_live.oil.value_c = oil; g_live.oil.valid = true; g_live.oil.updated_ms = now;
                 cfw_unlock();
             }
+            break;
+        case 1u:
             if (query_1(0x12, r_4600, 3, 0, &rep) == 0 && rep.size >= 5) {
                 g_matrix_butterfly = (uint8_t)(((uint32_t)get_u16be(rep.bytes + 3) * 100u) >> 12);
             }
+            break;
+        case 2u:
             if (query_1(0x18, r_e03, 2, 0, &rep) == 0 && rep.size >= 3) {
                 g_matrix_egs_ped = rep.bytes[2];
             }
+            break;
+        case 3u:
             if (query_1(0x29, r_d04, 2, 0, &rep) == 0 && rep.size >= 12) {
                 g_matrix_d04_len = rep.size > 24 ? 24 : rep.size;
                 memcpy(g_matrix_d04, rep.bytes, g_matrix_d04_len);
             }
+            break;
+        case 4u: {
             /* Round-robin scan 29:2106 .. 29:211F for LAT G / Yaw Rate */
             uint8_t r_sw[2] = {0x21, sweep_did};
             uint8_t sw_buf[32]; uint32_t sw_len = 0;
@@ -314,9 +333,11 @@ static void poll_work(void *arg) {
                               g_matrix_d02, g_matrix_d02_len, g_matrix_d04, g_matrix_d04_len);
             sweep_did++;
             if (sweep_did > 0x1F) sweep_did = 0x06;
+            break;
+        }
         }
         cycle++;
-        cfw_sleep_ms(30);
+        cfw_sleep_ms(10);
     }
     cfw_lock();
     g_poll_running = 0;
@@ -326,11 +347,16 @@ static void poll_work(void *arg) {
 /* ---- Copy dirty rects from 0xRRGGBBFF (DEV) -> 0xFFRRGGBB (LVGL 32-bit LE) ---- */
 static void flush_dirty_to_lvgl(int full) {
     if (!g_canvas) return;
+    if (!full && g_dl.count == 0) return;
     if (full) {
         int i, total = CIC_SCREEN_W * CIC_SCREEN_H;
-        for (i = 0; i < total; ++i) {
-            g_lv_fb[i] = (g_fb[i] >> 8) | 0xFF000000u;
+        for (i = 0; i + 3 < total; i += 4) {
+            g_lv_fb[i]     = (g_fb[i]     >> 8) | 0xFF000000u;
+            g_lv_fb[i + 1] = (g_fb[i + 1] >> 8) | 0xFF000000u;
+            g_lv_fb[i + 2] = (g_fb[i + 2] >> 8) | 0xFF000000u;
+            g_lv_fb[i + 3] = (g_fb[i + 3] >> 8) | 0xFF000000u;
         }
+        for (; i < total; ++i) g_lv_fb[i] = (g_fb[i] >> 8) | 0xFF000000u;
         lv_area_t a = {0, 0, CIC_SCREEN_W - 1, CIC_SCREEN_H - 1};
         lv_obj_invalidate_area(g_canvas, &a);
         return;
@@ -348,7 +374,13 @@ static void flush_dirty_to_lvgl(int full) {
         for (y = y0; y <= y1; ++y) {
             uint32_t *src = g_fb + y * CIC_SCREEN_W;
             uint32_t *dst = g_lv_fb + y * CIC_SCREEN_W;
-            for (x = x0; x <= x1; ++x) dst[x] = (src[x] >> 8) | 0xFF000000u;
+            for (x = x0; x + 3 <= x1; x += 4) {
+                dst[x]     = (src[x]     >> 8) | 0xFF000000u;
+                dst[x + 1] = (src[x + 1] >> 8) | 0xFF000000u;
+                dst[x + 2] = (src[x + 2] >> 8) | 0xFF000000u;
+                dst[x + 3] = (src[x + 3] >> 8) | 0xFF000000u;
+            }
+            for (; x <= x1; ++x) dst[x] = (src[x] >> 8) | 0xFF000000u;
         }
         lv_area_t a = {x0, y0, x1, y1};
         lv_obj_invalidate_area(g_canvas, &a);
@@ -386,6 +418,7 @@ static int app_open(void *ui, int width, int height) {
 
 static void app_visible(int on) {
     g_visible = on ? 1 : 0;
+    if (!on) matrix_flush();
     if (on) {
         g_need_bake = 1;
         cfw_lock();
@@ -471,7 +504,7 @@ static void app_tick(uint32_t elapsed_ms) {
         g_last_slow_ms = now;
     }
 
-    bool do_slow = full || (now - g_last_slow_ms >= 500u);
+    bool do_slow = full || (now - g_last_slow_ms >= 1000u);
     if (do_slow) g_last_slow_ms = now;
 
     e84_theme_frame_ctx_t ctx;

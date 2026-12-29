@@ -26,7 +26,7 @@ flowchart LR
 
 ## E84 Sport v3.0.0 — 8× 1:1 C99 Themes (QEMU SH-4 Preview)
 
-Reproducible source lives in [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/) (`app_e84_sport_v3.c`, `e84_math.c`, `app.ver`, `build_cfw_app.sh`). Built with `qnx6-sh4-gcc 13.5.0`: `291,500 B`, SHA-256 `eb8b664cf3f69f4f61f4a79d3a3091764ce4268688356a8b4a37fcdfe0b09675`, `fpchg == 0`, zero `DT_NEEDED`. Uses DME `12:22480B` (accelerator pedal) instead of `12:224600` (throttle butterfly), `CFW:234` `0.026 m/s²/raw`, and a background `e84_dsc_matrix.csv` logger (`20,000`-row cap, `29:2102`/`29:2104` raw frames, `29:2106..211F` sweep).
+Reproducible source lives in [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/) (`app_e84_sport_v3.c`, `f1_host_gfx_fast.c`, `theme_08_fast.c`, `e84_math.c`, `app.ver`, `build_cfw_app.sh`). Built with `qnx6-sh4-gcc 13.5.0`: `294,160 B`, SHA-256 `a4fa09169b934a02e08c02051719353259552dbc5dff8cfdb46e294047d73709`, `fpchg == 0`, zero `DT_NEEDED`. Uses DME `12:22480B` (accelerator pedal) instead of `12:224600` (throttle butterfly), `CFW:234` `0.026 m/s²/raw`, and a 4 KB RAM-buffered background `e84_dsc_matrix.csv` logger (`20,000`-row cap, `29:2102`/`29:2104` raw frames, `29:2106..211F` staggered sweep). Performance pass (QEMU SH-4): `bake_ms` −22% to −80%, `#08 Lexus LFA` redline `render_max` `546 ms → 4 ms` (cached dial patches + 200 RPM hysteresis), `polls` `433 → 958` (+121%), `queries/poll` `6.26 → 5.00`.
 
 ![E84 Sport v3.0.0 — 8× 1:1 C99 Themes (QEMU SH-4 QNX 6.3.2)](instrument/cfw_sport_v3/previews/e84_sport_v3_8themes_sheet.png)
 
@@ -125,7 +125,7 @@ flowchart LR
 
 ## E84 Sport v3.0.0 — 8 套 1:1 C99 主题（QEMU SH-4 实机预览）
 
-可复现源码位于 [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/)（`app_e84_sport_v3.c`、`e84_math.c`、`app.ver`、`build_cfw_app.sh`）。由 `qnx6-sh4-gcc 13.5.0` 编译：`291,500 B`，SHA-256 `eb8b664cf3f69f4f61f4a79d3a3091764ce4268688356a8b4a37fcdfe0b09675`，`fpchg == 0`，零 `DT_NEEDED`。主油门改用 `12:22480B`（加速踏板）而非 `12:224600`（节气门蝶阀），`CFW:234` 按 `0.026 m/s²/raw` 换算，并内置后台 `e84_dsc_matrix.csv` 采集（`20,000` 行上限，含 `29:2102`/`29:2104` 全包及 `29:2106..211F` 扫频）。
+可复现源码位于 [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/)（`app_e84_sport_v3.c`、`f1_host_gfx_fast.c`、`theme_08_fast.c`、`e84_math.c`、`app.ver`、`build_cfw_app.sh`）。由 `qnx6-sh4-gcc 13.5.0` 编译：`294,160 B`，SHA-256 `a4fa09169b934a02e08c02051719353259552dbc5dff8cfdb46e294047d73709`，`fpchg == 0`，零 `DT_NEEDED`。主油门改用 `12:22480B`（加速踏板）而非 `12:224600`（节气门蝶阀），`CFW:234` 按 `0.026 m/s²/raw` 换算，并内置 `4 KB` 缓冲后台 `e84_dsc_matrix.csv` 采集（`20,000` 行上限，含 `29:2102`/`29:2104` 全包及错峰 `29:2106..211F` 扫频）。性能优化（QEMU SH-4）：各主题 `bake_ms` 下降 `22%–80%`，`#08 Lexus LFA` 红线 `render_max` 从 `546 ms` 降至 `4 ms`（双底盘补丁缓存 + `200 RPM` 迟滞），轮询吞吐 `polls` `433 → 958`（`+121%`），单次查询 `6.26 → 5.00`。
 
 ![E84 Sport v3.0.0 — 8 套 1:1 C99 主题（QEMU SH-4 QNX 6.3.2）](instrument/cfw_sport_v3/previews/e84_sport_v3_8themes_sheet.png)
 
