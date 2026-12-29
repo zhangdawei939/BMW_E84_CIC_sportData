@@ -1,0 +1,437 @@
+{
+  "app": "BMW CIC Live Monitor",
+  "version": "0.9.1",
+  "menu": "VehicleInformation",
+  "state": "BUILD_ONLY_NOT_VEHICLE_VALIDATED",
+  "private_profile": false,
+  "diagnosis_transport": "PROFILE_GATED_READ_ONLY",
+  "cfw": {
+    "revision": "86d55c2fa03b35d49d600dfe8455794a15b0340e",
+    "dirty_headers": false,
+    "lvgl_contract": "cfw-lvgl8-1:12c1f084590d0b208f48801f9ced98567598507473821fcda4e1e4666bbc5582",
+    "headers": {
+      "include/cicfw/app.h": "7250814b46913174efe9338071a2684d59ed0c3fcd89383d38c3ae7392addc0f",
+      "include/cicfw/gfx.h": "45ec95833d910fb3088c6b251a7a9d4b3556bbc1b0f014adda1b7babb070aadd",
+      "include/cicfw/lvgl.h": "dc6bb4ad662348e12a743e5b0829d2fea881068b6beafc537008393744d280c6",
+      "include/cicfw/lvgl_config.h": "d95a60fb281847a49f7919ec81c8aae4786d4bacb520c4d9db19eeb7d8f46937",
+      "include/lvgl/lvgl.h": "98c536dba790e1a30424fc95163147bf7005c5ffd0f637906c339890893872a3",
+      "include/lv_conf.h": "a93f1e7370ad0edae582cb7a41c06ae846a4579a3869b82d708db29178b2c916"
+    }
+  },
+  "cfw_sdk": "pinned",
+  "dependencies": {
+    "cfw": {
+      "revision": "86d55c2fa03b35d49d600dfe8455794a15b0340e",
+      "framework_abi": 7,
+      "diagnosis_client": {
+        "client.c": "29d5654c13397533a2509aff19ed13ab1552e584ddce856c03893c3ce8f8198d",
+        "moip.c": "1293d7e60fedaaf91c5b019af8f70d33bef0c51995a750f55aa8f6665e49c857",
+        "diagd.c": "88e4088fa5e3e4a1277f2734542ad37ca20fb3a0b231c166c9b8e196157714b5",
+        "diag/net.h": "c213a731fad84a0b91e1bfcef407fc9bfae562744fec20618711f932cf408991",
+        "cicfw/diag.h": "7b0c950e3c574734fcab40eeb36051e117341256551103b3326717a866e3de02",
+        "cicfw/diagc.h": "d1bacc0ac5b1b666ae494d8852eafaa39838308774ff214d056e366ee12f6143"
+      },
+      "app_abi": 1
+    },
+    "ediabaslib_reference": {
+      "revision": "568ce0e1ef0393293ed9202db46f20e083b45b48",
+      "scope": "host-only; not linked or packaged for SH4",
+      "license": "GPLv3"
+    },
+    "lvgl": {
+      "version": "8.3.11",
+      "soname": "libcicfw-lvgl8.so.1",
+      "contract": "cfw-lvgl8-1:12c1f084590d0b208f48801f9ced98567598507473821fcda4e1e4666bbc5582",
+      "provider": "LVGL of the CFW app host; headers of the CFW SDK",
+      "headers_sha256": "5968ca419dedce3d03a42d1cf13b56190d39934c6dbfd2b43a38d8313783a74a",
+      "upstream": "74d0a816a440eea53e030c4f1af842a94f7ce3d3",
+      "source": {
+        "url": "https://codeload.github.com/lvgl/lvgl/tar.gz/74d0a816a440eea53e030c4f1af842a94f7ce3d3",
+        "sha256": "9a28236db180e5634c32acaef10ffaf242f2b52c71ad63db82f238b8b76a1936",
+        "scope": "preview of the web editor only"
+      }
+    },
+    "emscripten": {
+      "image": "emscripten/emsdk:3.1.74",
+      "scope": "preview of the web editor only"
+    }
+  },
+  "files": {
+    "app.so": {
+      "bytes": 220592,
+      "sha256": "31d2a80232f9c92a1ec3781f416bd145abc466a9412b97b979198f70bd015c9e"
+    },
+    "candidate-D71N47A0.profile": {
+      "bytes": 1186,
+      "sha256": "86971b7e1cd0bf13f87d270e810049e7d4d7dbea371816188b0d0f9ad1887bb5"
+    },
+    "candidate-MSV70.profile": {
+      "bytes": 272,
+      "sha256": "702e8e75dbaa980659ac23c4eb34a925d1754c8802e24de77bae893293a36d39"
+    },
+    "D50M47A.profile": {
+      "bytes": 1243,
+      "sha256": "509fdc54364d1d30fde26fb74294f2962d99dd9318441da58e9aa7e209688ddd"
+    },
+    "D50M47B1.profile": {
+      "bytes": 1401,
+      "sha256": "80f95783456b7c122026d54ebb7bc8c9dc81641056401f391ff240d53f6c7f07"
+    },
+    "D50M57A0.profile": {
+      "bytes": 1323,
+      "sha256": "6f35c73827edd090ca9e90f3029ec07e070597ab6ed94de5a5f479a137a414ff"
+    },
+    "D50M57A1.profile": {
+      "bytes": 910,
+      "sha256": "900575b2b1029b5268d79b55c86f218ae4b9d9a7b4756eaabb73fab1ffd58b3a"
+    },
+    "D50M57B1.profile": {
+      "bytes": 1401,
+      "sha256": "50417b399bb5e04ca9054d11d3beb24ee5985b4f98a2c1773e7983a56cf4b6d0"
+    },
+    "D50M57C0.profile": {
+      "bytes": 1323,
+      "sha256": "1435348429ffa609d9eeed0e051f7e20f7fa0502b668180a6691a176b0104e55"
+    },
+    "D50M57D0.profile": {
+      "bytes": 1323,
+      "sha256": "ae001897cddb16872e06493fce8c1c901e698e5e439a843823fbedbf4f158d1a"
+    },
+    "D50M57E0.profile": {
+      "bytes": 1426,
+      "sha256": "f23378beecce9a22adce683acb2581f60a7f4828d4809d5c763d8ad19d8bb7c8"
+    },
+    "D50M57E1.profile": {
+      "bytes": 1401,
+      "sha256": "9a758df73f0dc65bf7d9e10433df07a4825c194765d6ebf96717e7a66582cb46"
+    },
+    "D51MM670.profile": {
+      "bytes": 1323,
+      "sha256": "4566e2ffcbdf7ec6c60071a1fa79e5020aa43c4a23f5756cc27e85c19bed3887"
+    },
+    "D51SM670.profile": {
+      "bytes": 1323,
+      "sha256": "5793903b331b62e800ad0eb0d7cd7ac24c5131b738a7dbdde325228490db98c6"
+    },
+    "D60M47A0.profile": {
+      "bytes": 1942,
+      "sha256": "7aaffa94781a9a8be7155869d2d7f3192274510f4b7e00e91691fac01b1e7c1b"
+    },
+    "D60M57A0.profile": {
+      "bytes": 2118,
+      "sha256": "56154e3892502e34bd727e5b88830fae9ef069c281477295dc23dc1b9ff4d997"
+    },
+    "D60M57D0.profile": {
+      "bytes": 2118,
+      "sha256": "d07329535d2bc3e8d9541ade37960db90bccedd25533261a6d8af8a5a671b394"
+    },
+    "D62M57A0.profile": {
+      "bytes": 2118,
+      "sha256": "0fbf7de640f369598338752790edce94edeb1a03e068a8084ca919d41d77c9fd"
+    },
+    "D62M57B0.profile": {
+      "bytes": 2118,
+      "sha256": "08b435a6fb62239ee33891fc90a3f0aa2bbb02c9cffc58b8dc38e86469d065fe"
+    },
+    "D63MM670.profile": {
+      "bytes": 1928,
+      "sha256": "1d0aa3286a29768592c4770d1d7642ff613ada7d992652be2fafea549549e6c8"
+    },
+    "D63SM670.profile": {
+      "bytes": 1928,
+      "sha256": "855e302b23f236407bcea6133001691dc56bdb3589e457f3544e6ca62f5eb800"
+    },
+    "D70BX7A0.profile": {
+      "bytes": 2733,
+      "sha256": "b804269f0e32264a8cc066703f1e107afb69d1c2577b7a0c1fd7b5875db97503"
+    },
+    "D70N47A0.profile": {
+      "bytes": 2109,
+      "sha256": "0e4ab4287e8acb99343d6518a414ed1b26cdf8f3f0ada0c5a192b9f217249f71"
+    },
+    "D70N47B0.profile": {
+      "bytes": 2208,
+      "sha256": "7b82b58794f79a590d63e6f6f0405ca1024c36b30fd66f73177529103def72e6"
+    },
+    "D71N47A0.profile": {
+      "bytes": 2194,
+      "sha256": "c40c739007b34c2e3df728721234c911ffe7deea60932d24eedaf3f4c37425b9"
+    },
+    "D71N47B0.profile": {
+      "bytes": 2109,
+      "sha256": "486adeabe9220276958cbe0f5ff641f03c2e561d9f5f7c9f2aab12ca4d7a520b"
+    },
+    "D71N47C0.profile": {
+      "bytes": 2208,
+      "sha256": "ae10870fe758e2516a0031beb0a748b3f411deee30c796f7a03d9e7111479b44"
+    },
+    "D71N47D0.profile": {
+      "bytes": 2208,
+      "sha256": "6c3a108c495d38230866246b929813d7c14085ea3b29cb7cd236e0c026513fd3"
+    },
+    "D72N47A0.profile": {
+      "bytes": 2734,
+      "sha256": "413db4e892d1e8a1ce3410547a5256b12899d5b7baa2da3a3dbc3dc419c004a7"
+    },
+    "D72N47B0.profile": {
+      "bytes": 2208,
+      "sha256": "1433b7dfe0a886c3f4a770de083e930c1a129c7a10bf818d34876dd440e89fbb"
+    },
+    "D73N47A0.profile": {
+      "bytes": 2208,
+      "sha256": "e118fc6a6be7702ec3305a5c9c4f62a35a91cc98a49b50b7281da2a26e0ef42a"
+    },
+    "D73N57A0.profile": {
+      "bytes": 2942,
+      "sha256": "77943b4870d765bde21711c6778339f631f4beb6d26d4ef5ed64a93054d994ff"
+    },
+    "D73N57B0.profile": {
+      "bytes": 2372,
+      "sha256": "faf843e5e42fea16394726a987350df954e1d12c05ef06dbad37a1fb49542dd1"
+    },
+    "D73N57C0.profile": {
+      "bytes": 2371,
+      "sha256": "a59e8716fe518d39ab3b1c843ac991b91b98ff5ca0279065c75148bda8658a7c"
+    },
+    "D73N57D0.profile": {
+      "bytes": 2372,
+      "sha256": "d8b9c0e03be9535047374b8fdd269e2c5f8d6f1e62977c92aa519780c6632c39"
+    },
+    "D73N57E0.profile": {
+      "bytes": 2734,
+      "sha256": "c19b389455616be86ad5d3030e1d51cd0cf9c00976127c13227f644132b1f1b6"
+    },
+    "D75BX7A0.profile": {
+      "bytes": 2733,
+      "sha256": "e7e34fb265285f180cf8d9d69262fc3191901c0ef108cfc2d3cdaad423d0a052"
+    },
+    "dde-kwp.profile": {
+      "bytes": 1438,
+      "sha256": "84c283fe5977199b2162960b80ae69fcdb30be85e2909ce9558fbced914a83cf"
+    },
+    "dde.profile": {
+      "bytes": 2350,
+      "sha256": "576c29c65f931b9d9c3663d2f8104bd0c770ae30cdfb9e6d2833fb9d40991f8f"
+    },
+    "DDE50K47.profile": {
+      "bytes": 887,
+      "sha256": "e2f91ee2cd20c91f19fecc055a0cabc9e36db770eb081b2cbba083bd11b60ca9"
+    },
+    "dependencies.lock.json": {
+      "bytes": 1608,
+      "sha256": "d414dd4ec1bb15930ca72d82ebf33d19ad0002f39521a1c97d90120c6a436411"
+    },
+    "DME_BX8.profile": {
+      "bytes": 769,
+      "sha256": "fa4fc8e372aac4e18cbcbb827417c998601ab5543c4b73c7610512cb3bc2ea2e"
+    },
+    "EDME82.profile": {
+      "bytes": 281,
+      "sha256": "a59eee2b1fa30525ba2a54fde0f6c655a80142a85ba2e6a7d87554c5094ba240"
+    },
+    "LVGL-LICENCE.txt": {
+      "bytes": 1072,
+      "sha256": "6a916130a36e83a79bb0dca6c6a7bfe60a67af7d118605e2b7b23bd5ad5c4eb0"
+    },
+    "ME17N45.profile": {
+      "bytes": 1590,
+      "sha256": "8852f136ee741989ed5078f24512b192f19a1d7f49ba0c63d73d31e7c6c921ba"
+    },
+    "ME9E65_6.profile": {
+      "bytes": 373,
+      "sha256": "cb795c9dc0444829f3c4bb0b57cf37b368014df76d4e4d7697f528bb3f8f2cf4"
+    },
+    "ME9K_NG4.profile": {
+      "bytes": 280,
+      "sha256": "087c92eb5579e9f995ad06cf0fb28d271f0c7fb378ba06a580491e6003357d7f"
+    },
+    "ME9N45.profile": {
+      "bytes": 371,
+      "sha256": "89ab30bc4277ab0aca4a41ef5f323654609856b6889f188772d782c317036e79"
+    },
+    "ME9N62.profile": {
+      "bytes": 371,
+      "sha256": "525416a5833f344762a74253e1377e44f83287bb50010a9e9e3b8b4cd324a520"
+    },
+    "ME9N62_2.profile": {
+      "bytes": 373,
+      "sha256": "50c29da7dbb6086f65bdc6883c5179a5456683e5bdd2c133768ebd102df980a4"
+    },
+    "MEV17N46.profile": {
+      "bytes": 1591,
+      "sha256": "c7fee8f3523188a13de12c30efc520775bc3da004d0949963c20dc4362a327ce"
+    },
+    "MEV9N46.profile": {
+      "bytes": 372,
+      "sha256": "a0927347619b4c0cbeef86241b1ac0bd3689e12d62ac2ac6a6e301dedc3ad2c5"
+    },
+    "MEV9N46L.profile": {
+      "bytes": 373,
+      "sha256": "1603cb8fa6a264f637b3755eb37795bae0e7533876959f78626bb92ad73eaede"
+    },
+    "MEVD172.profile": {
+      "bytes": 1174,
+      "sha256": "a04f6d4f4e07c14e4f96a5e666a294b528dd56553dddb92bd0693bc2fad6cdee"
+    },
+    "MEVD1724.profile": {
+      "bytes": 1175,
+      "sha256": "ab18e6e7c330a0f57d6f2a67fcf2d254e0100dc0258845cceac33f306faeca35"
+    },
+    "MEVD1725.profile": {
+      "bytes": 1175,
+      "sha256": "434384df75c236e0c63e6c590053728ab9d68eebc22c1cfc11ac0f32876535d2"
+    },
+    "MEVD172Y.profile": {
+      "bytes": 1175,
+      "sha256": "c3e53d4de7fbfd0fa9c16ee59cb67232ee6e6ac3ee4305803cb81e204d239e89"
+    },
+    "MEVD174K.profile": {
+      "bytes": 1162,
+      "sha256": "291262781774ef076cbe203dd99b74c25e44465650bfdc892aee5814959819eb"
+    },
+    "MEVD176K.profile": {
+      "bytes": 1162,
+      "sha256": "b6fb9fd80df19d43bed3326cc2c254d7b09753eb8668075f059fee43ce292a2b"
+    },
+    "MEVD17KW.profile": {
+      "bytes": 1162,
+      "sha256": "8a2e0ec180b3e6e28e23aa4f6ef1d2dce02ac5610bfd34898cbe064645528bd3"
+    },
+    "MS450DS0.profile": {
+      "bytes": 374,
+      "sha256": "c9d3d463fecc275dd6e80872f10ffb8b453babe4957f933ef967a58b29d98794"
+    },
+    "MS_S65.profile": {
+      "bytes": 706,
+      "sha256": "a4b7a7404aee8b5835024cbe678c7be673d5b5747f9233eb97b7ad8594d67eec"
+    },
+    "MS_S65_2.profile": {
+      "bytes": 708,
+      "sha256": "e3f4633821ff6bcf38b195236bf67c4ac62fdbea48c15a66a049865f99b20ba6"
+    },
+    "MS_S65_3.profile": {
+      "bytes": 708,
+      "sha256": "24f5852a444088b738437e368b2793556bda2bbfda9ccdb1edebd66ccc5ac3a7"
+    },
+    "MSD80.profile": {
+      "bytes": 1867,
+      "sha256": "29c4f6e4633827a21fb5212a139a197ad2327bbb001a10f9b9700131d10cf75d"
+    },
+    "MSD80N43.profile": {
+      "bytes": 1870,
+      "sha256": "c60af91b97154849ef58cb0ba0d6e8bf455455726f20dbd07d4c2974f78f8ce7"
+    },
+    "MSD85.profile": {
+      "bytes": 1048,
+      "sha256": "a4f264074a232b6f05f92eefef2aeaa8b5137f470868edce628597743433beca"
+    },
+    "MSD85L6.profile": {
+      "bytes": 1072,
+      "sha256": "3118e19e580207b191e52e5821b2ab983a5b2cce452446cc11592288acbac785"
+    },
+    "MSD85Y.profile": {
+      "bytes": 1049,
+      "sha256": "f885c4572d711a5611fd34e4b598c11620a815e72d93b1fefb19f557b33c4dbe"
+    },
+    "MSD85YL6.profile": {
+      "bytes": 1073,
+      "sha256": "285fe1dea03e3fa65a39410032aa21d5737236da1659698de16addf0e43d578d"
+    },
+    "MSD87.profile": {
+      "bytes": 1344,
+      "sha256": "48459ef1f21730d16423c4173b2be71e668cbef2256ed650ce6df23f174f5751"
+    },
+    "MSD87_L0.profile": {
+      "bytes": 1209,
+      "sha256": "fb3010dcad3026cb130f9856e84f6248eca1467c9e01326c0ee779cb4437d749"
+    },
+    "MSD87_R0.profile": {
+      "bytes": 1209,
+      "sha256": "a9ec12ca9cdcddb3cb01994ac80484b9459e20e106c220bd4b57edce58872c25"
+    },
+    "MSS60.profile": {
+      "bytes": 705,
+      "sha256": "0ec27a3c1ac2a8417d3f7e6ab14a05018638e432e5ca63ad390fc0b34ae58f43"
+    },
+    "MSS70.profile": {
+      "bytes": 1538,
+      "sha256": "2b10b743cb43615e8562d1c977be9d8eacca8f2501913b541e123aa1c85f0f55"
+    },
+    "MSV70.profile": {
+      "bytes": 1458,
+      "sha256": "db105063b464dd0af013b3f9e6f6e24dd2e464637fd393887112ccb7e0d18cb1"
+    },
+    "MSV80.profile": {
+      "bytes": 1322,
+      "sha256": "7204b9cd6033de89a03e3e1b455f45951631d256ee3bb2c9fc44f6dc50d1aa58"
+    },
+    "MSV90.profile": {
+      "bytes": 1344,
+      "sha256": "3d9453775c9c223c17b412a9c0563027e2bbea79241d4d906edfd2429b1668ce"
+    },
+    "N55_ALP.profile": {
+      "bytes": 1307,
+      "sha256": "110c83c04bf5631183c0b48e77c5d6a19dce5420fabc3eaab0d35e0a88f481d4"
+    },
+    "n57-d73-ident.profile": {
+      "bytes": 307,
+      "sha256": "b0fa586117914aeb5b79bb228ba9182bdd031f8ad9d18a9d1daf4ed53274e8fd"
+    },
+    "N62_TUE.profile": {
+      "bytes": 372,
+      "sha256": "4d1f5f16df7a912a5ca4c22373188e9689dcb6af6ae1f203af41b7ed149d06c1"
+    },
+    "N62_TUE2.profile": {
+      "bytes": 431,
+      "sha256": "2ef29d508556b2c256e68b1de36a4c5501cea4a2d2c6a38197170bbeca87c9e7"
+    },
+    "N63TU_L0.profile": {
+      "bytes": 1175,
+      "sha256": "c9e008fad53998cf254f4dbbfc1de1f83185b8e9db1d1794aea2dcf5734077c8"
+    },
+    "N63TU_R0.profile": {
+      "bytes": 1175,
+      "sha256": "51d176cba4ac3a136edc924b383825bd8ec8cdf73a0f17031d39ca53d6226408"
+    },
+    "N73_L0.profile": {
+      "bytes": 371,
+      "sha256": "dd817f84ccf2c81fb6e73f2fd2b3f832cbbe35a28ae5a35c6ecadbf7f02b969c"
+    },
+    "N73_R0.profile": {
+      "bytes": 371,
+      "sha256": "5eabbf90441c6074ad158ed6ee5a8e050b7868bbe056c3c50f9a5a203223df1a"
+    },
+    "N73H_L0.profile": {
+      "bytes": 1539,
+      "sha256": "dbe1e4ec708dacb670c6755fe79ae790fa007ed2b85774f669e5b0f85b5de43b"
+    },
+    "N73H_R0.profile": {
+      "bytes": 1539,
+      "sha256": "dc4dc7f00c5f053211d555ff6ad13d42210246717348a767f9eded496ced9197"
+    },
+    "N73TU_L0.profile": {
+      "bytes": 373,
+      "sha256": "d6a8ac52976c1c02ca038a941f565c8539429b5a4848eb7d8dcd95a9b8c31ebe"
+    },
+    "N73TU_R0.profile": {
+      "bytes": 373,
+      "sha256": "3038f4cef5fed7dfa5a727688ed3a2350a4fccbfdc25339a490ca80616b224c7"
+    },
+    "plugin.ini": {
+      "bytes": 125,
+      "sha256": "1c8f10e75f7fcb4d3201fb6439042e6ba51e7f5867f92c64cbf8d85a2402867e"
+    },
+    "S55.profile": {
+      "bytes": 1170,
+      "sha256": "3582b071aad6132938987066d84fa7ac9497d1202610ecc8d9f71579fa29cc91"
+    },
+    "S63TU_L0.profile": {
+      "bytes": 1175,
+      "sha256": "7fbca11440f9376278b60fadb92c78114576c46f213b9a890d86d19d24139fd2"
+    },
+    "S63TU_R0.profile": {
+      "bytes": 1175,
+      "sha256": "8294cfafdf91854d32bfbef7f518b11eff4b18a530a999c443e51eda236fe32b"
+    }
+  }
+}
