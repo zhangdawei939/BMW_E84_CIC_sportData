@@ -1,0 +1,5 @@
+=== E84 CFWDIAGD_MTP03 INSTALL (HDD ONLY) ===
+-rwxr-xr-x  1 root      0             18296 Dec 27 12:15 /mnt/hbdebug/cicfw/cfwdiagd
+BACKUP_CREATED=/mnt/hbdebug/cicfw/cfwdiagd.orig
+SZ_SRC= SZ_TMP=
+ERR_SIZE_MISMATCH
