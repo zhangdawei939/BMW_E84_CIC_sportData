@@ -24,6 +24,12 @@ Read-only sport telemetry stack for **BMW E84 X1 N20 (`CIC HIGH B1203-490-1143A 
 | 4/5 | **#10 Nissan GT-R R35 MFD** | Full-height real-sample scrolling boost trace | [`theme_3.png`](docs/assets/theme_3.png) |
 | 5/5 | **#16 BMW iD8.5 M Live** | M Cyan scrolling boost trace inside 3-card layout | [`theme_4.png`](docs/assets/theme_4.png) |
 
+### Real-Car Photo (Original CIC on Retrofitted Android Screen)
+
+![Real BMW E84 CIC output on a retrofitted Android screen (v3.0.0 AMG SuperSport)](docs/assets/real_car_v3_0_0_amg_supersport.png)
+
+> **Note:** Captured on the actual BMW E84 X1 with an aftermarket Android screen retaining the **original CIC head unit** (`v3.0.0` build running **`#04 AMG SuperSport`** with G-Meter, showing cold-start live data: Oil/Coolant/IAT `15°C`, `0 KM/H`, `0 RPM`, `P`, steer `+10.0°`). Current PRD `v3.1.0` removed `#04 AMG SuperSport` and replaced the G-Meter with pure positive boost (`0.00–1.50 bar`) across the 5 themes above; a `v3.1.0` real-car photo will be added after road flashing.
+
 ## Prerequisites (Required Framework)
 
 > **Important:** `deploy/usb_pack/copie_scr.sh` (`3,500 B`) is an HDD-only `cfwdiagd_mtp03` installer (zero NOR writes) and **does not** install CFW 0.12.0 on a blank head unit. Complete steps 1–2 first:
@@ -98,7 +104,7 @@ flowchart LR
 | --- | --- |
 | `deploy/usb_pack/` | Ready-to-copy FAT32 USB root (`copie_scr.sh`, `E84_MTP03_CFWDIAG/`, `plugins/e84-sport/` `v3.1.0`, `CFW/`, `E84ROLLBACK/`, `USB_DEPLOY_MANUAL.md`, `SHA256SUMS`) |
 | `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`, `src/build_usb_cfwdiag.py`, `receipts/` (`DONE`, `install.log`, `e84_matrix_v2.log`, `e84_matrix_v3.csv`) |
-| `docs/` | `E84_SIGNAL_MAPPING.md`, `e84_signal_mapping.json`, and `assets/` (5-theme QEMU renders) |
+| `docs/` | `E84_SIGNAL_MAPPING.md`, `e84_signal_mapping.json`, and `assets/` (5-theme QEMU renders + real-car photo) |
 | `LICENSE` | `MITNC-1.1` (MIT + No Capture License, `LicenseRef-MITNC-1.1`) |
 
 - `deploy/usb_pack/plugins/e84-sport/` ships prebuilt SH-4 `app.so`, `plugin.ini`, and `receipt.json`; its reproducible C source is maintained on the `DEV` branch (`instrument/cfw_sport_v3/`).
@@ -136,6 +142,12 @@ Licensed under the **[MIT + No Capture License (`MITNC-1.1`)](LICENSE)** (`SPDX-
 | 3/5 | **#09 McLaren 720S** | 宽幅 24 段浅弧眉弓（木瓜橙→红 + 峰值线） | [`theme_2.png`](docs/assets/theme_2.png) |
 | 4/5 | **#10 Nissan GT-R R35 MFD** | 右侧全高实时滚动增压曲线 + `MAP/BARO` | [`theme_3.png`](docs/assets/theme_3.png) |
 | 5/5 | **#16 BMW iD8.5 M Live** | 三卡等高布局内嵌 M 青色实时增压曲线 | [`theme_4.png`](docs/assets/theme_4.png) |
+
+### 实车刷写效果（改安卓大屏，保留原厂 CIC 主机）
+
+![BMW E84 原厂 CIC 实车输出效果（安卓大屏显示，v3.0.0 AMG SuperSport）](docs/assets/real_car_v3_0_0_amg_supersport.png)
+
+> **说明：** 实车改装了安卓大屏，但**保留了原厂 BMW CIC 主机**，图为原厂 CIC 通道实机刷写输出。本图拍于上一版 **`v3.0.0`**（`#04 AMG SuperSport` + G 值表；冷车实测油温/水温/进气温度均为 `15°C`、`0 KM/H`、`0 RPM`、`P` 挡、方向盘 `+10.0°`）。当前 PRD `v3.1.0` 已下线 `#04 AMG SuperSport` 并将 G 值表替换为纯正压涡轮增压（`0.00–1.50 bar`），后续实车刷入 `v3.1.0` 后再补充对应实拍图。
 
 ## 前置框架与环境（必装）
 
@@ -211,7 +223,7 @@ flowchart LR
 | --- | --- |
 | `deploy/usb_pack/` | 即拷即用 FAT32 U 盘根目录（`copie_scr.sh`、`E84_MTP03_CFWDIAG/`、`plugins/e84-sport/` `v3.1.0`、`CFW/`、`E84ROLLBACK/`、`USB_DEPLOY_MANUAL.md`、`SHA256SUMS`） |
 | `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`、`src/build_usb_cfwdiag.py`、`receipts/`（`DONE`、`install.log`、`e84_matrix_v2.log`、`e84_matrix_v3.csv`） |
-| `docs/` | `E84_SIGNAL_MAPPING.md`、`e84_signal_mapping.json` 及 `assets/`（5 套主题 QEMU 预览图） |
+| `docs/` | `E84_SIGNAL_MAPPING.md`、`e84_signal_mapping.json` 及 `assets/`（5 套主题 QEMU 预览图与实车效果图） |
 | `LICENSE` | `MITNC-1.1`（MIT + No Capture 许可，`LicenseRef-MITNC-1.1`） |
 
 - `deploy/usb_pack/plugins/e84-sport/` 仅含预编译 SH-4 `app.so`、`plugin.ini` 与 `receipt.json`，其可复现 C 源码维护于 `DEV` 分支（`instrument/cfw_sport_v3/`）。
