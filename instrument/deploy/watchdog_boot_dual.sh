@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # BMW E84 CIC HIGH Dual-Process Launcher (Option B decoupled backend/frontend).
-# Starts e84_telemetry_d (sole SHM writer) first, waits for /dev/shmem/e84_telemetry_v1,
+# Starts e84_telemetry_d (sole SHM writer) first, waits for a fresh matching snapshot,
 # then launches e84_dash_ui (strictly PROT_READ consumer + hot-pluggable themes/*.so).
 # Frontend restarts/crashes/theme updates NEVER stop or touch e84_telemetry_d!
 
@@ -28,9 +28,9 @@ THEMES_DIR="${HDD_DIR}/themes"
 USER_CONF="${HDD_DIR}/dash_user.conf"
 DIAG_OUT="${HDD_DIR}/diag.txt"
 DISABLED_FLAG="${HDD_DIR}/disabled.flag"
-SHM_PATH="${SHM_DIR}/e84_telemetry_v1"
-CTRL_PATH="${SHM_DIR}/e84_telemetry_ctrl_v1"
-PID_FILE="${SHM_DIR}/e84_telemetry_d.pid"
+SHM_PATH="${SHM_DIR}/e84_telemetry_v2"
+CTRL_PATH="${SHM_DIR}/e84_telemetry_ctrl_v2"
+PID_FILE="${SHM_DIR}/e84_telemetry_d_v2.pid"
 
 if [[ -e "$DISABLED_FLAG" ]]; then
   echo "[WATCHDOG-DUAL] disabled.flag active - aborting launch cleanly." >&2
@@ -47,29 +47,26 @@ done
 mkdir -p "$SHM_DIR" "$THEMES_DIR"
 
 # Start backend daemon if not already alive
-DAEMON_ALIVE=0
-if [[ -f "$PID_FILE" ]]; then
-  OLD_PID="$(cat "$PID_FILE" 2>/dev/null || true)"
-  if [[ -n "$OLD_PID" ]] && kill -0 "$OLD_PID" 2>/dev/null; then
-    DAEMON_ALIVE=1
-  fi
+READY_ARGS=(--shm-path "$SHM_PATH" --ctrl-path "$CTRL_PATH")
+if [[ "$SIM_DEMO" -eq 1 ]]; then
+  READY_ARGS+=(--sim-demo)
 fi
 
-if [[ "$DAEMON_ALIVE" -eq 0 ]]; then
-  DAEMON_ARGS=(
-    --shm-path "$SHM_PATH"
-    --ctrl-path "$CTRL_PATH"
-    --config "$CONF_FILE"
-    --pid-file "$PID_FILE"
-  )
-  if [[ "$SIM_DEMO" -eq 1 ]]; then
-    DAEMON_ARGS+=(--sim-demo)
-  fi
-  "$DAEMON_BIN" "${DAEMON_ARGS[@]}" &
-  for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-    [[ -f "$SHM_PATH" ]] && break
+if ! "$DAEMON_BIN" "${READY_ARGS[@]}" --check-ready >/dev/null; then
+  "$DAEMON_BIN" "${READY_ARGS[@]}" \
+    --config "$CONF_FILE" --pid-file "$PID_FILE" --disabled-flag "$DISABLED_FLAG" &
+  READY=0
+  for _ in {1..20}; do
+    if "$DAEMON_BIN" "${READY_ARGS[@]}" --check-ready >/dev/null; then
+      READY=1
+      break
+    fi
     sleep 0.1
   done
+  if [[ "$READY" -eq 0 ]]; then
+    echo '[WATCHDOG-DUAL] No matching backend became ready.' >&2
+    exit 1
+  fi
 fi
 
 exec "$UI_BIN" \
@@ -79,4 +76,6 @@ exec "$UI_BIN" \
   --themes-dir "$THEMES_DIR" \
   --user-conf "$USER_CONF" \
   --diag-out "$DIAG_OUT" \
+  --input-file "$HDD_DIR/input" \
+  --disabled-flag "$DISABLED_FLAG" \
   "${EXTRA_UI_ARGS[@]}"

@@ -9,7 +9,31 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
+#ifdef __QNXNTO__
+#include "e84_qnx_owner.h"
+#else
+#include <sys/file.h>
+#endif
+
+uint64_t e84_mono_ms(void) {
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return 0;
+    return (uint64_t)ts.tv_sec * 1000u + (uint64_t)(ts.tv_nsec / 1000000L);
+}
+
+uint32_t e84_mono_ms_lo(void) {
+    return (uint32_t)e84_mono_ms();
+}
+
+bool e84_shm_is_fresh(const e84_telemetry_read_t *tr, uint32_t now_ms, uint32_t timeout_ms) {
+    return tr->seq != 0u && (uint32_t)(now_ms - tr->heartbeat_ms_lo) <= timeout_ms;
+}
+
+bool e84_deployment_stopped(const char *disabled_flag, const char *config_path) {
+    return disabled_flag && (access(disabled_flag, F_OK) == 0 || access(config_path, R_OK) != 0);
+}
 
 static bool reject_symlink_and_open(const char *path, int flags, mode_t mode, int *out_fd) {
     struct stat st;
@@ -37,57 +61,81 @@ bool e84_shm_create_writer(e84_shm_chan_t *ch, const char *path, uint32_t source
     memset(ch, 0, sizeof(*ch));
     ch->fd = -1;
 
-    if (!reject_symlink_and_open(path, O_RDWR | O_CREAT, 0644, &fd)) return false;
-    if (ftruncate(fd, (off_t)sizeof(e84_shm_telemetry_t)) != 0) {
-        close(fd);
-        return false;
-    }
+#ifdef __QNXNTO__
+    /* procnto's /dev/shmem does not support the filesystem operations used by regular files. */
+    char name[128];
+    const char *base = strrchr(path, '/');
+    int len = snprintf(name, sizeof(name), "e84-writer-%s", base ? base + 1 : path);
+    if (len < 0 || (size_t)len >= sizeof(name)) goto fail;
+    ch->writer_lock = name_attach(NULL, name, 0);
+    if (!ch->writer_lock) goto fail;
+#endif
+    if (!reject_symlink_and_open(path, O_RDWR | O_CREAT, 0644, &fd)) goto fail;
+    ch->fd = fd;
+#ifndef __QNXNTO__
+    if (flock(fd, LOCK_EX | LOCK_NB) == -1) goto fail;
+#endif
+    if (ftruncate(fd, (off_t)sizeof(e84_shm_telemetry_t)) != 0) goto fail;
     map = mmap(NULL, sizeof(e84_shm_telemetry_t), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    if (map == MAP_FAILED) {
-        close(fd);
-        return false;
-    }
+    if (map == MAP_FAILED) goto fail;
     p = (e84_shm_telemetry_t *)map;
-    memset(p, 0, sizeof(*p));
-    p->magic       = E84_SHM_MAGIC;
+    /* Keep existing readers out until the new writer publishes its first complete snapshot. */
+    ch->last_seq = __atomic_load_n(&p->seq, __ATOMIC_RELAXED) & ~1u;
+    __atomic_store_n(&p->seq, ch->last_seq + 1u, __ATOMIC_RELEASE);
+    __atomic_thread_fence(__ATOMIC_RELEASE);
     p->abi_version = E84_SHM_ABI_VERSION;
     p->struct_size = (uint32_t)sizeof(e84_shm_telemetry_t);
     p->backend_pid = (uint32_t)getpid();
     p->source_tag  = source_tag;
-    __atomic_store_n(&p->seq, 0u, __ATOMIC_RELEASE);
+    p->magic       = E84_SHM_MAGIC;
 
-    ch->fd = fd;
     ch->ptr = p;
     ch->is_writer = true;
-    ch->last_seq = 0u;
     return true;
+fail:
+    e84_shm_close(ch);
+    return false;
 }
 
-void e84_shm_publish(e84_shm_chan_t *ch, const telemetry_snapshot_t *snap,
-                     uint32_t now_ms_lo, uint32_t bus_mode,
-                     uint32_t kcan_rx, uint32_t uds_ok,
-                     uint32_t uds_err, uint32_t uds_blocked) {
+static void publish(e84_shm_chan_t *ch, const telemetry_snapshot_t *snap,
+                    uint32_t now_ms_lo, uint32_t bus_mode, const uint32_t *source_tag,
+                    uint32_t kcan_rx, uint32_t uds_ok, uint32_t uds_err, uint32_t uds_blocked,
+                    uint32_t safety_flags) {
     e84_shm_telemetry_t *p;
     uint32_t s;
     if (!ch || !ch->is_writer || !ch->ptr || !snap) return;
     p = ch->ptr;
-    s = __atomic_load_n(&p->seq, __ATOMIC_RELAXED);
+    s = ch->last_seq;
     /* Mark odd = write in progress */
     __atomic_store_n(&p->seq, (s + 1u) | 1u, __ATOMIC_RELEASE);
     __atomic_thread_fence(__ATOMIC_RELEASE);
 
     p->heartbeat_ms_lo = now_ms_lo;
+    if (source_tag) p->source_tag = *source_tag;
     p->bus_mode        = bus_mode;
     p->kcan_rx_lo      = kcan_rx;
     p->uds_ok_lo       = uds_ok;
     p->uds_err_lo      = uds_err;
     p->uds_blocked_lo  = uds_blocked;
+    p->safety_flags    = p->source_tag == E84_SRC_REAL_KCAN ? safety_flags : 0u;
     p->snap            = *snap;
 
     /* Mark even = coherent snapshot ready */
     __atomic_thread_fence(__ATOMIC_RELEASE);
-    __atomic_store_n(&p->seq, (s + 2u) & ~1u, __ATOMIC_RELEASE);
-    ch->last_seq = (s + 2u) & ~1u;
+    ch->last_seq = (s == UINT32_MAX - 1u) ? 2u : s + 2u;
+    __atomic_store_n(&p->seq, ch->last_seq, __ATOMIC_RELEASE);
+}
+
+void e84_shm_publish(e84_shm_chan_t *ch, const telemetry_snapshot_t *snap,
+                     uint32_t now_ms_lo, uint32_t bus_mode,
+                     uint32_t kcan_rx, uint32_t uds_ok, uint32_t uds_err, uint32_t uds_blocked,
+                     uint32_t safety_flags) {
+    publish(ch, snap, now_ms_lo, bus_mode, NULL, kcan_rx, uds_ok, uds_err, uds_blocked, safety_flags);
+}
+
+void e84_shm_publish_source(e84_shm_chan_t *ch, const telemetry_snapshot_t *snap,
+                            uint32_t now_ms_lo, uint32_t bus_mode, uint32_t source_tag) {
+    publish(ch, snap, now_ms_lo, bus_mode, &source_tag, 0, 0, 0, 0, 0);
 }
 
 bool e84_shm_open_reader(e84_shm_chan_t *ch, const char *path) {
@@ -135,23 +183,26 @@ bool e84_shm_read(const e84_shm_chan_t *ch, e84_telemetry_read_t *out) {
         return false;
     }
     for (tries = 0; tries < 8; ++tries) {
+        e84_telemetry_read_t sample;
         uint32_t s1 = __atomic_load_n(&p->seq, __ATOMIC_ACQUIRE);
-        if (s1 & 1u) continue;
+        if (s1 == 0u || (s1 & 1u)) continue;
         __atomic_thread_fence(__ATOMIC_ACQUIRE);
 
-        out->seq             = s1;
-        out->backend_pid     = p->backend_pid;
-        out->heartbeat_ms_lo = p->heartbeat_ms_lo;
-        out->source_tag      = p->source_tag;
-        out->bus_mode        = p->bus_mode;
-        out->kcan_rx_lo      = p->kcan_rx_lo;
-        out->uds_ok_lo       = p->uds_ok_lo;
-        out->uds_err_lo      = p->uds_err_lo;
-        out->uds_blocked_lo  = p->uds_blocked_lo;
-        out->snap            = p->snap;
+        sample.seq             = s1;
+        sample.backend_pid     = p->backend_pid;
+        sample.heartbeat_ms_lo = p->heartbeat_ms_lo;
+        sample.source_tag      = p->source_tag;
+        sample.bus_mode        = p->bus_mode;
+        sample.kcan_rx_lo      = p->kcan_rx_lo;
+        sample.uds_ok_lo       = p->uds_ok_lo;
+        sample.uds_err_lo      = p->uds_err_lo;
+        sample.uds_blocked_lo  = p->uds_blocked_lo;
+        sample.safety_flags    = p->safety_flags;
+        sample.snap            = p->snap;
 
         __atomic_thread_fence(__ATOMIC_ACQUIRE);
         if (__atomic_load_n(&p->seq, __ATOMIC_ACQUIRE) == s1) {
+            *out = sample;
             return true;
         }
     }
@@ -168,6 +219,12 @@ void e84_shm_close(e84_shm_chan_t *ch) {
         close(ch->fd);
         ch->fd = -1;
     }
+#ifdef __QNXNTO__
+    if (ch->writer_lock) {
+        name_detach(ch->writer_lock, 0);
+        ch->writer_lock = NULL;
+    }
+#endif
     ch->is_writer = false;
 }
 

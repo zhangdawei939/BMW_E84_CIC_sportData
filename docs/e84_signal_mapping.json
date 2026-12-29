@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "vehicle": "BMW E84 X1 N20",
+  "ecu_stack": {
+    "dme": "MEVD17.2.4 (0x12)",
+    "egs": "ZF 8HP45 KWP (0x18)",
+    "dsc": "MK60 KWP (0x29)",
+    "kombi": "KOMBI KWP (0x60)",
+    "headunit": "CIC HIGH B1203-490-1143A Build 72 (QNX 6.3.2 SH-4)",
+    "framework": "CFW 0.12.0 + cfwdiagd_mtp03"
+  },
+  "verified_date": "2026-12-28",
+  "evidence": {
+    "v0_1_1_video": "idle + brake pump + P->D",
+    "v0_2_0_log": "e84_matrix_v2.log (1660 lines, 244.6s, 4 aligned videos)",
+    "v0_3_0_csv": "e84_matrix_v3.csv (671 rows, 691.3s road test, 0-76.9 km/h, G1-G8)"
+  },
+  "signals": [
+    { "id": "rpm",            "source": "uds", "ecu": "0x12", "req": "224000", "offset": 13, "type": "u16be", "formula": "raw >> 2",              "unit": "rpm",  "tier": "fast",    "range": [677, 3866],   "status": "locked" },
+    { "id": "torque_nm",      "source": "uds", "ecu": "0x12", "req": "224000", "offset": 29, "type": "s16be", "formula": "raw * 0.5",             "unit": "Nm",   "tier": "fast",    "range": [-23.5, 215.0],"status": "locked" },
+    { "id": "iat_c",          "source": "uds", "ecu": "0x12", "req": "224000", "offset": 21, "type": "u8",    "formula": "raw * 0.75 - 48",       "unit": "C",    "tier": "fast",    "range": [15.7, 33.0],  "status": "locked" },
+    { "id": "coolant_c",      "source": "uds", "ecu": "0x12", "req": "224000", "offset": 22, "type": "u8",    "formula": "raw * 0.75 - 48",       "unit": "C",    "tier": "fast",    "range": [71.2, 93.7],  "status": "locked" },
+    { "id": "throttle_pct",   "source": "uds", "ecu": "0x12", "req": "224600", "offset": 3,  "type": "u16be", "formula": "raw * 100 / 4096",      "unit": "%",    "tier": "fast",    "range": [0.0, 86.9],   "status": "locked" },
+    { "id": "pedal_pct",      "source": "uds", "ecu": "0x12", "req": "22480B", "offset": 3,  "type": "u16be", "formula": "raw * 100 / 65536",     "unit": "%",    "tier": "medium",  "range": [0.0, 39.6],   "status": "locked" },
+    { "id": "map_mbar",       "source": "uds", "ecu": "0x12", "req": "224205", "offset": 3,  "type": "u16be", "formula": "raw * 5 / 64",          "unit": "mbar", "tier": "medium",  "range": [0, 1344],     "status": "locked" },
+    { "id": "baro_mbar",      "source": "uds", "ecu": "0x12", "req": "224201", "offset": 3,  "type": "u16be", "formula": "raw * 5 / 128",         "unit": "mbar", "tier": "slow",    "range": [1020, 1023],  "status": "locked" },
+    { "id": "oil_c",          "source": "uds", "ecu": "0x12", "req": "224402", "offset": 3,  "type": "u16be", "formula": "raw * 0.75 - 48",       "unit": "C",    "tier": "slow",    "range": [63.7, 89.2],  "status": "locked" },
+    { "id": "gear_dme",       "source": "uds", "ecu": "0x12", "req": "225881", "offset": 3,  "type": "u8",    "formula": "raw (0=P/N, 7=R; caps at 6)", "unit": "enum", "tier": "fast", "range": [0, 7],   "status": "pn_only_caps_at_6" },
+    { "id": "atf_c",          "source": "kwp", "ecu": "0x18", "req": "2101",   "offset": 3,  "type": "u8",    "formula": "raw - 40",              "unit": "C",    "tier": "slow",    "range": [46, 62],      "status": "locked" },
+    { "id": "coolant_egs_c",  "source": "kwp", "ecu": "0x18", "req": "2102",   "offset": 3,  "type": "u8",    "formula": "raw - 48",              "unit": "C",    "tier": "slow",    "range": [68, 83],      "status": "redundant" },
+    { "id": "pedal_egs_pct",  "source": "kwp", "ecu": "0x18", "req": "2103",   "offset": 2,  "type": "u8",    "formula": "raw",                   "unit": "%",    "tier": "medium",  "range": [0, 39],       "status": "locked" },
+    { "id": "egs_out_rpm",    "source": "kwp", "ecu": "0x18", "req": "2104",   "offset": 2,  "type": "u16be", "formula": "raw",                   "unit": "rpm",  "tier": "medium",  "range": [0, 2019],     "status": "locked" },
+    { "id": "turbine_rpm",    "source": "kwp", "ecu": "0x18", "req": "2105",   "offset": 2,  "type": "u16be", "formula": "raw",                   "unit": "rpm",  "tier": "medium",  "range": [0, 4126],     "status": "locked" },
+    { "id": "gear_egs",       "source": "kwp", "ecu": "0x18", "req": "210A",   "offset": 3,  "type": "u8",    "formula": "1..8, 0x0A=R (use gear_dme==0 for P/N)", "unit": "enum", "tier": "fast", "range": [1, 10], "status": "locked" },
+    { "id": "speed_kmh",      "source": "cfw", "ecu": "231",  "req": "CICFW_DATA_SPEED",        "offset": 4, "type": "u32be", "formula": "raw * 0.1", "unit": "km/h", "tier": "push", "range": [0.0, 76.9], "status": "locked" },
+    { "id": "accel_long_raw", "source": "cfw", "ecu": "234",  "req": "CICFW_DATA_ACCELERATION", "offset": 4, "type": "s32be", "formula": "raw",       "unit": "raw",  "tier": "push", "range": [-118, 91],  "status": "unit_tbd" },
+    { "id": "wheel_speeds",   "source": "kwp", "ecu": "0x29", "req": "2101",   "offset": 2,  "type": "u16le[5]", "formula": "FL,FR,RL,RR,AVG (~*0.05625 km/h)", "unit": "raw", "tier": "medium", "range": [0, 1362], "status": "locked" },
+    { "id": "steer_deg",      "source": "kwp", "ecu": "0x29", "req": "2102",   "offset": 2,  "type": "s16le", "formula": "raw * 0.1",             "unit": "deg",  "tier": "fast",    "range": [-517.9, 398.5], "status": "locked" },
+    { "id": "brake_raw",      "source": "kwp", "ecu": "0x29", "req": "2102",   "offset": 6,  "type": "s16le", "formula": "raw (~*0.025 bar est)", "unit": "raw",  "tier": "fast",    "range": [37, 6972],    "status": "scale_est" },
+    { "id": "dsc_volt_raw",   "source": "kwp", "ecu": "0x29", "req": "2102",   "offset": 11, "type": "u8",    "formula": "raw",                   "unit": "raw",  "tier": "slow",    "range": [158, 189],    "status": "redundant" },
+    { "id": "brake_switch",   "source": "kwp", "ecu": "0x29", "req": "2105",   "offset": 2,  "type": "u8",    "formula": "(raw & 0x20) != 0",     "unit": "bool", "tier": "medium",  "range": [0, 1],        "status": "locked" },
+    { "id": "wheel_dir_fwd",  "source": "kwp", "ecu": "0x29", "req": "2105",   "offset": 5,  "type": "u8[4]", "formula": "1=fwd, 0=stop/rev",     "unit": "bool", "tier": "medium",  "range": [0, 1],        "status": "locked" },
+    { "id": "volt_v",         "source": "kwp", "ecu": "0x60", "req": "2121",   "offset": 2,  "type": "u16be", "formula": "raw / 1000.0",          "unit": "V",    "tier": "slow",    "range": [12.81, 15.03],"status": "locked" }
+  ],
+  "rejected_requests": [
+    { "ecu": "0x18", "req": "22600C", "reason": "NRC 0x12 (EGS rejects UDS 22xxxx)" },
+    { "ecu": "0x18", "req": "22602E", "reason": "NRC 0x12 (EGS rejects UDS 22xxxx)" },
+    { "ecu": "0x18", "req": "22DA2E", "reason": "NRC 0x12 (EGS rejects UDS 22xxxx)" },
+    { "ecu": "0x18", "req": "226000", "reason": "NRC 0x12 (EGS rejects UDS 22xxxx)" }
+  ],
+  "toolchain_notes": {
+    "bad": "Debian 12 sh4-linux-gnu-gcc 12.2.0-13 with -Os -fPIC drops static flag loads/tst instructions (SIGSEGV ip=0x08057454 in on_tick before open)",
+    "good": "qnx6-sh4-gcc 13.5.0 or GCC 14+"
+  }
+}

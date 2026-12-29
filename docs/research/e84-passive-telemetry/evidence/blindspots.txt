@@ -1,0 +1,265 @@
+=== dev-ipc 0x8049190..0x8049260 (0xff branch) ===
+08049190: 09 00      nop
+08049192: 09 00      nop
+08049194: 09 00      nop
+08049196: 09 00      nop
+08049198: 09 00      nop
+0804919a: 09 00      nop
+0804919c: 09 00      nop
+0804919e: 09 00      nop
+080491a0: 01 88      cmp/eq	#1,r0
+080491a2: 4d 89      bt	0x8049240
+080491a4: 65 91      mov.w	0x8049272,r1  ; =255 (0xff)
+080491a6: 10 30      cmp/eq	r1,r0
+080491a8: 1a 89      bt	0x80491e0
+080491aa: 33 d0      mov.l	0x8049278,r0  ; =0x8047100
+080491ac: c3 61      mov	r12,r1
+080491ae: 7c 71      add	#124,r1
+080491b0: 96 55      mov.l	@(24,r9),r5
+080491b2: 11 54      mov.l	@(4,r1),r4
+080491b4: 0b 40      jsr	@r0  => CALL 0x8047100
+080491b6: 09 00      nop
+080491b8: 08 20      tst	r0,r0
+080491ba: 31 89      bt	0x8049220
+080491bc: f2 61      mov.l	@r15,r1
+080491be: 0b e8      mov	#11,r8
+080491c0: 18 21      tst	r1,r1
+080491c2: c5 8b      bf	0x8049150
+080491c4: a2 61      mov.l	@r10,r1
+080491c6: 2d d8      mov.l	0x804927c,r8  ; =0x80000000
+080491c8: 17 19      mov.l	r1,@(28,r9)
+080491ca: b1 51      mov.l	@(4,r11),r1
+080491cc: 18 19      mov.l	r1,@(32,r9)
+080491ce: bf af      bra	0x8049150
+080491d0: 09 00      nop
+080491d2: 09 00      nop
+080491d4: 09 00      nop
+080491d6: 09 00      nop
+080491d8: 09 00      nop
+080491da: 09 00      nop
+080491dc: 09 00      nop
+080491de: 09 00      nop
+080491e0: 27 d0      mov.l	0x8049280,r0  ; =0x8049b20
+080491e2: 93 64      mov	r9,r4
+080491e4: 0b 40      jsr	@r0  => CALL 0x8049b20
+080491e6: 09 00      nop
+080491e8: b1 51      mov.l	@(4,r11),r1
+080491ea: 16 30      cmp/hi	r1,r0
+080491ec: 00 8b      bf	0x80491f0
+080491ee: 13 60      mov	r1,r0
+080491f0: a3 64      mov	r10,r4
+080491f2: 08 20      tst	r0,r0
+080491f4: 40 74      add	#64,r4
+080491f6: 02 14      mov.l	r0,@(8,r4)
+080491f8: aa 89      bt	0x8049150
+080491fa: 92 52      mov.l	@(8,r9),r2
+080491fc: 08 00      clrt
+080491fe: 99 51      mov.l	@(36,r9),r1
+08049200: ff e8      mov	#-1,r8
+08049202: 92 53      mov.l	@(8,r9),r3
+08049204: 2c 31      add	r2,r1
+08049206: 06 14      mov.l	r0,@(24,r4)
+08049208: 15 14      mov.l	r1,@(20,r4)
+0804920a: 0e 33      addc	r0,r3
+0804920c: 93 54      mov.l	@(12,r9),r4
+0804920e: 00 e2      mov	#0,r2
+08049210: 32 19      mov.l	r3,@(8,r9)
+08049212: 2e 34      addc	r2,r4
+08049214: 43 19      mov.l	r4,@(12,r9)
+08049216: 9b af      bra	0x8049150
+08049218: 09 00      nop
+0804921a: 09 00      nop
+0804921c: 09 00      nop
+0804921e: 09 00      nop
+08049220: 18 d0      mov.l	0x8049284,r0  ; =0x8048980
+08049222: c3 66      mov	r12,r6
+08049224: a2 64      mov.l	@r10,r4
+08049226: b1 55      mov.l	@(4,r11),r5
+08049228: 96 57      mov.l	@(24,r9),r7
+0804922a: 0b 40      jsr	@r0  => CALL 0x8048980
+0804922c: 09 00      nop
+0804922e: 01 88      cmp/eq	#1,r0
+08049230: 12 d8      mov.l	0x804927c,r8  ; =0x80000000
+08049232: c3 8b      bf	0x80491bc
+08049234: 8c af      bra	0x8049150
+08049236: 09 00      nop
+08049238: 09 00      nop
+0804923a: 09 00      nop
+0804923c: 09 00      nop
+0804923e: 09 00      nop
+08049240: 11 dd      mov.l	0x8049288,r13  ; =0x804c380
+08049242: 0b 4d      jsr	@r13  => CALL 0x804c380
+08049244: 09 00      nop
+08049246: 08 20      tst	r0,r0
+08049248: 0a 8b      bf	0x8049260
+0804924a: f2 61      mov.l	@r15,r1
+0804924c: 0b e8      mov	#11,r8
+0804924e: 18 21      tst	r1,r1
+08049250: f0 8b      bf	0x8049234
+08049252: a2 61      mov.l	@r10,r1
+08049254: 09 d8      mov.l	0x804927c,r8  ; =0x80000000
+08049256: 17 19      mov.l	r1,@(28,r9)
+08049258: 7a af      bra	0x8049150
+0804925a: 09 00      nop
+0804925c: 09 00      nop
+0804925e: 09 00      nop
+=== dev-ipc strings matching filter/can/trace/most/ioctl/devctl ===
+  Can't allocate priority level
+  Fpga: Can't get I/O privity
+  Fpga: Can't initialize PCI
+  Fpga: Can't locate PCI adapter
+  Fpga: Can't map device memory
+  Thread: Can't connect to channel ('%s')
+  Thread: Can't create channel ('%s')
+  Thread: Can't create terminate event
+  Thread: Can't destroy channel ('%s')
+  Thread: Can't detach thread
+  Thread: Can't disconnect from channel ('%s')
+  Thread: Can't send pulse ('%s')
+  Thread: Can't send termination pulse ('%s')
+  Thread: Can't start thread
+  Timer: Can't create ('%s')
+  Timer: Can't delete ('%s')
+  Timer: Can't start ('%s')
+  Timer: Can't stop ('%s')
+  dev-ipc: Can't allocate OCB structure
+  dev-ipc: Can't allocate dispatch handle
+  dev-ipc: Can't allocate priority list entry
+  dev-ipc: Can't attach device '%s'
+  dev-ipc: Can't attach interrupts
+  dev-ipc: Can't create sort mutex
+  dev-ipc: Can't create trace instance
+  dev-ipc: Can't create transmit mutex
+  dev-ipc: Can't detach device '%s'
+  dev-ipc: Can't disable signal handler %s to get a dump
+  dev-ipc: Can't initialize handler threads
+  dev-ipc: Can't initialize hardware
+  dev-ipc: Can't initialize resource manager
+  dev-ipc: Can't read client data ('%s')
+  dev-ipc: Can't report transmission error ('%s')
+  dev-ipc: Can't report transmission status ('%s')
+  dev-ipc: Can't restart watchdog rx timer
+  dev-ipc: Can't restart watchdog tx timer
+  dev-ipc: Can't send receive pulse ('%s')
+  dev-ipc: Can't set I/O privileges
+  dev-ipc: Can't set signal handler %s
+  dev-ipc: Can't start ack timer
+  dev-ipc: Can't start watchdog rx timer
+  dev-ipc: Can't start watchdog tx timer
+  dev-ipc: Can't stop ack timer
+  dev-ipc: Can't stop watchdog rx timer
+  dev-ipc: Can't stop watchdog tx timer
+  dev-ipc: Close: Can't unblock pending client ('%s')
+  dev-mlb: Can't reply watchdog reason ('%s')
+  dev-mlb: Can't send read error ('%s')
+  dev-mlb: Can't send read reply ('%s')
+  iofunc_devctl_default
+  sscanf
+  trace: could not write slog event
+EEPROM needles in Root: ['RingBreakDiag']
+EEPROM needles in Second: ['MCGW_Disable', 'RingBreakDiag']
+EEPROM needles in ndr: []
+EEPROM needles in dev-ipc: []
+=== Second diag/MCGW strings ===
+  ControlMCGW
+  MCGW_Disable
+  RoutineControlDisableMCGW
+  RoutineControlStopEnableMCGW
+  SendDiagnosisDataToCan
+  StartRoutineDisableMCGW
+  StopRoutineEnableMCGW
+  onControlMCGWERROR
+  onControlMCGWSTATUS
+  requestControlMCGW
+  responseControlMCGW
+  writeByteStreamToIpc
+=== Second 0x816f8e0..0x816f980 ===
+0816f8e0: c5 d6      mov.l	0x816fbf8,r6  ; 'sendMostMessageToTarget'
+0816f8e2: 0b 41      jsr	@r1
+0816f8e4: 09 00      nop
+0816f8e6: 88 28      tst	r8,r8
+0816f8e8: 10 8d      bt.s	0x816f90c
+0816f8ea: d0 3c      cmp/eq	r13,r12
+0816f8ec: b1 d1      mov.l	0x816fbb4,r1  ; =0x807afcc
+0816f8ee: c3 d4      mov.l	0x816fbfc,r4  ; =0x8abd2d4
+0816f8f0: b2 d5      mov.l	0x816fbbc,r5  ; 'project_mostdev_collect_diagnosis_tp_CPDiagnosisTPRouter'
+0816f8f2: c3 d6      mov.l	0x816fc00,r6  ; 'SendDiagnosisDataToCan'
+0816f8f4: 0b 41      jsr	@r1  => CALL 0x807afcc
+0816f8f6: 09 00      nop
+0816f8f8: 88 28      tst	r8,r8
+0816f8fa: 07 8d      bt.s	0x816f90c
+0816f8fc: d0 3c      cmp/eq	r13,r12
+0816f8fe: ad d1      mov.l	0x816fbb4,r1  ; =0x807afcc
+0816f900: c0 d4      mov.l	0x816fc04,r4  ; =0x8abd2c4
+0816f902: ae d5      mov.l	0x816fbbc,r5  ; 'project_mostdev_collect_diagnosis_tp_CPDiagnosisTPRouter'
+0816f904: c0 d6      mov.l	0x816fc08,r6  ; 'writeByteStreamToIpc'
+0816f906: 0b 41      jsr	@r1  => CALL 0x807afcc
+0816f908: 09 00      nop
+0816f90a: d0 3c      cmp/eq	r13,r12
+0816f90c: b3 60      mov	r11,r0
+0816f90e: 29 08      movt	r8
+0816f910: 01 88      cmp/eq	#1,r0
+0816f912: 29 01      movt	r1
+0816f914: 19 28      and	r1,r8
+0816f916: 88 28      tst	r8,r8
+0816f918: 59 8d      bt.s	0x816f9ce
+0816f91a: d0 3c      cmp/eq	r13,r12
+0816f91c: a5 d1      mov.l	0x816fbb4,r1  ; =0x807afcc
+0816f91e: bb d4      mov.l	0x816fc0c,r4  ; =0x8abd2b4
+0816f920: a6 d5      mov.l	0x816fbbc,r5  ; 'project_mostdev_collect_diagnosis_tp_CPDiagnosisTPRouter'
+0816f922: bb d6      mov.l	0x816fc10,r6  ; 'UpdateLogDevMap'
+0816f924: 0b 41      jsr	@r1  => CALL 0x807afcc
+0816f926: 09 00      nop
+0816f928: 88 28      tst	r8,r8
+0816f92a: 4f 8d      bt.s	0x816f9cc
+0816f92c: d0 3c      cmp/eq	r13,r12
+0816f92e: a1 d1      mov.l	0x816fbb4,r1  ; =0x807afcc
+0816f930: b8 d4      mov.l	0x816fc14,r4  ; =0x8abd2a4
+0816f932: a2 d5      mov.l	0x816fbbc,r5  ; 'project_mostdev_collect_diagnosis_tp_CPDiagnosisTPRouter'
+0816f934: b8 d6      mov.l	0x816fc18,r6  ; 'SendMostBroadcast'
+0816f936: 0b 41      jsr	@r1  => CALL 0x807afcc
+0816f938: 09 00      nop
+0816f93a: 88 28      tst	r8,r8
+0816f93c: 46 8d      bt.s	0x816f9cc
+0816f93e: d0 3c      cmp/eq	r13,r12
+0816f940: 9c d1      mov.l	0x816fbb4,r1  ; =0x807afcc
+0816f942: b6 d4      mov.l	0x816fc1c,r4  ; =0x8abd294
+0816f944: 9d d5      mov.l	0x816fbbc,r5  ; 'project_mostdev_collect_diagnosis_tp_CPDiagnosisTPRouter'
+0816f946: b6 d6      mov.l	0x816fc20,r6  ; 'UpdateTesterMap'
+0816f948: 0b 41      jsr	@r1  => CALL 0x807afcc
+0816f94a: 09 00      nop
+0816f94c: 88 28      tst	r8,r8
+0816f94e: 3d 8d      bt.s	0x816f9cc
+0816f950: d0 3c      cmp/eq	r13,r12
+0816f952: 98 d1      mov.l	0x816fbb4,r1  ; =0x807afcc
+0816f954: b3 d4      mov.l	0x816fc24,r4  ; =0x8abd284
+0816f956: 99 d5      mov.l	0x816fbbc,r5  ; 'project_mostdev_collect_diagnosis_tp_CPDiagnosisTPRouter'
+0816f958: b3 d6      mov.l	0x816fc28,r6  ; 'SendDiagnosisData'
+0816f95a: 0b 41      jsr	@r1  => CALL 0x807afcc
+0816f95c: 09 00      nop
+0816f95e: 88 28      tst	r8,r8
+0816f960: 34 8d      bt.s	0x816f9cc
+0816f962: d0 3c      cmp/eq	r13,r12
+0816f964: 93 d1      mov.l	0x816fbb4,r1  ; =0x807afcc
+0816f966: b1 d4      mov.l	0x816fc2c,r4  ; =0x8abd274
+0816f968: 94 d5      mov.l	0x816fbbc,r5  ; 'project_mostdev_collect_diagnosis_tp_CPDiagnosisTPRouter'
+0816f96a: b1 d6      mov.l	0x816fc30,r6  ; 'SendDiagnosisDataToEthernet'
+0816f96c: 0b 41      jsr	@r1  => CALL 0x807afcc
+0816f96e: 09 00      nop
+0816f970: 88 28      tst	r8,r8
+0816f972: 2b 8d      bt.s	0x816f9cc
+0816f974: d0 3c      cmp/eq	r13,r12
+0816f976: 8f d1      mov.l	0x816fbb4,r1  ; =0x807afcc
+0816f978: ae d4      mov.l	0x816fc34,r4  ; =0x8abd264
+0816f97a: 90 d5      mov.l	0x816fbbc,r5  ; 'project_mostdev_collect_diagnosis_tp_CPDiagnosisTPRouter'
+0816f97c: ae d6      mov.l	0x816fc38,r6  ; 'CheckTcpControlWord'
+0816f97e: 0b 41      jsr	@r1  => CALL 0x807afcc
+=== fs0p4.img size=5505024 ===
+  imagefs: x4 first@0x4a8f0 b'pad\x00\x00\xc3\xfd\xffmemory\x00\x00imagefs\x00startup\x00bootram\x00Unable to find boot proc'
+  V850: x1 first@0x49e91c b'&\x028HaL<"T@l89\\?\x05V850 RAM\xeb\x03E2p\x08\xf4"-vsJ\xc2Fa\x0cZ$h\x86!\xddto\\\x1bL\xf1X5X-!\x18HP\x1dQ"f'
+  BOLO: x4 first@0x27ca36 b'ACCU\xad\x05_&\xac\xa9"|\xf4\x03PRBOLO\x7f\x02OOT\x10\x02I<\x01M\x00\x03L\x00"\xcc\xc6\x01\x1f\x1c\x1f\x1eD\x00\x90\x00~8\xf8\x98)\x1d\x079\'\x19/E7MD!P'
+  MCGW: x1 first@0x48543e b"\xd7m/\x11P1m\x00P\x11<\x97\x05ms/MCGW_\xc0\x08]\x07b\x12pR!\xecIh\x11\xb2\tfi\xbd\xe6p*`\x89%4\xa6\x14\x00\x82@\xe3'\xcc\x00#\xe4n\x88\x06\x98\x1e.%"
+dev-adjmanager not at expected path
+=== Root MOST Error / FktID strings ===
+   0x20, errorInfo 0x02
+  CAudioVector::RegisterSource: Source (%s) registration failed, errorCode 0x20, e

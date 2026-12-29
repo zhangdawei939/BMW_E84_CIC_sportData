@@ -311,7 +311,7 @@ void f1_menu_render(e84_menu_t *m, const e84_host_api_t *api, uint32_t *canvas, 
         draw_row(api, canvas, stride_px, y0 + 1 * 34, "Temp Refresh", b, m->cursor == 1, false, accent);
         snprintf(b, sizeof(b), "%u/%u/%u/%u", cfg->safe_margin_left, cfg->safe_margin_right,
                  cfg->safe_margin_top, cfg->safe_margin_bottom);
-        draw_row(api, canvas, stride_px, y0 + 2 * 34, "Safe Area", b, m->cursor == 2, false, accent);
+        draw_row(api, canvas, stride_px, y0 + 2 * 34, "Grid Margins", b, m->cursor == 2, false, accent);
         snprintf(b, sizeof(b), "%u RPM", (unsigned)cfg->rpm_shift_flash);
         draw_row(api, canvas, stride_px, y0 + 3 * 34, "Shift Flash", b, m->cursor == 3, false, accent);
         snprintf(b, sizeof(b), "%u Nm", (unsigned)cfg->torque_max_nm);
@@ -320,7 +320,10 @@ void f1_menu_render(e84_menu_t *m, const e84_host_api_t *api, uint32_t *canvas, 
         api->text_left(canvas, stride_px, E84_MENU_X + 18, y0 + 230, E84_FONT_11B, "Driving Knob: LOCKED (Option B)", E84_HEX(0x64748b));
     } else if (m->page == MENU_BUS_DIAG) {
         bool hyb = (tread && tread->bus_mode == (uint32_t)BUS_MODE_HYBRID_UDS);
-        draw_row(api, canvas, stride_px, y0, "Bus Mode", hyb ? "HYBRID UDS" : "PASSIVE CAN", m->cursor == 0, false, accent);
+        const char *bus_label = (!tread || tread->source_tag == E84_SRC_UNAVAILABLE) ? "UNAVAILABLE" :
+                                (tread->source_tag == E84_SRC_HMI_CACHE) ? "HMI CACHE" :
+                                (hyb ? "HYBRID UDS" : "PASSIVE CAN");
+        draw_row(api, canvas, stride_px, y0, "Bus Mode", bus_label, m->cursor == 0, false, accent);
         draw_row(api, canvas, stride_px, y0 + 30, "Reset G-MAX", "EXEC", m->cursor == 1, false, accent);
         api->fill_rect_a(canvas, stride_px, E84_MENU_X + 12, y0 + 50, E84_MENU_W - 24, 1, E84_HEX(0xffffff), 28u);
         if (tread) {

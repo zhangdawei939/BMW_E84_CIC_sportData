@@ -1,6 +1,7 @@
 CC      := gcc
 CFLAGS  := -std=c99 -O2 -Wall -Wextra -Werror -pthread -Iinclude
 LDFLAGS := -pthread -lm
+DUAL_HEADERS := $(wildcard include/*.h)
 
 CORE_SRCS := \
 	src/f1_config.c \
@@ -84,21 +85,30 @@ build/themes/%.so: themes/theme_%.c include/e84_theme_abi.h include/f1_host_gfx.
 build/bad_plugins/99_wrong_abi.so: tests/bad_abi_plugin.c include/e84_theme_abi.h | build/bad_plugins
 	$(CC) $(CFLAGS) -fPIC -shared $< -o $@ -lm
 
-build/e84_telemetry_d: $(BACKEND_SRCS) src/e84_telemetry_d.c | build
-	$(CC) $(CFLAGS) $(BACKEND_SRCS) src/e84_telemetry_d.c -o $@ $(LDFLAGS)
+build/e84_telemetry_d: $(BACKEND_SRCS) src/e84_telemetry_d.c $(DUAL_HEADERS) | build
+	$(CC) $(CFLAGS) -DE84_ENABLE_SIM $(BACKEND_SRCS) src/e84_telemetry_d.c -o $@ $(LDFLAGS)
 
-build/e84_dash_ui: $(UI_SRCS) src/e84_dash_ui.c | build
-	$(CC) $(CFLAGS) $(UI_SRCS) src/e84_dash_ui.c -o $@ $(LDFLAGS) -ldl
+build/e84_dash_ui: $(UI_SRCS) src/e84_dash_ui.c $(DUAL_HEADERS) | build
+	$(CC) $(CFLAGS) -DE84_ENABLE_SIM $(UI_SRCS) src/e84_dash_ui.c -o $@ $(LDFLAGS) -ldl
 
-build/test_theme_plugins_menu: $(UI_SRCS) tests/test_theme_plugins_menu.c | build
+build/test_theme_plugins_menu: $(UI_SRCS) tests/test_theme_plugins_menu.c $(DUAL_HEADERS) | build
 	$(CC) $(CFLAGS) $(UI_SRCS) tests/test_theme_plugins_menu.c -o $@ $(LDFLAGS) -ldl
+
+build/test_e84_ioc_input: src/e84_ioc_input.c tests/test_e84_ioc_input.c $(DUAL_HEADERS) | build
+	$(CC) $(CFLAGS) src/e84_ioc_input.c tests/test_e84_ioc_input.c -o $@ $(LDFLAGS)
+
+build/test_e84_hmi_cache: src/e84_hmi_cache.c src/f1_config.c tests/test_e84_hmi_cache.c $(DUAL_HEADERS) \
+		../docs/research/e84-passive-telemetry/e84_telemetry_probe_spec.h | build
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
 themes: $(THEME_SOS) build/bad_plugins/99_wrong_abi.so
 
 dual: build/e84_telemetry_d build/e84_dash_ui themes
 
-test-plugins: dual build/test_theme_plugins_menu
+test-plugins: dual build/test_theme_plugins_menu build/test_e84_ioc_input build/test_e84_hmi_cache
 	./build/test_theme_plugins_menu
+	./build/test_e84_ioc_input
+	./build/test_e84_hmi_cache
 
 # Tier 1: Fast 6-Gate Smoke Test (< 2s)
 smoke: build/test_smoke build/cic_host_vm
@@ -172,6 +182,69 @@ rollback-test: build/cic_host_vm
 
 verify-all: smoke ut ut-cov test uat qa-fixes qa-r2 asan tsan rollback-test vm
 	env -u BASH_ENV bash deploy/audit_sh4_elf.sh --allow-host-sim build/cic_host_vm
+
+# The validated QNX GF/layermanager adapter and link libraries live in the local E84 workspace.
+QNX_CC ?= qnx6-sh4-gcc
+QNX_NATIVE_DIR ?=
+CIC_USB_ENCODER ?=
+QNX_FLAGS := -std=c99 -O2 -D_QNX_SOURCE -ml -m4a -matomic-model=hard-llcs -Iinclude
+QNX_LINK := -Wl,--hash-style=sysv
+QNX_GFX_SRC := "$(QNX_NATIVE_DIR)/qnx_backend.c" "$(QNX_NATIVE_DIR)/lmgr.c" "$(QNX_NATIVE_DIR)/pixels.c"
+QNX_GFX_LINK := -L"$(QNX_NATIVE_DIR)" -Wl,-l:libproject_qnxapp_collect_srvlayermanager_client.so -Wl,-l:libgf.so.1 -lm
+
+PROBE_SRC := ../integration/e84-passive-probe
+PROBE_NATIVE_DIR = $(if $(filter /%,$(QNX_NATIVE_DIR)),$(QNX_NATIVE_DIR),instrument/$(QNX_NATIVE_DIR))
+PROBE_QNX_FLAGS := $(filter-out -Iinclude,$(QNX_FLAGS)) -Iinstrument/include
+.PHONY: qnx-passive-probe
+qnx-passive-probe:
+	test -n "$(QNX_NATIVE_DIR)"
+	mkdir -p build/e84-passive-v2
+	cd .. && $(QNX_CC) $(PROBE_QNX_FLAGS) $(QNX_LINK) -Wall -Wextra -Werror integration/e84-passive-probe/e84_probe_run.c -o instrument/build/e84-passive-v2/e84_probe_run
+	cd .. && $(QNX_CC) $(PROBE_QNX_FLAGS) $(QNX_LINK) -Wall -Wextra -Werror integration/e84-passive-probe/e84_ndr_probe.c -o instrument/build/e84-passive-v2/e84_ndr_probe
+	cd .. && $(QNX_CC) $(PROBE_QNX_FLAGS) -I"$(PROBE_NATIVE_DIR)" integration/e84-passive-probe/e84_probe_ui.c \
+		instrument/src/e84_shm_telemetry.c instrument/src/f1_aa_font.c instrument/src/f1_host_gfx.c \
+		"$(PROBE_NATIVE_DIR)/qnx_backend.c" "$(PROBE_NATIVE_DIR)/lmgr.c" "$(PROBE_NATIVE_DIR)/pixels.c" \
+		$(QNX_LINK) -L"$(PROBE_NATIVE_DIR)" -Wl,-l:libproject_qnxapp_collect_srvlayermanager_client.so -Wl,-l:libgf.so.1 -lm \
+		-o instrument/build/e84-passive-v2/e84_probe_ui
+	python3 $(PROBE_SRC)/build_probe_zip.py build/e84-passive-v2 build/E84_PASSIVE_PROBE_V2_VALIDATION.zip
+
+.PHONY: qnx-ioc-capture
+qnx-ioc-capture:
+	mkdir -p build/ioc-capture
+	cd .. && $(QNX_CC) $(QNX_FLAGS) -Wall -Wextra -Werror $(QNX_LINK) integration/e84_ioc_capture.c -o instrument/build/ioc-capture/e84_ioc_capture
+	cp ../integration/e84_ioc_capture.ksh build/ioc-capture/
+	cp ../integration/E84_IOC_CAPTURE.md build/ioc-capture/
+
+.PHONY: qnx-ioc-auto-usb
+qnx-ioc-auto-usb: qnx-ioc-capture
+	test -f "$(CIC_USB_ENCODER)"
+	mkdir -p build/e84-ioc-auto-usb/ioc-capture
+	cp build/ioc-capture/e84_ioc_capture build/e84-ioc-auto-usb/ioc-capture/
+	cp ../integration/E84_IOC_USB_README.md build/e84-ioc-auto-usb/README.md
+	printf '%s\n' 'E84 IOC unattended capture v2' > build/e84-ioc-auto-usb/E84-IOC-AUTO-V2.TAG
+	python3 "$(CIC_USB_ENCODER)" ../integration/e84_ioc_usb_entry.ksh build/e84-ioc-auto-usb/copie_scr.sh
+	cd build/e84-ioc-auto-usb && sha256sum copie_scr.sh E84-IOC-AUTO-V2.TAG README.md ioc-capture/e84_ioc_capture > SHA256SUMS
+	cd build/e84-ioc-auto-usb && python3 -m zipfile -c ../E84_IOC_AUTO_USB.zip copie_scr.sh E84-IOC-AUTO-V2.TAG README.md SHA256SUMS ioc-capture
+
+.PHONY: qnx-prd
+qnx-prd:
+	test -n "$(QNX_NATIVE_DIR)"
+	mkdir -p build/qnx-prd
+	cd .. && $(QNX_CC) $(PROBE_QNX_FLAGS) -Wall -Wextra -Werror instrument/src/f1_config.c \
+		instrument/src/e84_shm_telemetry.c instrument/src/e84_hmi_cache.c instrument/src/e84_telemetry_d.c \
+		$(QNX_LINK) -lm -o instrument/build/qnx-prd/e84_telemetry_d
+	$(QNX_CC) $(QNX_FLAGS) -DE84_QNX_NATIVE -I"$(QNX_NATIVE_DIR)" $(UI_SRCS) src/e84_dash_ui.c src/e84_ioc_input.c \
+		$(QNX_GFX_SRC) $(QNX_LINK) $(QNX_GFX_LINK) -o build/qnx-prd/e84_dash_ui
+
+.PHONY: qnx-usb-validation
+qnx-usb-validation: qnx-prd
+	$(QNX_CC) $(QNX_FLAGS) $(QNX_LINK) src/e84_deploy_lock.c -o build/qnx-prd/e84_deploy_lock
+	$(QNX_CC) $(QNX_FLAGS) -Os -Wall -Wextra -Werror -fPIC -fvisibility=hidden -shared \
+		$(QNX_LINK) -Wl,-soname,E84SportData.so src/e84_sport_data.c -o build/qnx-prd/E84SportData.so
+	$(QNX_CC) $(QNX_FLAGS) -I"$(QNX_NATIVE_DIR)" src/e84_usb_menu.c src/e84_ioc_input.c \
+		src/e84_shm_telemetry.c src/f1_aa_font.c src/f1_host_gfx.c $(QNX_GFX_SRC) \
+		$(QNX_LINK) $(QNX_GFX_LINK) -o build/qnx-prd/e84_usb_menu
+	python3 ../deploy/usb_pack/build_validation_zips.py build
 
 clean:
 	rm -rf build *.gcov

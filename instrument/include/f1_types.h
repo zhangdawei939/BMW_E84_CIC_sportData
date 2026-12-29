@@ -102,7 +102,7 @@ typedef struct {
     gear_mode_t gear_mode;
     uint8_t     gear_num;
     bool        gear_valid;
-    uint64_t    gear_updated_ms;
+    uint64_t    gear_updated_ms; /* monotonic time of the last independent gear sample, not the SHM heartbeat */
 
     /* Slow temps (1-2 Hz passive 0x1D0 + 1 Hz read-only UDS IAT) */
     temp_slot_t coolant;

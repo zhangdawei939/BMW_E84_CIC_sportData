@@ -38,8 +38,8 @@ static void *shm_writer_thread(void *arg) {
         s.coolant.value_c = (int16_t)(80 + (int)(rpm % 30u)); s.coolant.valid = true;
         s.oil.value_c = (int16_t)(90 + (int)(rpm % 30u)); s.oil.valid = true;
         s.iat.value_c = (int16_t)(25 + (int)(rpm % 20u)); s.iat.valid = true;
-        e84_shm_publish(wc->writer, &s, i, BUS_MODE_HYBRID_UDS, i, i, 0u, 0u);
-        wc->writes++;
+        e84_shm_publish(wc->writer, &s, i, BUS_MODE_HYBRID_UDS, i, i, 0u, 0u, 0u);
+        __atomic_add_fetch(&wc->writes, 1u, __ATOMIC_RELAXED);
         if ((i & 63u) == 0u) sched_yield();
         i++;
     }
@@ -56,6 +56,12 @@ static void test_shm_seqlock_and_ctrl(void) {
     CHECK(e84_shm_create_writer(&w, sp, E84_SRC_SIM_DEMO), "create shm writer");
     CHECK(e84_shm_open_reader(&r, sp), "open shm reader PROT_READ");
     CHECK(!r.is_writer, "reader marked non-writer");
+    e84_shm_chan_t second;
+    CHECK(!e84_shm_create_writer(&second, sp, E84_SRC_UNAVAILABLE), "reject competing SHM writer");
+    e84_telemetry_read_t tr = {.seq = 42u, .heartbeat_ms_lo = UINT32_MAX - 10u};
+    CHECK(!e84_shm_read(&r, &tr) && tr.seq == 42u, "read failure preserves previous sample");
+    CHECK(e84_shm_is_fresh(&tr, 5u, 20u), "fresh heartbeat across clock wrap");
+    CHECK(!e84_shm_is_fresh(&tr, 15u, 20u), "reject stale heartbeat across clock wrap");
 
     /* Attempt symlink rejection */
     const char *sym = "/tmp/e84_ut_shm_sym";
@@ -69,7 +75,6 @@ static void test_shm_seqlock_and_ctrl(void) {
     writer_ctx_t wc = { &w, 0, 0 };
     pthread_t tid;
     CHECK(pthread_create(&tid, NULL, shm_writer_thread, &wc) == 0, "start writer thread");
-    e84_telemetry_read_t tr;
     int coherent = 0;
     for (int i = 0; i < 1000000 && (coherent < 200 || __atomic_load_n(&wc.writes, __ATOMIC_RELAXED) < 200u); ++i) {
         if (e84_shm_read(&r, &tr) && tr.seq >= 2u) {
@@ -87,8 +92,18 @@ static void test_shm_seqlock_and_ctrl(void) {
     uint32_t seq_before = r.ptr->seq;
     telemetry_snapshot_t dummy;
     memset(&dummy, 0, sizeof(dummy));
-    e84_shm_publish(&r, &dummy, 999u, 0u, 0u, 0u, 0u, 0u);
+    e84_shm_publish(&r, &dummy, 999u, 0u, 0u, 0u, 0u, 0u, 0u);
     CHECK(r.ptr->seq == seq_before, "reader cannot publish");
+
+    dummy.rpm_valid = true;
+    e84_shm_publish_source(&w, &dummy, 1000u, BUS_MODE_PASSIVE_KCAN, E84_SRC_HMI_CACHE);
+    CHECK(e84_shm_read(&r, &tr) && tr.source_tag == E84_SRC_HMI_CACHE && tr.snap.rpm_valid &&
+          tr.safety_flags == 0u, "cache tag and display snapshot are published together");
+    CHECK(!e84_shm_is_fresh(&tr, 2001u, 1000u), "cache heartbeat expires");
+    dummy.rpm_valid = false;
+    e84_shm_publish_source(&w, &dummy, 2002u, BUS_MODE_PASSIVE_KCAN, E84_SRC_UNAVAILABLE);
+    CHECK(e84_shm_read(&r, &tr) && tr.source_tag == E84_SRC_UNAVAILABLE && !tr.snap.rpm_valid,
+          "cache disconnect invalidates the display snapshot");
 
     /* Control mailbox round-trip */
     CHECK(e84_ctrl_create_owner(&cw, cp), "create ctrl owner");

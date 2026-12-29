@@ -1,0 +1,523 @@
+     pid tid name               prio STATE       Blocked         
+       1   1 procnto              0f READY                       
+       1   2 procnto            255r RECEIVE     1               
+       1   4 procnto             10r REPLY       1               
+       1   5 procnto             10r RUNNING                     
+       1   6 procnto             15r RECEIVE     1               
+       1   7 procnto             11r RECEIVE     1               
+       1   8 procnto             12r RECEIVE     1               
+       1   9 procnto             15r RECEIVE     1               
+       1  10 procnto             10r RECEIVE     1               
+       1  12 procnto             10r RECEIVE     1               
+       1  14 procnto             10r RECEIVE     1               
+       1  16 procnto             10r RECEIVE     1               
+       2   1 c/boot/devc-sersci  24r RECEIVE     1               
+       3   1 usr/bin/slogger     10r RECEIVE     1               
+       4   1 in/srv-starter-QNX  30r RECEIVE     1               
+       4   2 in/srv-starter-QNX  30r CONDVAR     806a434         
+       4   3 in/srv-starter-QNX  30r SIGWAITINFO                 
+       5   1 usr/bin/pci-sh7785  10r RECEIVE     1               
+       5   2 usr/bin/pci-sh7785  21r INTR                        
+       6   1 r/bin/dev-mv2trace  10r RECEIVE     1               
+       6   2 r/bin/dev-mv2trace  10r SIGWAITINFO                 
+       7   1 sbin/devf-generic   10r SIGWAITINFO                 
+       7   2 sbin/devf-generic   10r RECEIVE     1               
+       7   3 sbin/devf-generic   10r RECEIVE     1               
+       7   4 sbin/devf-generic   30r RECEIVE     1               
+       7   5 sbin/devf-generic   10r RECEIVE     1               
+       7   6 sbin/devf-generic   10r RECEIVE     1               
+       8   1 sr/bin/dev-sysregs  10r RECEIVE     1               
+       8   2 sr/bin/dev-sysregs  63r INTR                        
+       8   3 sr/bin/dev-sysregs  10r INTR                        
+       9   1 usr/bin/dev-ipc     18r RECEIVE     4               
+       9   2 usr/bin/dev-ipc     21r RECEIVE     1               
+      10   1 n/devb-eide-hbfpga  10r SIGWAITINFO                 
+      10   2 n/devb-eide-hbfpga  21r RECEIVE     1               
+      10   3 n/devb-eide-hbfpga  21r RECEIVE     4               
+      10   4 n/devb-eide-hbfpga  10r RECEIVE     10              
+      10   5 n/devb-eide-hbfpga  20r RECEIVE     7               
+      10   6 n/devb-eide-hbfpga  10r RECEIVE     7               
+      10   7 n/devb-eide-hbfpga  10r RECEIVE     7               
+      10   8 n/devb-eide-hbfpga  10r RECEIVE     7               
+      10   9 n/devb-eide-hbfpga  10r RECEIVE     7               
+      10  10 n/devb-eide-hbfpga  10r RECEIVE     7               
+      10  11 n/devb-eide-hbfpga  10r RECEIVE     14              
+      10  12 n/devb-eide-hbfpga  10r RECEIVE     17              
+      10  14 n/devb-eide-hbfpga  10r RECEIVE     14              
+      10  15 n/devb-eide-hbfpga  11r RECEIVE     7               
+      10  16 n/devb-eide-hbfpga  10r RECEIVE     7               
+      10  17 n/devb-eide-hbfpga  11r RECEIVE     7               
+      10  23 n/devb-eide-hbfpga  10r RECEIVE     7               
+      11   1 usr/bin/dev-mlb     12r RECEIVE     1               
+      11   2 usr/bin/dev-mlb     21r RECEIVE     17              
+      11   3 usr/bin/dev-mlb     21r RECEIVE     23              
+      12   1 sbin/io-audio       10r SIGWAITINFO                 
+      12   2 sbin/io-audio       50r INTR                        
+      12   3 sbin/io-audio       50r INTR                        
+      12   4 sbin/io-audio       50r INTR                        
+      12   5 sbin/io-audio       50r INTR                        
+      12   6 sbin/io-audio       50r INTR                        
+      12   7 sbin/io-audio       50r INTR                        
+      12   8 sbin/io-audio       50r INTR                        
+      12   9 sbin/io-audio       50r INTR                        
+      12  10 sbin/io-audio       12r RECEIVE     1               
+      12  11 sbin/io-audio       10r RECEIVE     1               
+      12  12 sbin/io-audio       10r RECEIVE     1               
+      13   1 bin/dev-dspipc      11r SIGWAITINFO                 
+      13   2 bin/dev-dspipc      20r RECEIVE     4               
+      13   3 bin/dev-dspipc      20r CONDVAR     805925c         
+      13   4 bin/dev-dspipc      10r CONDVAR     80619d0         
+      13   5 bin/dev-dspipc      30r RECEIVE     6               
+      13   6 bin/dev-dspipc      12r CONDVAR     806051c         
+      13   7 bin/dev-dspipc      12r RECEIVE     6               
+      13   8 bin/dev-dspipc      12r RECEIVE     6               
+      14   1 ect/CicHighAsnRoot  63r SIGWAITINFO                 
+      14   2 ect/CicHighAsnRoot  10r RECEIVE     1               
+      14   3 ect/CicHighAsnRoot  30r RECEIVE     7               
+      14   4 ect/CicHighAsnRoot  10r RECEIVE     4               
+      14   5 ect/CicHighAsnRoot  12r RECEIVE     8               
+      14   6 ect/CicHighAsnRoot  12r SEM         5fd678b0        
+      14   7 ect/CicHighAsnRoot  10r REPLY       6               
+      14   8 ect/CicHighAsnRoot  30r SEM         5fd679d8        
+      14   9 ect/CicHighAsnRoot  30r SEM         5fd67a6c        
+      14  10 ect/CicHighAsnRoot  12r SEM         5fd67b00        
+      14  11 ect/CicHighAsnRoot  12r SEM         5fd67b94        
+      14  12 ect/CicHighAsnRoot  12r SEM         5fd67c28        
+      14  13 ect/CicHighAsnRoot  12r SEM         5fd67cbc        
+      14  14 ect/CicHighAsnRoot  10r SEM         5fd67d50        
+      14  15 ect/CicHighAsnRoot  12r SEM         5fd67de4        
+      14  16 ect/CicHighAsnRoot  12r SEM         5fd67e78        
+      14  17 ect/CicHighAsnRoot  12r SEM         5fd67f0c        
+      14  18 ect/CicHighAsnRoot  10r SEM         5fd67fa0        
+      14  19 ect/CicHighAsnRoot  10r SEM         5fd75034        
+      14  20 ect/CicHighAsnRoot  10r SEM         5fd750c8        
+      14  21 ect/CicHighAsnRoot  10r SEM         5fd7515c        
+      14  22 ect/CicHighAsnRoot  15r SEM         5fd751f0        
+      14  23 ect/CicHighAsnRoot  30r SEM         5fd75284        
+      14  24 ect/CicHighAsnRoot  30r SEM         5fd75318        
+      14  25 ect/CicHighAsnRoot  30r SEM         5fd753ac        
+      14  26 ect/CicHighAsnRoot  30r REPLY       4               
+      14  27 ect/CicHighAsnRoot  30r SIGWAITINFO                 
+      14  28 ect/CicHighAsnRoot  30r RECEIVE     14              
+      14  29 ect/CicHighAsnRoot 255r RECEIVE     17              
+      14  30 ect/CicHighAsnRoot  20r REPLY       13              
+      14  31 ect/CicHighAsnRoot  12r REPLY       13              
+      14  32 ect/CicHighAsnRoot  16r CONDVAR     7858f4c         
+      14  33 ect/CicHighAsnRoot  16r CONDVAR     7817f4c         
+      14  34 ect/CicHighAsnRoot  12r RECEIVE     19              
+      14  35 ect/CicHighAsnRoot  12r REPLY       9               
+      14  36 ect/CicHighAsnRoot  12r CONDVAR     84b0090         
+      14  37 ect/CicHighAsnRoot  10r REPLY       15              
+      14  38 ect/CicHighAsnRoot  10r REPLY       21              
+      14  39 ect/CicHighAsnRoot  30r CONDVAR     76d1f4c         
+      14  40 ect/CicHighAsnRoot  30r CONDVAR     7690f4c         
+      14  41 ect/CicHighAsnRoot  10r CONDVAR     764ff4c         
+      14  42 ect/CicHighAsnRoot  10r SIGWAITINFO                 
+      15   1 bin/vdev-tunnelipc  10r RECEIVE     1               
+      15   2 bin/vdev-tunnelipc  12r CONDVAR     804a0b8         
+      15   3 bin/vdev-tunnelipc  12r CONDVAR     804a100         
+      15   4 bin/vdev-tunnelipc  12r CONDVAR     804a148         
+      15   5 bin/vdev-tunnelipc  12r CONDVAR     804a190         
+      15   6 bin/vdev-tunnelipc  12r CONDVAR     804a1d8         
+      15   7 bin/vdev-tunnelipc  12r CONDVAR     804a220         
+      15   8 bin/vdev-tunnelipc  12r CONDVAR     804a268         
+      15   9 bin/vdev-tunnelipc  12r REPLY       9               
+      15  10 bin/vdev-tunnelipc  10r RECEIVE     1               
+      15  11 bin/vdev-tunnelipc  12r RECEIVE     1               
+      16   2 sr/bin/vdev-eeprom  12r RECEIVE     1               
+      16   3 sr/bin/vdev-eeprom  10r RECEIVE     1               
+      16   4 sr/bin/vdev-eeprom  10r RECEIVE     1               
+      16   5 sr/bin/vdev-eeprom  12r RECEIVE     1               
+      17   1 sbin/io-display     10r SIGWAITINFO                 
+      17   3 sbin/io-display     11r RECEIVE     1               
+      17   4 sbin/io-display     10r RECEIVE     3               
+      17   5 sbin/io-display     10r RECEIVE     1               
+      17   6 sbin/io-display     15r RECEIVE     8               
+      17   7 sbin/io-display     10r RECEIVE     1               
+      18   1 r/bin/layermanager  11r RECEIVE     1               
+      19   1 /bin/dev-videoctrl  12r RECEIVE     1               
+      20   1 usr/bin/memifs2     11r NANOSLEEP                   
+      21   1 /dev-videowatchdog  10r RECEIVE     7               
+      21   2 /dev-videowatchdog  12r RECEIVE     1               
+      21   3 /dev-videowatchdog  12r RECEIVE     4               
+      22   1 n/srv_drivehandler  63r SIGWAITINFO                 
+      22   2 n/srv_drivehandler  10r RECEIVE     1               
+      22   3 n/srv_drivehandler  10r RECEIVE     4               
+      22   4 n/srv_drivehandler  10r REPLY       6               
+      22   5 n/srv_drivehandler  10r SEM         5af9799c        
+      22   6 n/srv_drivehandler  10r SEM         5af97a30        
+      22   7 n/srv_drivehandler  10r SEM         5af97ac4        
+      22   8 n/srv_drivehandler  10r RECEIVE     7               
+      22   9 n/srv_drivehandler  10r CONDVAR     7f7ff38         
+      23   1 usr/bin/ndr         10r RECEIVE     1               
+      23   2 usr/bin/ndr         10r SIGWAITINFO                 
+      23   3 usr/bin/ndr         10r SIGWAITINFO                 
+      23   4 usr/bin/ndr         18r REPLY       16422           
+      23   5 usr/bin/ndr         18r REPLY       9               
+      23   6 usr/bin/ndr         10r NANOSLEEP                   
+      23   7 usr/bin/ndr         10r NANOSLEEP                   
+      23   8 usr/bin/ndr         10r NANOSLEEP                   
+      23   9 usr/bin/ndr         10r SEM         5ae707b0        
+      24   1 sbin/io-net         10r SIGWAITINFO                 
+      24   2 sbin/io-net         11r RECEIVE     5               
+      24   3 sbin/io-net         10r RECEIVE     1               
+      24   4 sbin/io-net         10r RECEIVE     1               
+      24   5 sbin/io-net         10r RECEIVE     1               
+      24   6 sbin/io-net         11r RECEIVE     1               
+      24   7 sbin/io-net         21r RECEIVE     22              
+      24   8 sbin/io-net         10r RECEIVE     35              
+      24   9 sbin/io-net         20r RECEIVE     38              
+      25   1 usr/bin/apnl6       10r NANOSLEEP                   
+      25   2 usr/bin/apnl6       10r SEM         5ab7bdc4        
+      25   3 usr/bin/apnl6       15r REPLY       23              
+      25   4 usr/bin/apnl6       15r REPLY       23              
+      25   5 usr/bin/apnl6       15r REPLY       23              
+      25   6 usr/bin/apnl6       10r REPLY       23              
+      25   7 usr/bin/apnl6       10r REPLY       23              
+      26   1 t/CicHighAsnSecond  30r RECEIVE     1               
+      26   2 t/CicHighAsnSecond  10r RECEIVE     6               
+      26   3 t/CicHighAsnSecond  12r RECEIVE     2               
+      26   4 t/CicHighAsnSecond  12r SEM         5ad8a7d0        
+      26   5 t/CicHighAsnSecond  10r REPLY       6               
+      26   6 t/CicHighAsnSecond  12r SEM         5ad8a8f8        
+      26   7 t/CicHighAsnSecond  10r SEM         5ad8a98c        
+      26   8 t/CicHighAsnSecond  12r SEM         5ad8aa20        
+      26   9 t/CicHighAsnSecond  11r SEM         5ad8aab4        
+      26  10 t/CicHighAsnSecond  11r SEM         5ad8ab48        
+      26  11 t/CicHighAsnSecond  10r SEM         5ad8abdc        
+      26  12 t/CicHighAsnSecond  10r SEM         5ad8ac70        
+      26  13 t/CicHighAsnSecond  10r SEM         5ad8ad04        
+      26  14 t/CicHighAsnSecond  10r SEM         5ad8ad98        
+      26  15 t/CicHighAsnSecond  10r SEM         5ad8ae2c        
+      26  16 t/CicHighAsnSecond  10r SEM         5ad8aec0        
+      26  17 t/CicHighAsnSecond  10r SEM         5ad8af54        
+      26  18 t/CicHighAsnSecond  12r SEM         5ad8afe8        
+      26  19 t/CicHighAsnSecond  10r SEM         5adcf07c        
+      26  20 t/CicHighAsnSecond  10r SEM         5adcf110        
+      26  21 t/CicHighAsnSecond  10r SEM         5adcf1a4        
+      26  22 t/CicHighAsnSecond  10r SEM         5adcf238        
+      26  23 t/CicHighAsnSecond  10r SEM         5adcf2cc        
+      26  24 t/CicHighAsnSecond  10r SEM         5adcf360        
+      26  25 t/CicHighAsnSecond  10r SEM         5adcf3f4        
+      26  26 t/CicHighAsnSecond  10r SEM         5adcf488        
+      26  27 t/CicHighAsnSecond  10r SEM         5adcf51c        
+      26  28 t/CicHighAsnSecond  10r SEM         5adcf5b0        
+      26  29 t/CicHighAsnSecond  12r SEM         5adcf644        
+      26  30 t/CicHighAsnSecond  10r SEM         5adcf6d8        
+      26  31 t/CicHighAsnSecond  10r SEM         5adcf76c        
+      26  32 t/CicHighAsnSecond  10r SEM         5adcf800        
+      26  33 t/CicHighAsnSecond  10r SEM         5adcf894        
+      26  34 t/CicHighAsnSecond  12r SEM         5adcf928        
+      26  35 t/CicHighAsnSecond  10r SEM         5adcf9bc        
+      26  36 t/CicHighAsnSecond  10r SEM         5adcfa50        
+      26  37 t/CicHighAsnSecond  10r SEM         5adcfae4        
+      26  38 t/CicHighAsnSecond  10r SEM         5adcfb78        
+      26  39 t/CicHighAsnSecond  10r SEM         5adcfc0c        
+      26  40 t/CicHighAsnSecond  10r SEM         5adcfca0        
+      26  41 t/CicHighAsnSecond  10r SEM         5adcfd34        
+      26  42 t/CicHighAsnSecond  10r SEM         5adcfdc8        
+      26  43 t/CicHighAsnSecond  10r SEM         5adcfe5c        
+      26  44 t/CicHighAsnSecond  10r SEM         5adcfef0        
+      26  45 t/CicHighAsnSecond  12r SEM         5adcff84        
+      26  46 t/CicHighAsnSecond  12r SEM         5ade6018        
+      26  47 t/CicHighAsnSecond  11r SIGWAITINFO                 
+      26  48 t/CicHighAsnSecond  11r RECEIVE     14              
+      26  49 t/CicHighAsnSecond  10r CONDVAR     7407f48         
+      26  50 t/CicHighAsnSecond  10r CONDVAR     73c6f4c         
+      26  51 t/CicHighAsnSecond   9r CONDVAR     7385f4c         
+      26  52 t/CicHighAsnSecond   9r CONDVAR     7344f4c         
+      26  53 t/CicHighAsnSecond  10r RECEIVE     26              
+      26  54 t/CicHighAsnSecond  10r REPLY       15              
+      26  55 t/CicHighAsnSecond  10r REPLY       22              
+      26  56 t/CicHighAsnSecond  10r CONDVAR     7240f4c         
+      26  57 t/CicHighAsnSecond  10r CONDVAR     71fff4c         
+      26  58 t/CicHighAsnSecond  10r CONDVAR     71bef4c         
+      26  59 t/CicHighAsnSecond  10r SIGWAITINFO                 
+      26  60 t/CicHighAsnSecond  10r CONDVAR     713cf44         
+      26  61 t/CicHighAsnSecond  15r RECEIVE     20              
+      26  62 t/CicHighAsnSecond  10r CONDVAR     70baf4c         
+      26  63 t/CicHighAsnSecond  10r CONDVAR     7079f4c         
+      26  64 t/CicHighAsnSecond  10r RECEIVE     29              
+      26  65 t/CicHighAsnSecond  10r REPLY       13              
+      26  66 t/CicHighAsnSecond  10r REPLY       15              
+      26  67 t/CicHighAsnSecond  10r RECEIVE     32              
+      26  68 t/CicHighAsnSecond  10r REPLY       249907          
+      26  69 t/CicHighAsnSecond  10r CONDVAR     6ef3f4c         
+      26  70 t/CicHighAsnSecond  10r RECEIVE     36              
+      26  71 t/CicHighAsnSecond  10r CONDVAR     6e71f4c         
+      26  72 t/CicHighAsnSecond  10r RECEIVE     39              
+      26  73 t/CicHighAsnSecond  10r CONDVAR     6deff4c         
+      27   1 usr/bin/multicored  11f NANOSLEEP                   
+      27   2 usr/bin/multicored  10r RECEIVE     1               
+      27   3 usr/bin/multicored  11f CONDVAR     807425c         
+      27   4 usr/bin/multicored  10r NANOSLEEP                   
+      27   5 usr/bin/multicored  12f CONDVAR     8074550         
+      29   1 usr/bin/srv-hddmgr  11r SIGWAITINFO                 
+      29   2 usr/bin/srv-hddmgr  11r RECEIVE     1               
+      29   3 usr/bin/srv-hddmgr  11r RECEIVE     1               
+      29   4 usr/bin/srv-hddmgr  11r RECEIVE     1               
+      29   5 usr/bin/srv-hddmgr  11r RECEIVE     1               
+      30   1 bin/dev-dspipc      11r SIGWAITINFO                 
+      30   2 bin/dev-dspipc      20r RECEIVE     4               
+      30   3 bin/dev-dspipc      10r RECEIVE     6               
+      30   4 bin/dev-dspipc      11r RECEIVE     6               
+      30   5 bin/dev-dspipc      30r RECEIVE     6               
+      31   1 usr/sbin/io-fs      10r RECEIVE     1               
+    4124   1 bin/io-media-margi  10r RECEIVE     1               
+    4128   1 sbin/mcd            10r RECEIVE     1               
+    4128   2 sbin/mcd            10r NANOSLEEP                   
+    4128   3 sbin/mcd            10r NANOSLEEP                   
+    4128   4 sbin/mcd            10r NANOSLEEP                   
+    4128   5 sbin/mcd            10r NANOSLEEP                   
+    4128   6 sbin/mcd            10r NANOSLEEP                   
+    4128   7 sbin/mcd            12r SIGWAITINFO                 
+    4128   8 sbin/mcd            12r SIGWAITINFO                 
+    4128   9 sbin/mcd            12r NANOSLEEP                   
+    4128  10 sbin/mcd            12r SIGWAITINFO                 
+    4128  11 sbin/mcd            12r SIGWAITINFO                 
+    4129   1 usr/bin/apnnav      10r SEM         59e9fb30        
+    4129   2 usr/bin/apnnav      11r SEM         569cc1d4        
+    4129   3 usr/bin/apnnav      10r SEM         569cbefc        
+    4129   4 usr/bin/apnnav      10r SEM         569cc228        
+    4129   5 usr/bin/apnnav      15r SEM         569cc19c        
+    4129   6 usr/bin/apnnav      11r SEND        26              
+    4129   7 usr/bin/apnnav      15r REPLY       23              
+    4129   8 usr/bin/apnnav      15r REPLY       23              
+    4129   9 usr/bin/apnnav      10r SEM         569df624        
+    4129  10 usr/bin/apnnav      10r SEM         569cc5fc        
+    4129  11 usr/bin/apnnav      10r SEM         569cc634        
+    4129  12 usr/bin/apnnav      15r REPLY       17              
+    4129  13 usr/bin/apnnav      10r SEM         569cc5e0        
+    4129  14 usr/bin/apnnav      10r SEM         569cbe70        
+    4129  15 usr/bin/apnnav      10r SEM         569cbe8c        
+    4129  16 usr/bin/apnnav      10r SEM         569cbea8        
+    4129  17 usr/bin/apnnav      15r SEM         569cbe00        
+    4129  18 usr/bin/apnnav      15r SEM         569cbe1c        
+    4129  19 usr/bin/apnnav      10r REPLY       1               
+    4129  20 usr/bin/apnnav      10r SEM         569cbec4        
+    4129  21 usr/bin/apnnav      10r SEM         569cbee0        
+    4129  22 usr/bin/apnnav      10r SEM         569cc030        
+    4129  23 usr/bin/apnnav      10r SEM         569cc12c        
+    4129  24 usr/bin/apnnav      10r SEM         569cc378        
+    4129  25 usr/bin/apnnav      15r SEM         569cbf34        
+    4129  26 usr/bin/apnnav      10r SEM         569cbf6c        
+    4129  27 usr/bin/apnnav      10r NANOSLEEP                   
+    4129  28 usr/bin/apnnav      10r SEM         569cc420        
+    4129  29 usr/bin/apnnav      10r SEM         569cc308        
+    4129  30 usr/bin/apnnav      10r SEM         569cbfc0        
+    4129  31 usr/bin/apnnav      10r SEM         569cbfa4        
+    4129  32 usr/bin/apnnav      10r SEM         569cbff8        
+    4129  33 usr/bin/apnnav      10r SEM         569cdcd4        
+    4129  34 usr/bin/apnnav      10r SEM         569cc014        
+    4129  35 usr/bin/apnnav      10r SEM         569cbf88        
+    4129  36 usr/bin/apnnav      10r SEM         569cc394        
+    4129  37 usr/bin/apnnav      10r SEM         569cbf18        
+    4129  38 usr/bin/apnnav      10r SEM         569cc0bc        
+    4129  39 usr/bin/apnnav      10r SEM         569cc04c        
+    4129  40 usr/bin/apnnav      10r SEM         569cc110        
+    4129  41 usr/bin/apnnav      10r SEM         569cc068        
+    4129  42 usr/bin/apnnav      10r SEM         569cc0a0        
+    4129  43 usr/bin/apnnav      10r SEM         54df3154        
+    4129  44 usr/bin/apnnav      10r SEM         54df610c        
+    4129  45 usr/bin/apnnav      10r REPLY       24              
+    4129  46 usr/bin/apnnav     255r RECEIVE     1               
+    4129  47 usr/bin/apnnav      10r SEM         569cc20c        
+    4129  48 usr/bin/apnnav      10r SEM         569cc260        
+    4129  49 usr/bin/apnnav      10r SEM         569cc148        
+    4129  51 usr/bin/apnnav      10r SEM         569cddd4        
+    4129  52 usr/bin/apnnav      10r SEM         569cc164        
+    4129  53 usr/bin/apnnav      10r SEM         569cc3cc        
+    4129  54 usr/bin/apnnav      10r SEM         569cc618        
+    4129  55 usr/bin/apnnav      10r SEM         569cbf50        
+    4129  56 usr/bin/apnnav      10r SEM         569cc0f4        
+    4129  57 usr/bin/apnnav      10r SEM         569cc474        
+    4129  58 usr/bin/apnnav      10r SEM         569cc1f0        
+    4129  59 usr/bin/apnnav      10r SEM         569cc2d0        
+    4129  60 usr/bin/apnnav      10r SEM         569cc43c        
+    4129  61 usr/bin/apnnav      10r SEM         569cdfd4        
+    4129  62 usr/bin/apnnav      10r SEM         569cc35c        
+    4129  63 usr/bin/apnnav      10r SEM         569cdf54        
+    4129  64 usr/bin/apnnav      10r SEM         569cc244        
+    4129  65 usr/bin/apnnav      10r SEM         569cded4        
+    4129  66 usr/bin/apnnav      10r SEM         569cbde4        
+    4129  67 usr/bin/apnnav      10r SEM         569cc1b8        
+    4129  68 usr/bin/apnnav      10r SEM         569cc298        
+    4129  69 usr/bin/apnnav      10r SEM         569cc27c        
+    4129  70 usr/bin/apnnav      10r SEM         569cc2ec        
+    4129  71 usr/bin/apnnav      10r SEM         569cc324        
+    4129  72 usr/bin/apnnav      10r SEM         569cc340        
+    4129  73 usr/bin/apnnav      10r SEM         569cbe38        
+    4129  74 usr/bin/apnnav      10r SEM         569cc3b0        
+    4129  75 usr/bin/apnnav      10r SEM         569cc2b4        
+    4129  76 usr/bin/apnnav      10r SEM         569cc3e8        
+    4129  77 usr/bin/apnnav      10r SEM         569cc404        
+    4129  79 usr/bin/apnnav      10r SEM         569cc6a4        
+    4129  80 usr/bin/apnnav      10r SEM         569cc458        
+    4129  81 usr/bin/apnnav      10r SEM         569cc688        
+    4129  82 usr/bin/apnnav      10r SEM         569cc4ac        
+    4129  83 usr/bin/apnnav      10r SEM         569cc0d8        
+    4129  84 usr/bin/apnnav      10r SEM         569cc490        
+    4129  85 usr/bin/apnnav      10r SEM         569cc4e4        
+    4129  86 usr/bin/apnnav      10r SEM         569cbe54        
+    4129  87 usr/bin/apnnav      10r SEM         569cc66c        
+    4129  88 usr/bin/apnnav      10r SEM         569cc51c        
+    4129  89 usr/bin/apnnav      10r SEM         569cc538        
+    4129  90 usr/bin/apnnav      10r SEM         569ce0d4        
+    4129  91 usr/bin/apnnav      10r SEM         569cc500        
+    4129  92 usr/bin/apnnav      10r SEM         569cc570        
+    4129  93 usr/bin/apnnav      10r SEM         569cc58c        
+    4129  94 usr/bin/apnnav      10r SEM         569cc5a8        
+    4129  95 usr/bin/apnnav      10r SEM         569cc554        
+    4129  96 usr/bin/apnnav      10r SEM         569cbfdc        
+    4129  97 usr/bin/apnnav      10r SEM         569cc5c4        
+    4129  98 usr/bin/apnnav      10r SEM         569cc180        
+    4129  99 usr/bin/apnnav      10r SEM         569cc084        
+    4129 100 usr/bin/apnnav      10r SEM         569cc4c8        
+    4129 101 usr/bin/apnnav      10r SEM         569cc650        
+    4129 102 usr/bin/apnnav      10r REPLY       122930          
+    4130   1 sbin/pipe           10r SIGWAITINFO                 
+    4130   2 sbin/pipe           11r RECEIVE     1               
+    4130   3 sbin/pipe           10r RECEIVE     1               
+    4130   4 sbin/pipe           11r RECEIVE     1               
+    4130   5 sbin/pipe           11r RECEIVE     1               
+   16420   1 sbin/srv-dvdplayer  10r NANOSLEEP                   
+   16420   2 sbin/srv-dvdplayer  10r SEM         51891828        
+   16420   3 sbin/srv-dvdplayer  10r SEM         51893fa8        
+   16420   4 sbin/srv-dvdplayer  10r RECEIVE     1               
+   16420   5 sbin/srv-dvdplayer  10r CONDVAR     83e33a8         
+   16421   1 mi/otf/BMWOTFagent  11r RECEIVE     1               
+   16421   2 mi/otf/BMWOTFagent  10r SEM         54b6a0d8        
+   16421   3 mi/otf/BMWOTFagent  10r REPLY       24              
+   16421   4 mi/otf/BMWOTFagent  10r NANOSLEEP                   
+   16421   5 mi/otf/BMWOTFagent  11r RECEIVE     1               
+   16421   6 mi/otf/BMWOTFagent  10r RECEIVE     1               
+   16421   7 mi/otf/BMWOTFagent  11r RECEIVE     1               
+   16421   8 mi/otf/BMWOTFagent  11r SEM         54b6a2a0        
+   16422   1 r/bin/vdev-flexgps  10r RECEIVE     1               
+   16422   2 r/bin/vdev-flexgps  10r NANOSLEEP                   
+   16422   3 r/bin/vdev-flexgps  10r REPLY       2               
+   16422   4 r/bin/vdev-flexgps  18r NANOSLEEP                   
+   16422   5 r/bin/vdev-flexgps  18r RECEIVE     1               
+   20519   1 usr/bin/dumper      10r RECEIVE     1               
+   32809   1 bin/gracenote_srvr  10r RECEIVE     1               
+   32810   1 sr/Hmi/bin/HmiMain  10r NANOSLEEP                   
+   32810   2 sr/Hmi/bin/HmiMain  11r REPLY       16421           
+   32810   3 sr/Hmi/bin/HmiMain  11r SEM         5419e618        
+   32810   4 sr/Hmi/bin/HmiMain  11r CONDVAR     94c598c         
+   32810   5 sr/Hmi/bin/HmiMain  12r CONDVAR     94c5b54         
+   32810   6 sr/Hmi/bin/HmiMain  11r CONDVAR     949baa8         
+   32810   7 sr/Hmi/bin/HmiMain  12r CONDVAR     949bc70         
+   32810   8 sr/Hmi/bin/HmiMain  11r SEND        26              
+   32810   9 sr/Hmi/bin/HmiMain   9r SEM         541b606c        
+   32810  10 sr/Hmi/bin/HmiMain  11r CONDVAR     930bd64         
+   32810  11 sr/Hmi/bin/HmiMain  11r CONDVAR     930bdbc         
+   32810  12 sr/Hmi/bin/HmiMain  11r CONDVAR     930be6c         
+   32810  13 sr/Hmi/bin/HmiMain  11r CONDVAR     930bec4         
+   32810  14 sr/Hmi/bin/HmiMain  11r CONDVAR     7832a228        
+   32810  15 sr/Hmi/bin/HmiMain  11r NANOSLEEP                   
+   32810  16 sr/Hmi/bin/HmiMain  10r REPLY       24              
+   32810  17 sr/Hmi/bin/HmiMain  11r NANOSLEEP                   
+   36909   1 sbin/mqueue         10r RECEIVE     1               
+   41004   1 usr/bin/VssServer   10r REPLY       36909           
+   49198   1 in/srv-mmelauncher  10r RECEIVE     1               
+   65571   1 usr/sbin/qdb        10r SIGWAITINFO                 
+   65571   2 usr/sbin/qdb        10r RECEIVE     1               
+   65571   3 usr/sbin/qdb        30r RECEIVE     1               
+   65571   4 usr/sbin/qdb        10r RECEIVE     1               
+   65571   5 usr/sbin/qdb        10r RECEIVE     1               
+   65571   6 usr/sbin/qdb        10r RECEIVE     1               
+   65571   7 usr/sbin/qdb        10r RECEIVE     1               
+   65571   8 usr/sbin/qdb         9r READY                       
+   65571   9 usr/sbin/qdb        10r RECEIVE     1               
+   65571  10 usr/sbin/qdb        10r RECEIVE     1               
+   65571  11 usr/sbin/qdb        10r RECEIVE     1               
+   65571  12 usr/sbin/qdb        10r RECEIVE     1               
+   65571  13 usr/sbin/qdb        10r RECEIVE     1               
+   98344     (Zombie)                                            
+  122927   1 usr/sbin/mme        10r RECEIVE     4               
+  122927   2 usr/sbin/mme         6r RECEIVE     1               
+  122927   3 usr/sbin/mme        10r CONDVAR     81731a8         
+  122927   4 usr/sbin/mme        10r CONDVAR     81731a8         
+  122927   5 usr/sbin/mme        10r CONDVAR     81730c8         
+  122927   6 usr/sbin/mme        10r RECEIVE     5               
+  122927   7 usr/sbin/mme        10r RECEIVE     10              
+  122927   8 usr/sbin/mme        10r RECEIVE     15              
+  122927   9 usr/sbin/mme        10r CONDVAR     8172f30         
+  122927  10 usr/sbin/mme        10r CONDVAR     8173248         
+  122927  11 usr/sbin/mme        10r CONDVAR     8177408         
+  122927  12 usr/sbin/mme        10r RECEIVE     4               
+  122927  13 usr/sbin/mme        10r RECEIVE     4               
+  122927  14 usr/sbin/mme        10r RECEIVE     4               
+  122927  15 usr/sbin/mme        10r RECEIVE     4               
+  122927  16 usr/sbin/mme        10r RECEIVE     21              
+  122927  17 usr/sbin/mme         9r REPLY       65571           
+  122929   1 bin/login           10r REPLY       2               
+  122930   1 sbin/io-usb         10r SIGWAITINFO                 
+  122930   2 sbin/io-usb         21r RECEIVE     4               
+  122930   3 sbin/io-usb         21r RECEIVE     7               
+  122930   4 sbin/io-usb         21r RECEIVE     10              
+  122930   5 sbin/io-usb         21r RECEIVE     1               
+  122930   6 sbin/io-usb         21r RECEIVE     13              
+  122930   7 sbin/io-usb         10r NANOSLEEP                   
+  122930   8 sbin/io-usb         21r RECEIVE     13              
+  122930   9 sbin/io-usb         21r RECEIVE     13              
+  184368   1 n/vdev-medialaunch  10r RECEIVE     1               
+  184368   2 n/vdev-medialaunch  10r CONDVAR     8058850         
+  184368   3 n/vdev-medialaunch  10r REPLY       122930          
+  188471   1 usr/bin/mme-update  10r SIGWAITINFO                 
+  188471   2 usr/bin/mme-update  10r RECEIVE     1               
+  188472   1 rsocket_callscript   9r SIGWAITINFO                 
+  188473   1 roc_scriptlauncher  10r SIGWAITINFO                 
+  196667   1 sbin/devc-pty       10r RECEIVE     1               
+  221237   1 usr/bin/inetd       10r SIGWAITINFO                 
+  249907   1 usr/bin/scp         10r SEM         51b9b1e0        
+  249907   2 usr/bin/scp         10r SEM         51b9b510        
+  249907   3 usr/bin/scp         10r SEM         51b9b948        
+  249907   4 usr/bin/scp         23f NANOSLEEP                   
+  249907   5 usr/bin/scp         10r SEM         51b9b978        
+  249907   6 usr/bin/scp         10r REPLY       24              
+  249907   7 usr/bin/scp         10r SEM         51b9b6a8        
+  249907   8 usr/bin/scp         10r SEM         51b9bc30        
+  249907   9 usr/bin/scp         10r SEM         521a0378        
+  249907  10 usr/bin/scp         10r SEM         521a05e8        
+  249907  11 usr/bin/scp         10r SEM         521a00f0        
+  249907  12 usr/bin/scp         10r SEM         521a08b8        
+  249907  13 usr/bin/scp         23f SEM         521a3060        
+  249907  14 usr/bin/scp         10r SEM         521a0d38        
+  249907  15 usr/bin/scp         10r SEM         521a3720        
+  249907  16 usr/bin/scp         10r SEM         521a3750        
+  249907  17 usr/bin/scp         10r SEM         521a3dc8        
+  249907  18 usr/bin/scp         10r SEM         521a3180        
+  249907  19 usr/bin/scp         23f SEM         521a6558        
+  249907  20 usr/bin/scp         23f SEM         521a6948        
+  249907  21 usr/bin/scp         23s SEM         521a6bb8        
+  249907  22 usr/bin/scp         23f SEM         52290e88        
+  249907  23 usr/bin/scp         23f SEM         52290f30        
+  249907  24 usr/bin/scp         23s SEM         522950a8        
+  249907  25 usr/bin/scp         23f SEM         52295bd0        
+  249907  26 usr/bin/scp         10r SEM         521a61c8        
+  249907  27 usr/bin/scp         23f SEM         538e13d8        
+  249907  28 usr/bin/scp         10r SEM         538e1288        
+  249907  29 usr/bin/scp         23f SEM         538e1ac8        
+  249907  30 usr/bin/scp         23f SEM         538e1c18        
+  249907  31 usr/bin/scp         10r SEM         538e1918        
+  249907  32 usr/bin/scp         10r RECEIVE     1               
+  249907  33 usr/bin/scp          8r SEM         538e30c0        
+  249907  34 usr/bin/scp         10r SEM         538e1e58        
+  262196   1 ug/cicfw/cicfw-app  10r SIGWAITINFO                 
+  262196   2 ug/cicfw/cicfw-app  10r CONDVAR     80e3190         
+  262198   1 ug/cicfw/cicfw-app  10r NANOSLEEP                   
+  262202   1 bug/cicfw/cfwdiagd  10r SIGWAITINFO                 
+  262202   2 bug/cicfw/cfwdiagd  10r CONDVAR     804511c         
+  262202   3 bug/cicfw/cfwdiagd  10r SIGWAITINFO                 
+  274475   1 sbin/devb-umass     10r SIGWAITINFO                 
+  274475   2 sbin/devb-umass     21r REPLY       122930          
+  274475   3 sbin/devb-umass     21r RECEIVE     1               
+  274475   4 sbin/devb-umass     10r RECEIVE     7               
+  274475   5 sbin/devb-umass     10r RECEIVE     4               
+  274475   6 sbin/devb-umass     21r RECEIVE     4               
+  274475   7 sbin/devb-umass     10r RECEIVE     4               
+  274475   8 sbin/devb-umass     21r RECEIVE     4               
+  274475   9 sbin/devb-umass     21r RECEIVE     4               
+  274492   1 bin/ksh             10r SIGSUSPEND                  
+  348221   1 usr/bin/pidin       10r REPLY       1               

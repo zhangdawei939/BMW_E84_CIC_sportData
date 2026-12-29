@@ -1,0 +1,469 @@
+=== hmi_8d69424 ===
+08d69424: 86 2f      mov.l	r8,@-r15
+08d69426: 96 2f      mov.l	r9,@-r15
+08d69428: a6 2f      mov.l	r10,@-r15
+08d6942a: b6 2f      mov.l	r11,@-r15
+08d6942c: c6 2f      mov.l	r12,@-r15
+08d6942e: d6 2f      mov.l	r13,@-r15
+08d69430: e6 2f      mov.l	r14,@-r15
+08d69432: 22 4f      sts.l	pr,@-r15
+08d69434: 5e c7      mova	0x8d695b0,r0
+08d69436: 5e dc      mov.l	0x8d695b0,r12  ; =0x509bb4
+08d69438: 0c 3c      add	r0,r12
+08d6943a: b8 7f      add	#-72,r15
+08d6943c: f3 6e      mov	r15,r14
+08d6943e: 4e 1e      mov.l	r4,@(56,r14)
+08d69440: 53 6b      mov	r5,r11
+08d69442: 63 69      mov	r6,r9
+08d69444: 73 6a      mov	r7,r10
+08d69446: 40 e0      mov	#64,r0
+08d69448: ec 30      add	r14,r0
+08d6944a: 0b 58      mov.l	@(44,r0),r8
+08d6944c: 0c 5d      mov.l	@(48,r0),r13
+08d6944e: e3 61      mov	r14,r1
+08d69450: 74 71      add	#116,r1
+08d69452: 11 61      mov.w	@r1,r1
+08d69454: 1d 61      extu.w	r1,r1
+08d69456: 1f 1e      mov.l	r1,@(60,r14)
+08d69458: e3 64      mov	r14,r4
+08d6945a: 56 d0      mov.l	0x8d695b4,r0  ; =0xbf08
+08d6945c: 56 d1      mov.l	0x8d695b8,r1  ; =0xff48afb6
+08d6945e: 03 01      bsrf	r1  => CALL _ZN15OTF_CppScopeUseC1EPK17tagOTF_ScopeEntry
+08d69460: ce 05      mov.l	@(r0,r12),r5
+08d69462: e3 64      mov	r14,r4
+08d69464: 04 74      add	#4,r4
+08d69466: 9c 91      mov.w	0x8d695a2,r1  ; =328 (0x148)
+08d69468: ee 55      mov.l	@(56,r14),r5
+08d6946a: 1c 35      add	r1,r5
+08d6946c: 53 d2      mov.l	0x8d695bc,r2  ; =0xff788a7e
+08d6946e: 03 02      bsrf	r2  => CALL 0x84f1ef0
+08d69470: 01 e6      mov	#1,r6
+08d69472: ff e1      mov	#-1,r1
+08d69474: 40 e0      mov	#64,r0
+08d69476: b8 2b      tst	r11,r11
+08d69478: 03 8d      bt.s	0x8d69482
+08d6947a: 16 0e      mov.l	r1,@(r0,r14)
+08d6947c: 98 29      tst	r9,r9
+08d6947e: 0b 8f      bf.s	0x8d69498
+08d69480: b8 2b      tst	r11,r11
+08d69482: 4f d1      mov.l	0x8d695c0,r1  ; =0xffec3794
+08d69484: c3 64      mov	r12,r4
+08d69486: 1c 34      add	r1,r4
+08d69488: 4e d1      mov.l	0x8d695c4,r1  ; =0xffec37a8
+08d6948a: c3 65      mov	r12,r5
+08d6948c: 1c 35      add	r1,r5
+08d6948e: 89 96      mov.w	0x8d695a4,r6  ; =171 (0xab)
+08d69490: 4d d2      mov.l	0x8d695c8,r2  ; =0x184be
+08d69492: 03 02      bsrf	r2  => CALL 0x8d81954
+08d69494: 00 e7      mov	#0,r7
+08d69496: b8 2b      tst	r11,r11
+08d69498: 6f 8d      bt.s	0x8d6957a
+08d6949a: 98 29      tst	r9,r9
+08d6949c: 6e 8d      bt.s	0x8d6957c
+08d6949e: e3 64      mov	r14,r4
+08d694a0: 09 e1      mov	#9,r1
+08d694a2: 16 38      cmp/hi	r1,r8
+08d694a4: 0b 8d      bt.s	0x8d694be
+08d694a6: d8 2d      tst	r13,r13
+08d694a8: 48 d1      mov.l	0x8d695cc,r1  ; =0xffec37b8
+08d694aa: c3 64      mov	r12,r4
+08d694ac: 1c 34      add	r1,r4
+08d694ae: 45 d1      mov.l	0x8d695c4,r1  ; =0xffec37a8
+08d694b0: c3 65      mov	r12,r5
+08d694b2: 1c 35      add	r1,r5
+08d694b4: 77 96      mov.w	0x8d695a6,r6  ; =175 (0xaf)
+08d694b6: 46 d0      mov.l	0x8d695d0,r0  ; =0x18498
+08d694b8: 03 00      bsrf	r0  => CALL 0x8d81954
+08d694ba: 00 e7      mov	#0,r7
+08d694bc: d8 2d      tst	r13,r13
+08d694be: 0f 8d      bt.s	0x8d694e0
+=== hmi_8d69600 ===
+08d69600: 86 2f      mov.l	r8,@-r15
+08d69602: 96 2f      mov.l	r9,@-r15
+08d69604: a6 2f      mov.l	r10,@-r15
+08d69606: b6 2f      mov.l	r11,@-r15
+08d69608: c6 2f      mov.l	r12,@-r15
+08d6960a: d6 2f      mov.l	r13,@-r15
+08d6960c: e6 2f      mov.l	r14,@-r15
+08d6960e: 22 4f      sts.l	pr,@-r15
+08d69610: 44 c7      mova	0x8d69724,r0
+08d69612: 44 dc      mov.l	0x8d69724,r12  ; =0x509a40
+08d69614: 0c 3c      add	r0,r12
+08d69616: f0 7f      add	#-16,r15
+08d69618: f3 6e      mov	r15,r14
+08d6961a: 43 6a      mov	r4,r10
+08d6961c: 53 6b      mov	r5,r11
+08d6961e: 63 68      mov	r6,r8
+08d69620: ec 5d      mov.l	@(48,r14),r13
+08d69622: e3 64      mov	r14,r4
+08d69624: 40 d0      mov.l	0x8d69728,r0  ; =0x13158
+08d69626: 41 d1      mov.l	0x8d6972c,r1  ; =0xff48adec
+08d69628: 03 01      bsrf	r1  => CALL _ZN15OTF_CppScopeUseC1EPK17tagOTF_ScopeEntry
+08d6962a: ce 05      mov.l	@(r0,r12),r5
+08d6962c: e3 64      mov	r14,r4
+08d6962e: 04 74      add	#4,r4
+08d69630: 73 91      mov.w	0x8d6971a,r1  ; =328 (0x148)
+08d69632: a3 65      mov	r10,r5
+08d69634: 1c 35      add	r1,r5
+08d69636: 3e d2      mov.l	0x8d69730,r2  ; =0xff7888b4
+08d69638: 03 02      bsrf	r2  => CALL 0x84f1ef0
+08d6963a: 01 e6      mov	#1,r6
+08d6963c: 00 e1      mov	#0,r1
+08d6963e: b8 2b      tst	r11,r11
+08d69640: 03 8d      bt.s	0x8d6964a
+08d69642: 13 1e      mov.l	r1,@(12,r14)
+08d69644: 88 28      tst	r8,r8
+08d69646: 0b 8f      bf.s	0x8d69660
+08d69648: b8 2b      tst	r11,r11
+08d6964a: 3a d1      mov.l	0x8d69734,r1  ; =0xffec3794
+08d6964c: c3 64      mov	r12,r4
+08d6964e: 1c 34      add	r1,r4
+08d69650: 39 d1      mov.l	0x8d69738,r1  ; =0xffec37a8
+08d69652: c3 65      mov	r12,r5
+08d69654: 1c 35      add	r1,r5
+08d69656: 61 96      mov.w	0x8d6971c,r6  ; =227 (0xe3)
+08d69658: 38 d2      mov.l	0x8d6973c,r2  ; =0x182f6
+08d6965a: 03 02      bsrf	r2  => CALL 0x8d81954
+08d6965c: 00 e7      mov	#0,r7
+08d6965e: b8 2b      tst	r11,r11
+08d69660: 48 8d      bt.s	0x8d696f4
+08d69662: 88 28      tst	r8,r8
+08d69664: 47 8d      bt.s	0x8d696f6
+08d69666: e3 64      mov	r14,r4
+08d69668: d2 60      mov.l	@r13,r0
+08d6966a: ff 88      cmp/eq	#-1,r0
+08d6966c: 57 9b      mov.w	0x8d6971e,r11  ; =312 (0x138)
+08d6966e: 3b 8f      bf.s	0x8d696e8
+08d69670: 00 e8      mov	#0,r8
+08d69672: 40 a0      bra	0x8d696f6
+08d69674: 09 00      nop
+08d69676: a3 64      mov	r10,r4
+08d69678: bc 34      add	r11,r4
+08d6967a: 31 d1      mov.l	0x8d69740,r1  ; =0xd6c
+08d6967c: 03 01      bsrf	r1  => CALL 0x8d6a3ec
+08d6967e: 83 65      mov	r8,r5
+08d69680: 04 52      mov.l	@(16,r0),r2
+08d69682: d2 61      mov.l	@r13,r1
+08d69684: 10 32      cmp/eq	r1,r2
+08d69686: 2e 8f      bf.s	0x8d696e6
+08d69688: 03 69      mov	r0,r9
+08d6968a: 0a 51      mov.l	@(40,r0),r1
+08d6968c: ed 52      mov.l	@(52,r14),r2
+08d6968e: 20 31      cmp/eq	r2,r1
+08d69690: 0e 8d      bt.s	0x8d696b0
+08d69692: c3 64      mov	r12,r4
+08d69694: 2b d1      mov.l	0x8d69744,r1  ; =0xffec3810
+08d69696: 1c 34      add	r1,r4
+08d69698: 27 d1      mov.l	0x8d69738,r1  ; =0xffec37a8
+08d6969a: c3 65      mov	r12,r5
+08d6969c: 1c 35      add	r1,r5
+08d6969e: 3f 96      mov.w	0x8d69720,r6  ; =237 (0xed)
+=== hmi_8e26000 ===
+08e26000: c6 2f      mov.l	r12,@-r15
+08e26002: e6 2f      mov.l	r14,@-r15
+08e26004: 22 4f      sts.l	pr,@-r15
+08e26006: 08 c7      mova	0x8e26028,r0
+08e26008: 07 dc      mov.l	0x8e26028,r12	! 44d13c  ; =0x44d13c
+08e2600a: 0c 3c      add	r0,r12
+08e2600c: f3 6e      mov	r15,r14
+08e2600e: 53 61      mov	r5,r1
+08e26010: f8 7f      add	#-8,r15
+08e26012: 62 2f      mov.l	r6,@r15
+08e26014: 13 66      mov	r1,r6
+08e26016: 05 d1      mov.l	0x8e2602c,r1	! fff54938  ; =0xfff54938
+08e26018: 03 01      bsrf	r1  => CALL 0x8d7a954
+08e2601a: 71 1f      mov.l	r7,@(4,r15)
+08e2601c: e3 6f      mov	r14,r15
+08e2601e: 26 4f      lds.l	@r15+,pr
+08e26020: f6 6e      mov.l	@r15+,r14
+08e26022: 0b 00      rts
+08e26024: f6 6c      mov.l	@r15+,r12
+08e26026: 09 00      nop
+08e26028: 3c d1      mov.l	0x8e2611c,r1  ; =0xfff0077a
+08e2602a: 44 00      mov.b	r4,@(r0,r0)
+08e2602c: 38 49      .word 0x4938
+08e2602e: f5 ff      fcmp/gt	fr15,fr15
+08e26030: c6 2f      mov.l	r12,@-r15
+08e26032: e6 2f      mov.l	r14,@-r15
+08e26034: 22 4f      sts.l	pr,@-r15
+08e26036: 08 c7      mova	0x8e26058,r0
+08e26038: 07 dc      mov.l	0x8e26058,r12	! 44d10c  ; =0x44d10c
+08e2603a: 0c 3c      add	r0,r12
+08e2603c: f3 6e      mov	r15,r14
+08e2603e: 53 61      mov	r5,r1
+08e26040: f8 7f      add	#-8,r15
+08e26042: 62 2f      mov.l	r6,@r15
+08e26044: 71 1f      mov.l	r7,@(4,r15)
+08e26046: 13 66      mov	r1,r6
+08e26048: 04 d1      mov.l	0x8e2605c,r1	! fff0083a  ; =0xfff0083a
+08e2604a: 03 01      bsrf	r1  => CALL 0x8d26888
+08e2604c: 50 74      add	#80,r4
+08e2604e: e3 6f      mov	r14,r15
+08e26050: 26 4f      lds.l	@r15+,pr
+08e26052: f6 6e      mov.l	@r15+,r14
+08e26054: 0b 00      rts
+08e26056: f6 6c      mov.l	@r15+,r12
+08e26058: 0c d1      mov.l	0x8e2608c,r1  ; =0xfff548d8
+08e2605a: 44 00      mov.b	r4,@(r0,r0)
+08e2605c: 3a 08      stc	sgr,r8
+08e2605e: f0 ff      fadd	fr15,fr15
+=== Root 0x838498c callers (CHBIpcProtocol::transmitTelegram) ===
+  caller @ 0x83850f6:
+083850d6: e3 64      mov	r14,r4
+083850d8: da a0      bra	0x8385290
+083850da: 09 00      nop
+083850dc: 5f d9      mov.l	0x838525c,r9  ; =0x8384fb8
+083850de: a3 64      mov	r10,r4
+083850e0: 0b 49      jsr	@r9  => CALL 0x8384fb8
+083850e2: 02 e5      mov	#2,r5
+083850e4: ac 93      mov.w	0x8385240,r3  ; =252 (0xfc)
+083850e6: 08 20      tst	r0,r0
+083850e8: ec 33      add	r14,r3
+083850ea: 19 8f      bf.s	0x8385120
+083850ec: 02 13      mov.l	r0,@(8,r3)
+083850ee: 02 e1      mov	#2,r1
+083850f0: 16 3b      cmp/hi	r1,r11
+083850f2: 0e 8f      bf.s	0x8385112
+083850f4: a3 64      mov	r10,r4
+083850f6: 5a d1      mov.l	0x8385260,r1  ; =0x838498c
+083850f8: b3 66      mov	r11,r6
+083850fa: 33 57      mov.l	@(12,r3),r7
+083850fc: e3 65      mov	r14,r5
+083850fe: 0b 41      jsr	@r1  => CALL 0x838498c
+08385100: 04 75      add	#4,r5
+08385102: a6 51      mov.l	@(24,r10),r1
+08385104: 00 e3      mov	#0,r3
+08385106: 9a 90      mov.w	0x838523e,r0  ; =264 (0x108)
+08385108: 02 eb      mov	#2,r11
+0838510a: fe 71      add	#-2,r1
+0838510c: 36 0e      mov.l	r3,@(r0,r14)
+0838510e: 1c 68      extu.b	r1,r8
+08385110: a3 64      mov	r10,r4
+08385112: 0b 49      jsr	@r9  => CALL 0x8384fb8
+08385114: 00 e5      mov	#0,r5
+  caller @ 0x8385170:
+08385150: 04 e1      mov	#4,r1
+08385152: ec 31      add	r14,r1
+08385154: 84 01      mov.b	r8,@(r0,r1)
+08385156: 13 64      mov	r1,r4
+08385158: 42 d0      mov.l	0x8385264,r0  ; =memcpy
+0838515a: bc 34      add	r11,r4
+0838515c: c3 65      mov	r12,r5
+0838515e: 83 66      mov	r8,r6
+08385160: 0b 40      jsr	@r0  => CALL memcpy
+08385162: 8c 3b      add	r8,r11
+08385164: 6b 90      mov.w	0x838523e,r0  ; =264 (0x108)
+08385166: 93 61      mov	r9,r1
+08385168: 88 31      sub	r8,r1
+0838516a: a3 64      mov	r10,r4
+0838516c: 1d 69      extu.w	r1,r9
+0838516e: ee 03      mov.l	@(r0,r14),r3
+08385170: 3b d1      mov.l	0x8385260,r1  ; =0x838498c
+08385172: bc 66      extu.b	r11,r6
+08385174: 80 73      add	#-128,r3
+08385176: e3 65      mov	r14,r5
+08385178: 3c 67      extu.b	r3,r7
+0838517a: 02 eb      mov	#2,r11
+0838517c: 0b 41      jsr	@r1  => CALL 0x838498c
+0838517e: 04 75      add	#4,r5
+08385180: 5e 92      mov.w	0x8385240,r2  ; =252 (0xfc)
+08385182: 00 e3      mov	#0,r3
+08385184: 98 29      tst	r9,r9
+08385186: 8c 3c      add	r8,r12
+08385188: ec 32      add	r14,r2
+0838518a: 33 12      mov.l	r3,@(12,r2)
+0838518c: a6 51      mov.l	@(24,r10),r1
+0838518e: fe 71      add	#-2,r1
+  caller @ 0x838526c:
+0838524c: 60 47      .word 0x4760
+0838524e: 38 08      .word 0x0838
+08385250: b0 e0      mov	#-80,r0
+08385252: 06 08      mov.l	r0,@(r0,r8)
+08385254: 70 0e      .word 0x0e70
+08385256: 49 08      .word 0x0849
+08385258: f4 db      mov.l	0x838562c,r11  ; =0x4f222189
+0838525a: 06 08      mov.l	r0,@(r0,r8)
+0838525c: b8 4f      .word 0x4fb8
+0838525e: 38 08      .word 0x0838
+08385260: 8c 49      shad	r8,r9
+08385262: 38 08      .word 0x0838
+08385264: 78 63      swap.b	r7,r3
+08385266: 04 08      mov.b	r0,@(r0,r8)
+08385268: 28 50      mov.l	@(32,r2),r0
+0838526a: 38 08      .word 0x0838
+0838526c: 10 d1      mov.l	0x83852b0,r1  ; =0x838498c
+0838526e: 1c 90      mov.w	0x83852aa,r0  ; =264 (0x108)
+08385270: a3 64      mov	r10,r4
+08385272: e3 65      mov	r14,r5
+08385274: 04 75      add	#4,r5
+08385276: ee 07      mov.l	@(r0,r14),r7
+08385278: 0b 41      jsr	@r1  => CALL 0x838498c
+0838527a: 02 eb      mov	#2,r11
+0838527c: a6 51      mov.l	@(24,r10),r1
+0838527e: 00 e3      mov	#0,r3
+08385280: 13 90      mov.w	0x83852aa,r0  ; =264 (0x108)
+08385282: fe 71      add	#-2,r1
+08385284: 36 0e      mov.l	r3,@(r0,r14)
+08385286: 29 af      bra	0x83850dc
+08385288: 1c 68      extu.b	r1,r8
+0838528a: 0a d1      mov.l	0x83852b4,r1  ; =0x806dbf4
+=== ndr 0x8046000..0x8046080 (/dev/ndr/name xref @ 0x8045e68) ===
+08045e40: 14 d2      mov.l	0x8045e94,r2	! 8047cac  ; =0x8047cac
+08045e42: 1f 94      mov.w	0x8045e84,r4	! 578  ; =1400 (0x578)
+08045e44: 15 da      mov.l	0x8045e9c,r10	! 8047c38  ; =0x8047c38
+08045e46: 0b 42      jsr	@r2  => CALL 0x8047cac
+08045e48: 0a e5      mov	#10,r5
+08045e4a: 2c d5      mov.l	0x8045efc,r5  ; 'Unable to allocate dispatch handle'
+08045e4c: 0b 4a      jsr	@r10  => CALL 0x8047c38
+08045e4e: 02 e4      mov	#2,r4
+08045e50: 10 d7      mov.l	0x8045e94,r7	! 8047cac  ; =0x8047cac
+08045e52: 17 94      mov.w	0x8045e84,r4	! 578  ; =1400 (0x578)
+08045e54: 0e d8      mov.l	0x8045e90,r8	! 8044e38  ; =getpid
+08045e56: 0b 47      jsr	@r7  => CALL 0x8047cac
+08045e58: 01 e5      mov	#1,r5
+08045e5a: 0b 48      jsr	@r8  => CALL getpid
+08045e5c: 09 00      nop
+08045e5e: 0f d9      mov.l	0x8045e9c,r9	! 8047c38  ; =0x8047c38
+08045e60: 05 e4      mov	#5,r4
+08045e62: 25 d5      mov.l	0x8045ef8,r5  ; 'process terminated PID=%x'
+08045e64: 0b 49      jsr	@r9  => CALL 0x8047c38
+08045e66: 03 66      mov	r0,r6
+08045e68: 00 e0      mov	#0,r0
+08045e6a: 09 95      mov.w	0x8045e80,r5	! 128  ; =296 (0x128)
+08045e6c: 5c 3f      add	r5,r15
+08045e6e: 26 4f      lds.l	@r15+,pr
+08045e70: f6 6e      mov.l	@r15+,r14
+08045e72: f6 6d      mov.l	@r15+,r13
+08045e74: f6 6c      mov.l	@r15+,r12
+08045e76: f6 6b      mov.l	@r15+,r11
+08045e78: f6 6a      mov.l	@r15+,r10
+08045e7a: f6 69      mov.l	@r15+,r9
+08045e7c: 0b 00      rts
+08045e7e: f6 68      mov.l	@r15+,r8
+08045e80: 28 01      .word 0x0128
+08045e82: ff 00      mac.l	@r15+,@r0+
+08045e84: 78 05      .word 0x0578
+08045e86: 00 01      .word 0x0100
+08045e88: 18 5c      mov.l	@(32,r1),r12
+08045e8a: 04 08      mov.b	r0,@(r0,r8)
+08045e8c: 20 7b      add	#32,r11
+08045e8e: 04 08      mov.b	r0,@(r0,r8)
+08045e90: 38 4e      .word 0x4e38
+08045e92: 04 08      mov.b	r0,@(r0,r8)
+08045e94: ac 7c      add	#-84,r12
+08045e96: 04 08      mov.b	r0,@(r0,r8)
+08045e98: 30 61      mov.b	@r3,r1
+08045e9a: 04 08      mov.b	r0,@(r0,r8)
+08045e9c: 38 7c      add	#56,r12
+08045e9e: 04 08      mov.b	r0,@(r0,r8)
+08045ea0: 68 43      .word 0x4368
+08045ea2: 0a 08      sts	mach,r8
+08045ea4: 68 97      mov.w	0x8045f78,r7  ; =11 (0xb)
+08045ea6: 0b 08      .word 0x080b
+08045ea8: 84 50      mov.l	@(16,r8),r0
+08045eaa: 04 08      mov.b	r0,@(r0,r8)
+08045eac: 88 43      .word 0x4388
+08045eae: 0a 08      sts	mach,r8
+08045eb0: 98 43      .word 0x4398
+08045eb2: 0a 08      sts	mach,r8
+08045eb4: 64 4a      .word 0x4a64
+08045eb6: 04 08      mov.b	r0,@(r0,r8)
+08045eb8: 70 95      mov.w	0x8045f9c,r5  ; =17680 (0x4510)
+08045eba: 0b 08      .word 0x080b
+08045ebc: d4 58      mov.l	@(16,r13),r8
+08045ebe: 04 08      mov.b	r0,@(r0,r8)
+ndr doubles @ 0x80623e4: (0.0, 5.357139055315792e-270)
+V2 05:00/001/0f count=180 first5=[753, 1754, 2755, 3755, 4757] deltas=[1001, 1001, 1000, 1002, 1000]
+=== HmiMain 0x8dfa888..0x8dfa8c8 (TPC30 EngineRPM) ===
+08dfa888: 86 2f      mov.l	r8,@-r15
+08dfa88a: c6 2f      mov.l	r12,@-r15
+08dfa88c: e6 2f      mov.l	r14,@-r15
+08dfa88e: 22 4f      sts.l	pr,@-r15
+08dfa890: 0b c7      mova	0x8dfa8c0,r0
+08dfa892: 0b dc      mov.l	0x8dfa8c0,r12	! 4788a4  ; =0x4788a4
+08dfa894: 0c 3c      add	r0,r12
+08dfa896: f3 6e      mov	r15,r14
+08dfa898: 43 68      mov	r4,r8
+08dfa89a: 0a d0      mov.l	0x8dfa8c4,r0	! 10204  ; =0x10204
+08dfa89c: ce 01      mov.l	@(r0,r12),r1
+08dfa89e: 08 71      add	#8,r1
+08dfa8a0: 12 24      mov.l	r1,@r4
+08dfa8a2: 09 d1      mov.l	0x8dfa8c8,r1  ; =0xff400cb0
+08dfa8a4: 03 01      bsrf	r1  => CALL 0x81fb558
+08dfa8a6: 04 74      add	#4,r4
+08dfa8a8: 08 d1      mov.l	0x8dfa8cc,r1  ; =0xffff542e
+08dfa8aa: 03 01      bsrf	r1  => CALL 0x8defcdc
+08dfa8ac: 83 64      mov	r8,r4
+08dfa8ae: 08 d1      mov.l	0x8dfa8d0,r1  ; =0xff3f94b8
+08dfa8b0: 03 01      bsrf	r1  => CALL _ZdlPv
+08dfa8b2: 83 64      mov	r8,r4
+08dfa8b4: e3 6f      mov	r14,r15
+08dfa8b6: 26 4f      lds.l	@r15+,pr
+08dfa8b8: f6 6e      mov.l	@r15+,r14
+08dfa8ba: f6 6c      mov.l	@r15+,r12
+08dfa8bc: 0b 00      rts
+08dfa8be: f6 68      mov.l	@r15+,r8
+08dfa8c0: a4 88      cmp/eq	#-92,r0
+08dfa8c2: 47 00      mul.l	r4,r0
+08dfa8c4: 04 02      mov.b	r0,@(r0,r2)
+08dfa8c6: 01 00      .word 0x0001
+=== HmiMain 0x8e04820..0x8e04894 (TPC30 EngineRPM methods) ===
+08e04820: f6 6e      mov.l	@r15+,r14
+08e04822: 00 00      .word 0x0000
+08e04824: 86 2f      mov.l	r8,@-r15
+08e04826: 96 2f      mov.l	r9,@-r15
+08e04828: a6 2f      mov.l	r10,@-r15
+08e0482a: c6 2f      mov.l	r12,@-r15
+08e0482c: e6 2f      mov.l	r14,@-r15
+08e0482e: 22 4f      sts.l	pr,@-r15
+08e04830: 0c c7      mova	0x8e04864,r0
+08e04832: 0c dc      mov.l	0x8e04864,r12	! 46e900  ; =0x46e900
+08e04834: 0c 3c      add	r0,r12
+08e04836: f3 6e      mov	r15,r14
+08e04838: 43 69      mov	r4,r9
+08e0483a: 53 6a      mov	r5,r10
+08e0483c: 0a d1      mov.l	0x8e04868,r1	! ff3f0c3e  ; =0xff3f0c3e
+08e0483e: 03 01      bsrf	r1  => CALL _Znwj
+08e04840: 58 e4      mov	#88,r4
+08e04842: 08 20      tst	r0,r0
+08e04844: 05 8d      bt.s	0x8e04852
+08e04846: 03 68      mov	r0,r8
+08e04848: 03 64      mov	r0,r4
+08e0484a: 93 65      mov	r9,r5
+08e0484c: 07 d1      mov.l	0x8e0486c,r1	! ffff8c3e  ; =0xffff8c3e
+08e0484e: 03 01      bsrf	r1  => CALL 0x8dfd490
+08e04850: a3 66      mov	r10,r6
+08e04852: 83 60      mov	r8,r0
+08e04854: e3 6f      mov	r14,r15
+08e04856: 26 4f      lds.l	@r15+,pr
+08e04858: f6 6e      mov.l	@r15+,r14
+08e0485a: f6 6c      mov.l	@r15+,r12
+08e0485c: f6 6a      mov.l	@r15+,r10
+08e0485e: f6 69      mov.l	@r15+,r9
+08e04860: 0b 00      rts
+08e04862: f6 68      mov.l	@r15+,r8
+08e04864: 00 e9      mov	#0,r9
+08e04866: 46 00      mov.l	r4,@(r0,r0)
+08e04868: 3e 0c      mov.l	@(r0,r3),r12
+08e0486a: 3f ff      .word 0xff3f
+08e0486c: 3e 8c      .word 0x8c3e
+08e0486e: ff ff      .word 0xffff
+08e04870: e6 2f      mov.l	r14,@-r15
+08e04872: 22 4f      sts.l	pr,@-r15
+08e04874: f3 6e      mov	r15,r14
+08e04876: 1e e0      mov	#30,r0
+08e04878: e3 6f      mov	r14,r15
+08e0487a: 26 4f      lds.l	@r15+,pr
+08e0487c: 0b 00      rts
+08e0487e: f6 6e      mov.l	@r15+,r14
+08e04880: e6 2f      mov.l	r14,@-r15
+08e04882: 22 4f      sts.l	pr,@-r15
+08e04884: f3 6e      mov	r15,r14
+08e04886: 43 60      mov	r4,r0
+08e04888: 04 70      add	#4,r0
+08e0488a: e3 6f      mov	r14,r15
+08e0488c: 26 4f      lds.l	@r15+,pr
+08e0488e: 0b 00      rts
+08e04890: f6 6e      mov.l	@r15+,r14
+=== HmiMain CPxyVehicle::CWheelSpeed + CEngineSpeed + CSteeringWheelAngle offsets in CPxyVehicle ===
+  See cpxy_vehicle_map.txt: 0x712=0x2120, 0xcbe=0x4b88, 0xcb9=0x48fc, 0xcb8=0x487c, 0x505=0x1a54, 0x621=0x1c70, 0x622=0x1cf0, 0x623=0x1d70, 0x624=0x1df0, 0x228=0x0e74, 0x22c=0x1074, 0xccb=0x510c, 0xccc=0x518c, 0xcce=0x528c, 0xccf=0x530c

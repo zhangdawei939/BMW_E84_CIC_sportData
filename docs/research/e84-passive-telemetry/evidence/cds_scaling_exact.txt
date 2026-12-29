@@ -1,0 +1,678 @@
+=== CCdsProperty slot[8] (value conversion / scaling / enum) ===
+
+--- CarSpeed (0x621) @ 0x8e276b8 (304 insns) ---
+  08e276d8: 03 01      bsrf	r1  => CALL 0x8e0f8a0
+  08e276e4: 03 01      bsrf	r1  => CALL 0x8cd6b54
+  08e276ea: 1d 61      extu.w	r1,r1
+  08e276ec: fa e2      mov	#-6,r2
+  08e276fe: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e27710: 03 01      bsrf	r1  => CALL 0x829058c
+  08e27712: 6d 66      extu.w	r6,r6
+  08e27742: 3d ff      ftrc	fr15,fpul
+  08e2774c: dc 64      extu.b	r13,r4
+  08e27750: 72 ed      mov	#114,r13
+  08e27752: f4 ff      fcmp/eq	fr15,fr15
+  08e27756: 3d ff      ftrc	fr15,fpul
+  08e2775e: 3d ff      ftrc	fr15,fpul
+  08e27766: 3d ff      ftrc	fr15,fpul
+  08e27786: 03 01      bsrf	r1  => CALL 0x8e076a0
+  08e27790: 03 01      bsrf	r1  => CALL 0x8cd3624
+  08e27796: 03 01      bsrf	r1  => CALL 0x8e076a0
+  08e277a0: 03 01      bsrf	r1  => CALL 0x8cd3674
+  08e277a6: 03 01      bsrf	r1  => CALL 0x8e076a0
+  08e277b0: 03 01      bsrf	r1  => CALL 0x8cd35d4
+  08e277c2: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e277d8: 03 01      bsrf	r1  => CALL 0x829058c
+  08e2780a: 3d ff      ftrc	fr15,fpul
+  08e27828: ae ec      mov	#-82,r12
+  08e2782a: f4 ff      fcmp/eq	fr15,fr15
+  08e2782c: 70 88      cmp/eq	#112,r0
+  08e2782e: 3d ff      ftrc	fr15,fpul
+  08e27836: 3d ff      ftrc	fr15,fpul
+  08e2783e: 3d ff      ftrc	fr15,fpul
+  08e2785e: 03 01      bsrf	r1  => CALL 0x8e07940
+
+--- Acceleration (0x500) @ 0x8e2705c (304 insns) ---
+  08e27092: 03 00      bsrf	r0  => CALL 0x8d76474
+  08e27096: 01 e1      mov	#1,r1
+  08e270a2: 03 01      bsrf	r1  => CALL atexit
+  08e270a6: 00 e1      mov	#0,r1
+  08e270b2: 03 01      bsrf	r1  => CALL 0x8e06980
+  08e270ba: 03 01      bsrf	r1  => CALL 0x8cd5fd0
+  08e270c0: 03 01      bsrf	r1  => CALL 0x8e06980
+  08e270c8: 03 01      bsrf	r1  => CALL 0x8cd5f80
+  08e270ce: 42 91      mov.w	0x8e27156,r1	! 7ff  ; =2047 (0x7ff)
+  08e270d8: 3e 92      mov.w	0x8e27158,r2	! f000  ; =-4096 (0xf000)
+  08e270e2: 38 91      mov.w	0x8e27156,r1	! 7ff  ; =2047 (0x7ff)
+  08e270ec: 34 92      mov.w	0x8e27158,r2	! f000  ; =-4096 (0xf000)
+  08e270f8: 2d fe      float	fpul,fr14
+  08e27100: 22 fe      fmul	fr2,fr14
+  08e27106: 2d fc      float	fpul,fr12
+  08e27108: 22 fc      fmul	fr2,fr12
+  08e2712c: 03 00      bsrf	r0  => CALL 0x829058c
+  08e27158: 00 f0      fadd	fr0,fr0
+  08e27160: f4 fb      fcmp/eq	fr15,fr11
+  08e2716e: f4 ff      fcmp/eq	fr15,fr15
+  08e2717c: 12 ef      mov	#18,r15
+  08e27184: b4 ee      mov	#-76,r14
+  08e27188: 9a 99      mov.w	0x8e272c0,r9  ; =259 (0x103)
+  08e2718a: 99 99      mov.w	0x8e272c0,r9  ; =259 (0x103)
+  08e2718c: 99 99      mov.w	0x8e272c2,r9  ; =25603 (0x6403)
+  08e27192: 3d ff      ftrc	fr15,fpul
+  08e27196: 3d ff      ftrc	fr15,fpul
+  08e27198: 5c 94      mov.w	0x8e27254,r4	! 4f26  ; =20262 (0x4f26)
+  08e271a2: 3d ff      ftrc	fr15,fpul
+  08e271d2: 3d ff      ftrc	fr15,fpul
+
+--- SteeringWheel (0x505) @ 0x8e2986c (304 insns) ---
+  08e29892: 03 ea      mov	#3,r10
+  08e29896: 03 01      bsrf	r1  => CALL 0x8e0fde0
+  08e298a2: 03 01      bsrf	r1  => CALL 0x8cd6900
+  08e298a8: 03 01      bsrf	r1  => CALL 0x8e0fde0
+  08e298b2: 03 01      bsrf	r1  => CALL 0x8cd69a0
+  08e298b8: 03 01      bsrf	r1  => CALL 0x8e0fde0
+  08e298c2: 03 01      bsrf	r1  => CALL 0x8cd6950
+  08e298c8: 1d 62      extu.w	r1,r2
+  08e298cc: 10 32      cmp/eq	r1,r2
+  08e298d6: 2d fe      float	fpul,fr14
+  08e298dc: 1d 61      extu.w	r1,r1
+  08e298e0: 2d fe      float	fpul,fr14
+  08e298e8: 22 fe      fmul	fr2,fr14
+  08e298ee: 21 fe      fsub	fr2,fr14
+  08e298f6: 1d 62      extu.w	r1,r2
+  08e298fa: 10 32      cmp/eq	r1,r2
+  08e29904: 2d fc      float	fpul,fr12
+  08e2990a: 1d 61      extu.w	r1,r1
+  08e2990e: 2d fc      float	fpul,fr12
+  08e29916: 22 fc      fmul	fr2,fr12
+  08e2991c: 21 fc      fsub	fr2,fr12
+  08e29920: 01 88      cmp/eq	#1,r0
+  08e29924: 09 88      cmp/eq	#9,r0
+  08e2992e: 02 88      cmp/eq	#2,r0
+  08e29932: 0a 88      cmp/eq	#10,r0
+  08e29936: 00 ea      mov	#0,r10
+  08e29944: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e2995c: 03 00      bsrf	r0  => CALL 0x829058c
+  08e29990: d4 97      mov.w	0x8e29b3c,r7  ; =259 (0x103)
+  08e29996: 3d ff      ftrc	fr15,fpul
+
+--- Gear (0x228) @ 0x8e28a64 (304 insns) ---
+  08e28a64: 86 2f      mov.l	r8,@-r15
+  08e28a66: 96 2f      mov.l	r9,@-r15
+  08e28a68: c6 2f      mov.l	r12,@-r15
+  08e28a6a: e6 2f      mov.l	r14,@-r15
+  08e28a6c: 22 4f      sts.l	pr,@-r15
+  08e28a6e: 19 c7      mova	0x8e28ad4,r0
+  08e28a70: 18 dc      mov.l	0x8e28ad4,r12	! 44a690  ; =0x44a690
+  08e28a72: 0c 3c      add	r0,r12
+  08e28a74: f4 7f      add	#-12,r15
+  08e28a76: f3 6e      mov	r15,r14
+  08e28a78: 43 69      mov	r4,r9
+  08e28a7a: 17 d1      mov.l	0x8e28ad8,r1	! ff3d2ff8  ; =0xff3d2ff8
+  08e28a7c: 03 01      bsrf	r1  => CALL 0x81fba78
+  08e28a7e: e3 64      mov	r14,r4
+  08e28a80: 16 d1      mov.l	0x8e28adc,r1	! fffe1522  ; =0xfffe1522
+  08e28a82: 03 01      bsrf	r1  => CALL 0x8e09fa8
+  08e28a84: 93 64      mov	r9,r4
+  08e28a86: 03 64      mov	r0,r4
+  08e28a88: e3 65      mov	r14,r5
+  08e28a8a: 15 d1      mov.l	0x8e28ae0,r1	! ffeab634  ; =0xffeab634
+  08e28a8c: 03 01      bsrf	r1  => CALL 0x8cd40c4
+  08e28a8e: 08 75      add	#8,r5
+  08e28a90: e3 68      mov	r14,r8
+  08e28a92: 04 78      add	#4,r8
+  08e28a94: 13 d1      mov.l	0x8e28ae4,r1	! ffee6758  ; =0xffee6758
+  08e28a96: c3 64      mov	r12,r4
+  08e28a98: 1c 34      add	r1,r4
+  08e28a9a: 13 d1      mov.l	0x8e28ae8,r1	! fff4d9d4  ; =0xfff4d9d4
+  08e28a9c: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e28a9e: 83 62      mov	r8,r2
+  08e28aa0: 12 d1      mov.l	0x8e28aec,r1	! ff3d7596  ; =0xff3d7596
+  08e28aa2: 03 01      bsrf	r1  => CALL 0x820003c
+  08e28aa4: 83 64      mov	r8,r4
+  08e28aa6: e3 64      mov	r14,r4
+  08e28aa8: 03 65      mov	r0,r5
+  08e28aaa: 11 d1      mov.l	0x8e28af0,r1	! ff467adc  ; =0xff467adc
+  08e28aac: 03 01      bsrf	r1  => CALL 0x829058c
+  08e28aae: e2 56      mov.l	@(8,r14),r6
+  08e28ab0: 10 d1      mov.l	0x8e28af4,r1	! ff3d2afa  ; =0xff3d2afa
+  08e28ab2: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e28ab4: 83 64      mov	r8,r4
+  08e28ab6: 93 64      mov	r9,r4
+  08e28ab8: 0f d1      mov.l	0x8e28af8,r1	! fffc11b2  ; =0xfffc11b2
+  08e28aba: 03 01      bsrf	r1  => CALL 0x8de9c70
+  08e28abc: e3 65      mov	r14,r5
+  08e28abe: 0f d1      mov.l	0x8e28afc,r1	! ff3d2aec  ; =0xff3d2aec
+  08e28ac0: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e28ac2: e3 64      mov	r14,r4
+  08e28ac4: 0c 7e      add	#12,r14
+  08e28ac6: e3 6f      mov	r14,r15
+  08e28ac8: 26 4f      lds.l	@r15+,pr
+  08e28aca: f6 6e      mov.l	@r15+,r14
+  08e28acc: f6 6c      mov.l	@r15+,r12
+  08e28ace: f6 69      mov.l	@r15+,r9
+  08e28ad0: 0b 00      rts
+  08e28ad2: f6 68      mov.l	@r15+,r8
+  08e28ad4: 90 a6      bra	0x8e297f8
+  08e28ad6: 44 00      mov.b	r4,@(r0,r0)
+  08e28ad8: f8 2f      tst	r15,r15
+  08e28ada: 3d ff      ftrc	fr15,fpul
+  08e28adc: 22 15      mov.l	r2,@(8,r5)
+  08e28ade: fe ff      fmac	fr0,fr15,fr15
+  08e28ae0: 34 b6      bsr	0x8e2974c
+  08e28ae2: ea ff      fmov	fr14,@r15
+  08e28ae4: 58 67      swap.b	r5,r7
+  08e28ae6: ee ff      fmac	fr0,fr14,fr15
+  08e28ae8: d4 d9      mov.l	0x8e28e3c,r9  ; =0xff3d2c94
+  08e28aea: f4 ff      fcmp/eq	fr15,fr15
+  08e28aec: 96 75      add	#-106,r5
+  08e28aee: 3d ff      ftrc	fr15,fpul
+  08e28af0: dc 7a      add	#-36,r10
+  08e28af2: 46 ff      fmov	@(r0,r4),fr15
+  08e28af4: fa 2a      xor	r15,r10
+  08e28af6: 3d ff      ftrc	fr15,fpul
+  08e28af8: b2 11      mov.l	r11,@(8,r1)
+
+--- EngineTemp (0xcb8) @ 0x8e2873c (304 insns) ---
+  08e2873c: 86 2f      mov.l	r8,@-r15
+  08e2873e: 96 2f      mov.l	r9,@-r15
+  08e28740: a6 2f      mov.l	r10,@-r15
+  08e28742: b6 2f      mov.l	r11,@-r15
+  08e28744: c6 2f      mov.l	r12,@-r15
+  08e28746: e6 2f      mov.l	r14,@-r15
+  08e28748: 22 4f      sts.l	pr,@-r15
+  08e2874a: 2b c7      mova	0x8e287f8,r0
+  08e2874c: 2a dc      mov.l	0x8e287f8,r12	! 44a96c  ; =0x44a96c
+  08e2874e: 0c 3c      add	r0,r12
+  08e28750: f8 7f      add	#-8,r15
+  08e28752: f3 6e      mov	r15,r14
+  08e28754: 00 e1      mov	#0,r1
+  08e28756: 10 2e      mov.b	r1,@r14
+  08e28758: e3 68      mov	r14,r8
+  08e2875a: 01 78      add	#1,r8
+  08e2875c: 10 28      mov.b	r1,@r8
+  08e2875e: 27 d1      mov.l	0x8e287fc,r1	! fffe1064  ; =0xfffe1064
+  08e28760: 03 01      bsrf	r1  => CALL 0x8e097c8
+  08e28762: 43 6b      mov	r4,r11
+  08e28764: 03 64      mov	r0,r4
+  08e28766: 26 d1      mov.l	0x8e28800,r1	! ffeb7aa8  ; =0xffeb7aa8
+  08e28768: 03 01      bsrf	r1  => CALL 0x8ce0214
+  08e2876a: e3 65      mov	r14,r5
+  08e2876c: 25 d1      mov.l	0x8e28804,r1	! fffe1056  ; =0xfffe1056
+  08e2876e: 03 01      bsrf	r1  => CALL 0x8e097c8
+  08e28770: b3 64      mov	r11,r4
+  08e28772: 03 64      mov	r0,r4
+  08e28774: 24 d1      mov.l	0x8e28808,r1	! ffeb7aea  ; =0xffeb7aea
+  08e28776: 03 01      bsrf	r1  => CALL 0x8ce0264
+  08e28778: 83 65      mov	r8,r5
+  08e2877a: e0 61      mov.b	@r14,r1
+  08e2877c: 1c 6a      extu.b	r1,r10
+  08e2877e: 80 61      mov.b	@r8,r1
+  08e28780: 1c 69      extu.b	r1,r9
+  08e28782: d0 7a      add	#-48,r10
+  08e28784: 21 d1      mov.l	0x8e2880c,r1	! 8fc0c  ; =0x8fc0c
+  08e28786: c3 68      mov	r12,r8
+  08e28788: 1c 38      add	r1,r8
+  08e2878a: 80 61      mov.b	@r8,r1
+  08e2878c: 18 21      tst	r1,r1
+  08e2878e: 11 8f      bf.s	0x8e287b4
+  08e28790: d0 79      add	#-48,r9
+  08e28792: 1f d1      mov.l	0x8e28810,r1	! 8fc14  ; =0x8fc14
+  08e28794: c3 62      mov	r12,r2
+  08e28796: 1c 32      add	r1,r2
+  08e28798: 1e d1      mov.l	0x8e28814,r1	! ffee670c  ; =0xffee670c
+  08e2879a: c3 64      mov	r12,r4
+  08e2879c: 1c 34      add	r1,r4
+  08e2879e: 1e d1      mov.l	0x8e28818,r1	! fff4dcd0  ; =0xfff4dcd0
+  08e287a0: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e287a2: 09 00      nop
+  08e287a4: 01 e1      mov	#1,r1
+  08e287a6: 10 28      mov.b	r1,@r8
+  08e287a8: 1c d1      mov.l	0x8e2881c,r1	! ffbb56d4  ; =0xffbb56d4
+  08e287aa: c3 64      mov	r12,r4
+  08e287ac: 1c 34      add	r1,r4
+  08e287ae: 1c d1      mov.l	0x8e28820,r1	! ff3cc818  ; =0xff3cc818
+  08e287b0: 03 01      bsrf	r1  => CALL atexit
+  08e287b2: 09 00      nop
+  08e287b4: e3 68      mov	r14,r8
+  08e287b6: 04 78      add	#4,r8
+  08e287b8: 1a d1      mov.l	0x8e28824,r1	! ff3d32ba  ; =0xff3d32ba
+  08e287ba: 03 01      bsrf	r1  => CALL 0x81fba78
+  08e287bc: 83 64      mov	r8,r4
+  08e287be: 14 d1      mov.l	0x8e28810,r1	! 8fc14  ; =0x8fc14
+  08e287c0: c3 64      mov	r12,r4
+  08e287c2: 1c 34      add	r1,r4
+  08e287c4: 18 d1      mov.l	0x8e28828,r1	! ff3d7872  ; =0xff3d7872
+  08e287c6: 03 01      bsrf	r1  => CALL 0x820003c
+  08e287c8: 09 00      nop
+  08e287ca: 83 64      mov	r8,r4
+  08e287cc: 03 65      mov	r0,r5
+  08e287ce: a3 66      mov	r10,r6
+  08e287d0: 16 d1      mov.l	0x8e2882c,r1	! ff467db6  ; =0xff467db6
+
+--- EngineTorque (0xccb) @ 0x8e288c0 (304 insns) ---
+  08e288c0: 86 2f      mov.l	r8,@-r15
+  08e288c2: 96 2f      mov.l	r9,@-r15
+  08e288c4: a6 2f      mov.l	r10,@-r15
+  08e288c6: c6 2f      mov.l	r12,@-r15
+  08e288c8: e6 2f      mov.l	r14,@-r15
+  08e288ca: 22 4f      sts.l	pr,@-r15
+  08e288cc: 1b c7      mova	0x8e2893c,r0
+  08e288ce: 1b dc      mov.l	0x8e2893c,r12	! 44a828  ; =0x44a828
+  08e288d0: 0c 3c      add	r0,r12
+  08e288d2: f4 7f      add	#-12,r15
+  08e288d4: f3 6e      mov	r15,r14
+  08e288d6: 43 6a      mov	r4,r10
+  08e288d8: 19 d1      mov.l	0x8e28940,r1	! ff3d319a  ; =0xff3d319a
+  08e288da: 03 01      bsrf	r1  => CALL 0x81fba78
+  08e288dc: e3 64      mov	r14,r4
+  08e288de: 19 d1      mov.l	0x8e28944,r1	! fffe1184  ; =0xfffe1184
+  08e288e0: 03 01      bsrf	r1  => CALL 0x8e09a68
+  08e288e2: a3 64      mov	r10,r4
+  08e288e4: e3 69      mov	r14,r9
+  08e288e6: 04 79      add	#4,r9
+  08e288e8: 03 64      mov	r0,r4
+  08e288ea: 17 d1      mov.l	0x8e28948,r1	! ffeb9310  ; =0xffeb9310
+  08e288ec: 03 01      bsrf	r1  => CALL 0x8ce1c00
+  08e288ee: 93 65      mov	r9,r5
+  08e288f0: 91 61      mov.w	@r9,r1
+  08e288f2: 01 41      shlr	r1
+  08e288f4: 11 29      mov.w	r1,@r9
+  08e288f6: e3 68      mov	r14,r8
+  08e288f8: 08 78      add	#8,r8
+  08e288fa: 14 d1      mov.l	0x8e2894c,r1	! ffee6734  ; =0xffee6734
+  08e288fc: c3 64      mov	r12,r4
+  08e288fe: 1c 34      add	r1,r4
+  08e28900: 13 d1      mov.l	0x8e28950,r1	! fff4db6e  ; =0xfff4db6e
+  08e28902: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e28904: 83 62      mov	r8,r2
+  08e28906: 13 d1      mov.l	0x8e28954,r1	! ff3d7730  ; =0xff3d7730
+  08e28908: 03 01      bsrf	r1  => CALL 0x820003c
+  08e2890a: 83 64      mov	r8,r4
+  08e2890c: e3 64      mov	r14,r4
+  08e2890e: 03 65      mov	r0,r5
+  08e28910: 11 d1      mov.l	0x8e28958,r1	! ff467c76  ; =0xff467c76
+  08e28912: 03 01      bsrf	r1  => CALL 0x829058c
+  08e28914: 91 66      mov.w	@r9,r6
+  08e28916: 11 d1      mov.l	0x8e2895c,r1	! ff3d2c94  ; =0xff3d2c94
+  08e28918: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e2891a: 83 64      mov	r8,r4
+  08e2891c: a3 64      mov	r10,r4
+  08e2891e: 10 d1      mov.l	0x8e28960,r1	! fffc134c  ; =0xfffc134c
+  08e28920: 03 01      bsrf	r1  => CALL 0x8de9c70
+  08e28922: e3 65      mov	r14,r5
+  08e28924: 0f d1      mov.l	0x8e28964,r1	! ff3d2c86  ; =0xff3d2c86
+  08e28926: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e28928: e3 64      mov	r14,r4
+  08e2892a: 0c 7e      add	#12,r14
+  08e2892c: e3 6f      mov	r14,r15
+  08e2892e: 26 4f      lds.l	@r15+,pr
+  08e28930: f6 6e      mov.l	@r15+,r14
+  08e28932: f6 6c      mov.l	@r15+,r12
+  08e28934: f6 6a      mov.l	@r15+,r10
+  08e28936: f6 69      mov.l	@r15+,r9
+  08e28938: 0b 00      rts
+  08e2893a: f6 68      mov.l	@r15+,r8
+  08e2893c: 28 a8      bra	0x8e27990
+  08e2893e: 44 00      mov.b	r4,@(r0,r0)
+  08e28940: 9a 31      subc	r9,r1
+  08e28942: 3d ff      ftrc	fr15,fpul
+  08e28944: 84 11      mov.l	r8,@(16,r1)
+  08e28946: fe ff      fmac	fr0,fr15,fr15
+  08e28948: 10 93      mov.w	0x8e2896c,r3	! 2fa6  ; =12198 (0x2fa6)
+  08e2894a: eb ff      fmov	fr14,@-r15
+  08e2894c: 34 67      mov.b	@r3+,r7
+  08e2894e: ee ff      fmac	fr0,fr14,fr15
+  08e28950: 6e db      mov.l	0x8e28b0c,r11	! 3c0cdc18  ; =0x3c0cdc18
+  08e28952: f4 ff      fcmp/eq	fr15,fr15
+  08e28954: 30 77      add	#48,r7
+
+--- EngineMaxTorque (0xccc) @ 0x8e283a4 (304 insns) ---
+  08e283a4: 86 2f      mov.l	r8,@-r15
+  08e283a6: 96 2f      mov.l	r9,@-r15
+  08e283a8: a6 2f      mov.l	r10,@-r15
+  08e283aa: c6 2f      mov.l	r12,@-r15
+  08e283ac: e6 2f      mov.l	r14,@-r15
+  08e283ae: 22 4f      sts.l	pr,@-r15
+  08e283b0: 1b c7      mova	0x8e28420,r0
+  08e283b2: 1b dc      mov.l	0x8e28420,r12	! 44ad44  ; =0x44ad44
+  08e283b4: 0c 3c      add	r0,r12
+  08e283b6: f4 7f      add	#-12,r15
+  08e283b8: f3 6e      mov	r15,r14
+  08e283ba: 43 6a      mov	r4,r10
+  08e283bc: 19 d1      mov.l	0x8e28424,r1	! ff3d36b6  ; =0xff3d36b6
+  08e283be: 03 01      bsrf	r1  => CALL 0x81fba78
+  08e283c0: e3 64      mov	r14,r4
+  08e283c2: 19 d1      mov.l	0x8e28428,r1	! fffe0980  ; =0xfffe0980
+  08e283c4: 03 01      bsrf	r1  => CALL 0x8e08d48
+  08e283c6: a3 64      mov	r10,r4
+  08e283c8: e3 69      mov	r14,r9
+  08e283ca: 04 79      add	#4,r9
+  08e283cc: 03 64      mov	r0,r4
+  08e283ce: 17 d1      mov.l	0x8e2842c,r1	! ffeb9998  ; =0xffeb9998
+  08e283d0: 03 01      bsrf	r1  => CALL 0x8ce1d6c
+  08e283d2: 93 65      mov	r9,r5
+  08e283d4: 91 61      mov.w	@r9,r1
+  08e283d6: 01 41      shlr	r1
+  08e283d8: 11 29      mov.w	r1,@r9
+  08e283da: e3 68      mov	r14,r8
+  08e283dc: 08 78      add	#8,r8
+  08e283de: 14 d1      mov.l	0x8e28430,r1	! ffee66c0  ; =0xffee66c0
+  08e283e0: c3 64      mov	r12,r4
+  08e283e2: 1c 34      add	r1,r4
+  08e283e4: 13 d1      mov.l	0x8e28434,r1	! fff4e08a  ; =0xfff4e08a
+  08e283e6: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e283e8: 83 62      mov	r8,r2
+  08e283ea: 13 d1      mov.l	0x8e28438,r1	! ff3d7c4c  ; =0xff3d7c4c
+  08e283ec: 03 01      bsrf	r1  => CALL 0x820003c
+  08e283ee: 83 64      mov	r8,r4
+  08e283f0: e3 64      mov	r14,r4
+  08e283f2: 03 65      mov	r0,r5
+  08e283f4: 11 d1      mov.l	0x8e2843c,r1	! ff468192  ; =0xff468192
+  08e283f6: 03 01      bsrf	r1  => CALL 0x829058c
+  08e283f8: 91 66      mov.w	@r9,r6
+  08e283fa: 11 d1      mov.l	0x8e28440,r1	! ff3d31b0  ; =0xff3d31b0
+  08e283fc: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e283fe: 83 64      mov	r8,r4
+  08e28400: a3 64      mov	r10,r4
+  08e28402: 10 d1      mov.l	0x8e28444,r1	! fffc1868  ; =0xfffc1868
+  08e28404: 03 01      bsrf	r1  => CALL 0x8de9c70
+  08e28406: e3 65      mov	r14,r5
+  08e28408: 0f d1      mov.l	0x8e28448,r1	! ff3d31a2  ; =0xff3d31a2
+  08e2840a: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e2840c: e3 64      mov	r14,r4
+  08e2840e: 0c 7e      add	#12,r14
+  08e28410: e3 6f      mov	r14,r15
+  08e28412: 26 4f      lds.l	@r15+,pr
+  08e28414: f6 6e      mov.l	@r15+,r14
+  08e28416: f6 6c      mov.l	@r15+,r12
+  08e28418: f6 6a      mov.l	@r15+,r10
+  08e2841a: f6 69      mov.l	@r15+,r9
+  08e2841c: 0b 00      rts
+  08e2841e: f6 68      mov.l	@r15+,r8
+  08e28420: 44 ad      bra	0x8e27eac
+  08e28422: 44 00      mov.b	r4,@(r0,r0)
+  08e28424: b6 36      cmp/hi	r11,r6
+  08e28426: 3d ff      ftrc	fr15,fpul
+  08e28428: 80 09      .word 0x0980
+  08e2842a: fe ff      fmac	fr0,fr15,fr15
+  08e2842c: 98 99      mov.w	0x8e28560,r9	! 8b09  ; =-29943 (0x8b09)
+  08e2842e: eb ff      fmov	fr14,@-r15
+  08e28430: c0 66      mov.b	@r12,r6
+  08e28432: ee ff      fmac	fr0,fr14,fr15
+  08e28434: 8a e0      mov	#-118,r0
+  08e28436: f4 ff      fcmp/eq	fr15,fr15
+  08e28438: 4c 7c      add	#76,r12
+
+--- AccelPedal (0xcb9) @ 0x8e271d4 (304 insns) ---
+  08e271d4: 86 2f      mov.l	r8,@-r15
+  08e271d6: 96 2f      mov.l	r9,@-r15
+  08e271d8: a6 2f      mov.l	r10,@-r15
+  08e271da: c6 2f      mov.l	r12,@-r15
+  08e271dc: e6 2f      mov.l	r14,@-r15
+  08e271de: 22 4f      sts.l	pr,@-r15
+  08e271e0: 20 c7      mova	0x8e27264,r0
+  08e271e2: 20 dc      mov.l	0x8e27264,r12	! 44bf00  ; =0x44bf00
+  08e271e4: 0c 3c      add	r0,r12
+  08e271e6: f4 7f      add	#-12,r15
+  08e271e8: f3 6e      mov	r15,r14
+  08e271ea: 43 6a      mov	r4,r10
+  08e271ec: 1e d0      mov.l	0x8e27268,r0	! ff3d4886  ; =0xff3d4886
+  08e271ee: 03 00      bsrf	r0  => CALL 0x81fba78
+  08e271f0: e3 64      mov	r14,r4
+  08e271f2: 1e d1      mov.l	0x8e2726c,r1	! fffdfa28  ; =0xfffdfa28
+  08e271f4: 03 01      bsrf	r1  => CALL 0x8e06c20
+  08e271f6: a3 64      mov	r10,r4
+  08e271f8: e3 69      mov	r14,r9
+  08e271fa: 04 79      add	#4,r9
+  08e271fc: 03 64      mov	r0,r4
+  08e271fe: 1c d1      mov.l	0x8e27270,r1	! ffeb91d8  ; =0xffeb91d8
+  08e27200: 03 01      bsrf	r1  => CALL 0x8ce03dc
+  08e27202: 93 65      mov	r9,r5
+  08e27204: 90 61      mov.b	@r9,r1
+  08e27206: 1c 61      extu.b	r1,r1
+  08e27208: 5a 41      lds	r1,fpul
+  08e2720a: 2d f2      float	fpul,fr2
+  08e2720c: 19 c7      mova	0x8e27274,r0
+  08e2720e: 09 f5      fmov	@r0+,fr5
+  08e27210: 09 f4      fmov	@r0+,fr4
+  08e27212: 42 f2      fmul	fr4,fr2
+  08e27214: 3d f2      ftrc	fr2,fpul
+  08e27216: 5a 01      sts	fpul,r1
+  08e27218: 10 29      mov.b	r1,@r9
+  08e2721a: e3 68      mov	r14,r8
+  08e2721c: 08 78      add	#8,r8
+  08e2721e: 83 62      mov	r8,r2
+  08e27220: 16 d1      mov.l	0x8e2727c,r1	! ffee643c  ; =0xffee643c
+  08e27222: c3 64      mov	r12,r4
+  08e27224: 16 d0      mov.l	0x8e27280,r0	! fff4f24a  ; =0xfff4f24a
+  08e27226: 03 00      bsrf	r0  => CALL 0x8d76474
+  08e27228: 1c 34      add	r1,r4
+  08e2722a: 16 d1      mov.l	0x8e27284,r1	! ff3d8e0c  ; =0xff3d8e0c
+  08e2722c: 03 01      bsrf	r1  => CALL 0x820003c
+  08e2722e: 83 64      mov	r8,r4
+  08e27230: 90 66      mov.b	@r9,r6
+  08e27232: e3 64      mov	r14,r4
+  08e27234: 03 65      mov	r0,r5
+  08e27236: 14 d0      mov.l	0x8e27288,r0	! ff469350  ; =0xff469350
+  08e27238: 03 00      bsrf	r0  => CALL 0x829058c
+  08e2723a: 6c 66      extu.b	r6,r6
+  08e2723c: 13 d1      mov.l	0x8e2728c,r1	! ff3d436e  ; =0xff3d436e
+  08e2723e: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e27240: 83 64      mov	r8,r4
+  08e27242: a3 64      mov	r10,r4
+  08e27244: 12 d0      mov.l	0x8e27290,r0	! fffc2a26  ; =0xfffc2a26
+  08e27246: 03 00      bsrf	r0  => CALL 0x8de9c70
+  08e27248: e3 65      mov	r14,r5
+  08e2724a: 12 d1      mov.l	0x8e27294,r1	! ff3d4360  ; =0xff3d4360
+  08e2724c: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e2724e: e3 64      mov	r14,r4
+  08e27250: 0c 7e      add	#12,r14
+  08e27252: e3 6f      mov	r14,r15
+  08e27254: 26 4f      lds.l	@r15+,pr
+  08e27256: f6 6e      mov.l	@r15+,r14
+  08e27258: f6 6c      mov.l	@r15+,r12
+  08e2725a: f6 6a      mov.l	@r15+,r10
+  08e2725c: f6 69      mov.l	@r15+,r9
+  08e2725e: 0b 00      rts
+  08e27260: f6 68      mov.l	@r15+,r8
+  08e27262: 09 00      nop
+  08e27264: 00 bf      bsr	0x8e27068
+  08e27266: 44 00      mov.b	r4,@(r0,r0)
+  08e27268: 86 48      .word 0x4886
+
+--- BrakePressure (0xcce) @ 0x8e274e0 (304 insns) ---
+  08e27504: 03 01      bsrf	r1  => CALL 0x8e07400
+  08e27512: 03 01      bsrf	r1  => CALL 0x8ce2040
+  08e27518: 03 01      bsrf	r1  => CALL 0x8e07400
+  08e27524: 03 01      bsrf	r1  => CALL 0x8ce2090
+  08e2752a: 03 01      bsrf	r1  => CALL 0x8e07400
+  08e27536: 03 01      bsrf	r1  => CALL 0x8ce20e0
+  08e2753c: 03 01      bsrf	r1  => CALL 0x8e07400
+  08e27548: 03 01      bsrf	r1  => CALL 0x8ce2130
+  08e2755a: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e2756c: 1c 61      extu.b	r1,r1
+  08e27572: 1c 61      extu.b	r1,r1
+  08e2757a: 6c 66      extu.b	r6,r6
+  08e2757e: 03 01      bsrf	r1  => CALL 0x829058c
+  08e27580: 7c 67      extu.b	r7,r7
+  08e275b6: 3d ff      ftrc	fr15,fpul
+  08e275c0: e4 fe      fcmp/eq	fr14,fr14
+  08e275c8: d2 fe      fmul	fr13,fr14
+  08e275d0: c0 fe      fadd	fr12,fr14
+  08e275dc: 16 ef      mov	#22,r15
+  08e275de: f4 ff      fcmp/eq	fr15,fr15
+  08e275e2: 3d ff      ftrc	fr15,fpul
+  08e275e4: 0a 90      mov.w	0x8e275fc,r0	! 2fe6  ; =12262 (0x2fe6)
+  08e275ea: 3d ff      ftrc	fr15,fpul
+  08e275f0: 18 40      shll8	r0
+  08e275f2: 3d ff      ftrc	fr15,fpul
+  08e27614: 03 02      bsrf	r2  => CALL 0x8e0f600
+  08e27620: 03 01      bsrf	r1  => CALL 0x8cd38b8
+  08e27626: 1d 61      extu.w	r1,r1
+  08e27638: 09 41      shlr2	r1
+  08e2763a: 01 41      shlr	r1
+
+--- EngineRPM (0xcbe) @ 0x8e2859c (304 insns) ---
+  08e2859c: 86 2f      mov.l	r8,@-r15
+  08e2859e: 96 2f      mov.l	r9,@-r15
+  08e285a0: a6 2f      mov.l	r10,@-r15
+  08e285a2: c6 2f      mov.l	r12,@-r15
+  08e285a4: e6 2f      mov.l	r14,@-r15
+  08e285a6: 22 4f      sts.l	pr,@-r15
+  08e285a8: 1c c7      mova	0x8e2861c,r0
+  08e285aa: 1c dc      mov.l	0x8e2861c,r12	! 44ab48  ; =0x44ab48
+  08e285ac: 0c 3c      add	r0,r12
+  08e285ae: f4 7f      add	#-12,r15
+  08e285b0: f3 6e      mov	r15,r14
+  08e285b2: 43 6a      mov	r4,r10
+  08e285b4: 1a d1      mov.l	0x8e28620,r1	! ff3d34be  ; =0xff3d34be
+  08e285b6: 03 01      bsrf	r1  => CALL 0x81fba78
+  08e285b8: e3 64      mov	r14,r4
+  08e285ba: 1a d1      mov.l	0x8e28624,r1	! fffe0cc8  ; =0xfffe0cc8
+  08e285bc: 03 01      bsrf	r1  => CALL 0x8e09288
+  08e285be: a3 64      mov	r10,r4
+  08e285c0: e3 68      mov	r14,r8
+  08e285c2: 04 78      add	#4,r8
+  08e285c4: 03 64      mov	r0,r4
+  08e285c6: 18 d1      mov.l	0x8e28628,r1	! ffeb86b0  ; =0xffeb86b0
+  08e285c8: 03 01      bsrf	r1  => CALL 0x8ce0c7c
+  08e285ca: 83 65      mov	r8,r5
+  08e285cc: 81 61      mov.w	@r8,r1
+  08e285ce: 1d 61      extu.w	r1,r1
+  08e285d0: 09 41      shlr2	r1
+  08e285d2: 11 28      mov.w	r1,@r8
+  08e285d4: e3 69      mov	r14,r9
+  08e285d6: 08 79      add	#8,r9
+  08e285d8: 14 d1      mov.l	0x8e2862c,r1	! ffee66e8  ; =0xffee66e8
+  08e285da: c3 64      mov	r12,r4
+  08e285dc: 1c 34      add	r1,r4
+  08e285de: 14 d1      mov.l	0x8e28630,r1	! fff4de90  ; =0xfff4de90
+  08e285e0: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e285e2: 93 62      mov	r9,r2
+  08e285e4: 13 d1      mov.l	0x8e28634,r1	! ff3d7a52  ; =0xff3d7a52
+  08e285e6: 03 01      bsrf	r1  => CALL 0x820003c
+  08e285e8: 93 64      mov	r9,r4
+  08e285ea: 81 66      mov.w	@r8,r6
+  08e285ec: e3 64      mov	r14,r4
+  08e285ee: 03 65      mov	r0,r5
+  08e285f0: 11 d1      mov.l	0x8e28638,r1	! ff467f96  ; =0xff467f96
+  08e285f2: 03 01      bsrf	r1  => CALL 0x829058c
+  08e285f4: 6d 66      extu.w	r6,r6
+  08e285f6: 11 d1      mov.l	0x8e2863c,r1	! ff3d2fb4  ; =0xff3d2fb4
+  08e285f8: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e285fa: 93 64      mov	r9,r4
+  08e285fc: a3 64      mov	r10,r4
+  08e285fe: 10 d1      mov.l	0x8e28640,r1	! fffc166c  ; =0xfffc166c
+  08e28600: 03 01      bsrf	r1  => CALL 0x8de9c70
+  08e28602: e3 65      mov	r14,r5
+  08e28604: 0f d1      mov.l	0x8e28644,r1	! ff3d2fa6  ; =0xff3d2fa6
+  08e28606: 03 01      bsrf	r1  => CALL 0x81fb5b0
+  08e28608: e3 64      mov	r14,r4
+  08e2860a: 0c 7e      add	#12,r14
+  08e2860c: e3 6f      mov	r14,r15
+  08e2860e: 26 4f      lds.l	@r15+,pr
+  08e28610: f6 6e      mov.l	@r15+,r14
+  08e28612: f6 6c      mov.l	@r15+,r12
+  08e28614: f6 6a      mov.l	@r15+,r10
+  08e28616: f6 69      mov.l	@r15+,r9
+  08e28618: 0b 00      rts
+  08e2861a: f6 68      mov.l	@r15+,r8
+  08e2861c: 48 ab      bra	0x8e27cb0
+  08e2861e: 44 00      mov.b	r4,@(r0,r0)
+  08e28620: be 34      addc	r11,r4
+  08e28622: 3d ff      ftrc	fr15,fpul
+  08e28624: c8 0c      .word 0x0cc8
+  08e28626: fe ff      fmac	fr0,fr15,fr15
+  08e28628: b0 86      .word 0x86b0
+  08e2862a: eb ff      fmov	fr14,@-r15
+  08e2862c: e8 66      swap.b	r14,r6
+  08e2862e: ee ff      fmac	fr0,fr14,fr15
+  08e28630: 90 de      mov.l	0x8e28874,r14  ; =0x103d10e
+
+--- TirePressure (0xc02) @ 0x8e29d14 (304 insns) ---
+  08e29d32: 00 ea      mov	#0,r10
+  08e29d36: 03 01      bsrf	r1  => CALL 0x8e0d5d0
+  08e29d40: 03 01      bsrf	r1  => CALL 0x8cd83e0
+  08e29d46: 25 91      mov.w	0x8e29d94,r1	! a0  ; =160 (0xa0)
+  08e29d48: 10 32      cmp/eq	r1,r2
+  08e29d4c: 02 ea      mov	#2,r10
+  08e29d5a: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e29d6a: 03 01      bsrf	r1  => CALL 0x829058c
+  08e29d98: cc 93      mov.w	0x8e29f34,r3	! 341c  ; =13340 (0x341c)
+  08e29d9e: 3d ff      ftrc	fr15,fpul
+  08e29da4: 9c e6      mov	#-100,r6
+  08e29da8: 6c 69      extu.b	r6,r9
+  08e29dae: f4 ff      fcmp/eq	fr15,fr15
+  08e29db2: 3d ff      ftrc	fr15,fpul
+  08e29db4: 1e 68      exts.b	r1,r8
+  08e29dba: 3d ff      ftrc	fr15,fpul
+  08e29dbc: f4 fe      fcmp/eq	fr15,fr14
+  08e29dc2: 3d ff      ftrc	fr15,fpul
+  08e29de2: 03 01      bsrf	r1  => CALL 0x8e0d870
+  08e29dec: 03 01      bsrf	r1  => CALL 0x8cdfb3c
+  08e29dfc: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e29e0c: 03 01      bsrf	r1  => CALL 0x829058c
+  08e29e34: 30 93      mov.w	0x8e29e98,r3	! 103  ; =259 (0x103)
+  08e29e3a: 3d ff      ftrc	fr15,fpul
+  08e29e4a: f4 ff      fcmp/eq	fr15,fr15
+  08e29e4e: 3d ff      ftrc	fr15,fpul
+  08e29e50: 7c 67      extu.b	r7,r7
+  08e29e56: 3d ff      ftrc	fr15,fpul
+  08e29e58: 52 fe      fmul	fr5,fr14
+  08e29e5e: 3d ff      ftrc	fr15,fpul
+
+--- BrakeContact (0xccf) @ 0x8e273ec (304 insns) ---
+  08e2740a: 03 01      bsrf	r1  => CALL 0x8e07160
+  08e27414: 03 01      bsrf	r1  => CALL 0x8ce22d0
+  08e27424: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e27434: 03 01      bsrf	r1  => CALL 0x829058c
+  08e27462: 3d ff      ftrc	fr15,fpul
+  08e27464: 52 fd      fmul	fr5,fr13
+  08e27472: f4 ff      fcmp/eq	fr15,fr15
+  08e27476: 3d ff      ftrc	fr15,fpul
+  08e27478: 54 91      mov.w	0x8e27524,r1	! 103  ; =259 (0x103)
+  08e2747e: 3d ff      ftrc	fr15,fpul
+  08e27486: 3d ff      ftrc	fr15,fpul
+  08e27496: 03 01      bsrf	r1  => CALL 0x89172a4
+  08e2749a: 14 95      mov.w	0x8e274c6,r5	! 4e66  ; =20070 (0x4e66)
+  08e2749e: 03 01      bsrf	r1  => CALL 0x891f948
+  08e274a8: 03 01      bsrf	r1  => CALL 0x89172a4
+  08e274ac: 0c 95      mov.w	0x8e274c8,r5	! 4e67  ; =20071 (0x4e67)
+  08e274b0: 03 01      bsrf	r1  => CALL 0x891f948
+  08e274b8: 01 e0      mov	#1,r0
+  08e274ba: 00 e0      mov	#0,r0
+  08e27504: 03 01      bsrf	r1  => CALL 0x8e07400
+  08e27512: 03 01      bsrf	r1  => CALL 0x8ce2040
+  08e27518: 03 01      bsrf	r1  => CALL 0x8e07400
+  08e27524: 03 01      bsrf	r1  => CALL 0x8ce2090
+  08e2752a: 03 01      bsrf	r1  => CALL 0x8e07400
+  08e27536: 03 01      bsrf	r1  => CALL 0x8ce20e0
+  08e2753c: 03 01      bsrf	r1  => CALL 0x8e07400
+  08e27548: 03 01      bsrf	r1  => CALL 0x8ce2130
+  08e2755a: 03 01      bsrf	r1  => CALL 0x8d76474
+  08e2756c: 1c 61      extu.b	r1,r1
+  08e27572: 1c 61      extu.b	r1,r1
+
+=== CCdsProperty slot[7] (coding/feature check) ===
+  EngineRPM @ 0x8e28648: 128 insns | bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e28686,r5	! 4e66  ; =20070 (0x4e66) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e28688,r5	! 4e67  ; =20071 (0x4e67) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x81fba78 ; bsrf	r1  => CALL 0x8e09528 ; bsrf	r1  => CALL 0x8cd448c ; bsrf	r1  => CALL 0x8d76474 ; bsrf	r1  => CALL 0x820003c ; bsrf	r1  => CALL 0x829058c
+  EngineTemp @ 0x8e28868: 128 insns | bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e288a6,r5	! 4e66  ; =20070 (0x4e66) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e288a8,r5	! 4e67  ; =20071 (0x4e67) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x81fba78 ; bsrf	r1  => CALL 0x8e09a68 ; bsrf	r1  => CALL 0x8ce1c00 ; mov.w	@r9,r1 ; mov.w	r1,@r9 ; bsrf	r1  => CALL 0x8d76474
+  EngineMaxTorque @ 0x8e2844c: 128 insns | bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e2848a,r5	! 4e66  ; =20070 (0x4e66) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e2848c,r5	! 4e67  ; =20071 (0x4e67) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x81fba78 ; bsrf	r1  => CALL 0x8e08fe8 ; bsrf	r1  => CALL 0x8ce1394 ; bsrf	r1  => CALL 0x8d76474 ; bsrf	r1  => CALL 0x820003c ; bsrf	r1  => CALL 0x829058c
+  AccelPedal @ 0x8e27298: 128 insns | bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e272d6,r5	! 4e66  ; =20070 (0x4e66) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e272d8,r5	! 4e67  ; =20071 (0x4e67) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x81fba78 ; bsrf	r1  => CALL 0x8e06ec0 ; bsrf	r1  => CALL 0x8ce00b0 ; bsrf	r1  => CALL 0x8d76474 ; bsrf	r1  => CALL 0x820003c ; bsrf	r1  => CALL 0x829058c
+  BrakeContact @ 0x8e27488: 128 insns | bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e274c6,r5	! 4e66  ; =20070 (0x4e66) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x89172a4 ; mov.w	0x8e274c8,r5	! 4e67  ; =20071 (0x4e67) ; bsrf	r1  => CALL 0x891f948 ; bsrf	r1  => CALL 0x81fba78 ; bsrf	r1  => CALL 0x8e07400 ; bsrf	r1  => CALL 0x8ce2040 ; bsrf	r1  => CALL 0x8e07400 ; bsrf	r1  => CALL 0x8ce2090 ; bsrf	r1  => CALL 0x8e07400
+
+=== CPxyVehicle::*::parse() scaling check (0x621, 0x622, 0x623, 0x624, 0x712, 0x505, 0xcb8, 0xcb9, 0xcbe, 0xccb, 0xccc, 0xcce) ===
+  CCarSpeed2_0x621_parse (0x8cd6c18): mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2accc | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov	#-60,r15 | mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5
+  CLongAccel_0x622_parse (0x8cd6cd8): mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2accc | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov	#4,r15 | mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5
+  CLatAccel_0x623_parse (0x8cd6d98): mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2accc | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov	#68,r14 | mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5
+  CYaw_0x624_parse (0x8cd6e58): mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2accc | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov	#-124,r13 | mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5
+  CWheelSpeed_0x712_parse (0x8cd7848): mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2accc | mov	#0,r0 | mov.w	0x8cd7938,r6	! 8000  ; =-32768 (0x8000) | mov.w	0x8cd793a,r7	! 7fff  ; =32767 (0x7fff) | bsrf	r1  => CALL 0x8d2ad94 | mov	#0,r0 | mov.w	0x8cd793c,r1	! 80  ; =128 (0x80) | mov.w	0x8cd7938,r6	! 8000  ; =-32768 (0x8000) | mov.w	0x8cd793a,r7	! 7fff  ; =32767 (0x7fff) | bsrf	r1  => CALL 0x8d2ad94
+  CSteering_0x505_parse (0x8cd64f4): mov	#14,r1 | mov	#11,r5 | mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2accc | mov	#0,r0 | mov.w	0x8cd65cc,r6	! 8000  ; =-32768 (0x8000) | mov.w	0x8cd65ce,r7	! 7fff  ; =32767 (0x7fff) | bsrf	r1  => CALL 0x8d2ad94 | mov	#0,r0 | mov.w	0x8cd65d0,r1	! 80  ; =128 (0x80) | bsrf	r1  => CALL 0x8ce3328 | mov	#3,r6 | mov	#0,r0
+  CEngineTemp_0xcb8_parse (0x8ce0328): mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2ab10 | mov	#0,r0 | bsrf	r1  => CALL 0x8d2ab10 | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov	#-96,r4 | mov	#-106,r4 | mov	#2,r5 | mov	#0,r6 | mov	#1,r0
+  CAccelPedal_0xcb9_parse (0x8ce04a0): mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2ab10 | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov	#56,r3 | mov	#46,r3 | mov	#2,r5 | mov	#0,r6 | mov	#1,r0 | mov	#-1,r5 | mov	#1,r6
+  CEngineSpeed_0xcbe_parse (0x8ce0d40): mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2accc | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov.w	0x8ce0e6c,r15	! 65e3  ; =26083 (0x65e3) | mov	#2,r5 | mov	#0,r6 | mov	#1,r0 | mov	#-1,r5 | mov	#1,r6 | mov	#0,r0
+  CActualTorque_0xccb_parse (0x8ce1cc4): mov	#11,r5 | mov	#0,r5 | mov.w	0x8ce1d48,r6	! 8000  ; =-32768 (0x8000) | mov.w	0x8ce1d4a,r7	! 7fff  ; =32767 (0x7fff) | bsrf	r1  => CALL 0x8d2ad94 | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov.w	0x8ce1e78,r0  ; =-12014 (0xd112) | mov	#2,r5 | mov	#0,r6 | mov	#1,r0 | mov	#-1,r5
+  CMaxTorque_0xccc_parse (0x8ce1e30): mov	#11,r5 | mov	#0,r5 | mov.w	0x8ce1eb4,r6	! f800  ; =-2048 (0xf800) | mov.w	0x8ce1eb6,r7	! 7ff  ; =2047 (0x7ff) | bsrf	r1  => CALL 0x8d2ad94 | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov	#2,r5 | mov	#0,r6 | mov	#1,r0 | mov	#-1,r5 | mov	#1,r6
+  CBrakePress_0xcce_parse (0x8ce21f4): mov	#11,r5 | mov	#0,r5 | bsrf	r1  => CALL 0x8d2ab10 | mov	#0,r0 | bsrf	r1  => CALL 0x8d2ab10 | mov	#0,r0 | bsrf	r1  => CALL 0x8d2ab10 | mov	#0,r0 | bsrf	r1  => CALL 0x8d2ab10 | mov	#0,r0 | mov	#1,r5 | mov	#1,r0 | mov	#0,r6 | mov	#2,r5
+  CGearBox_0x228_bitfield_helper (0x8ce2a64): bsrf	r1  => CALL 0x8d2ab3c | mov	#0,r6 | mov	#0,r0 | mov	#1,r0 | bsrf	r1  => CALL 0x8d2ab3c | mov	#0,r6 | mov	#0,r0 | mov	#1,r0 | bsrf	r1  => CALL 0x8d2ab3c | mov	#0,r6 | mov	#0,r0 | mov	#1,r0 | bsrf	r1  => CALL 0x8d2ab3c | mov	#0,r6
+  CRevGear_0x22c_bitfield_helper (0x8ce2b74): bsrf	r1  => CALL 0x8d2ab3c | mov	#0,r6 | mov	#0,r0 | mov	#1,r0 | bsrf	r1  => CALL 0x8d2ab3c | mov	#0,r6 | mov	#0,r0 | mov	#1,r0 | bsrf	r1  => CALL 0x8d2ab3c | mov	#0,r6 | mov	#0,r0 | mov	#1,r0 | bsrf	r1  => CALL 0x8d2ab3c | mov	#0,r6
