@@ -24,6 +24,14 @@ flowchart LR
     APP -.->|"Passive push (0 bus cost)"| PUSH["CFW:231 Speed · CFW:234 Accel"]
 ```
 
+## E84 Sport v3.0.0 — 8× 1:1 C99 Themes (QEMU SH-4 Preview)
+
+Reproducible source lives in [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/) (`app_e84_sport_v3.c`, `e84_math.c`, `app.ver`, `build_cfw_app.sh`). Built with `qnx6-sh4-gcc 13.5.0`: `291,500 B`, SHA-256 `eb8b664cf3f69f4f61f4a79d3a3091764ce4268688356a8b4a37fcdfe0b09675`, `fpchg == 0`, zero `DT_NEEDED`. Uses DME `12:22480B` (accelerator pedal) instead of `12:224600` (throttle butterfly), `CFW:234` `0.026 m/s²/raw`, and a background `e84_dsc_matrix.csv` logger (`20,000`-row cap, `29:2102`/`29:2104` raw frames, `29:2106..211F` sweep).
+
+![E84 Sport v3.0.0 — 8× 1:1 C99 Themes (QEMU SH-4 QNX 6.3.2)](instrument/cfw_sport_v3/previews/e84_sport_v3_8themes_sheet.png)
+
+Individual `1280×480` renders: [`#01 BMW iD7`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#04 AMG Supersport`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#06 Porsche 992 GT3 (redline)`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#07 Audi RS Runway (redline)`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#08 Lexus LFA`](instrument/cfw_sport_v3/previews/theme_4.png) · [`#09 McLaren 720S`](instrument/cfw_sport_v3/previews/theme_5.png) · [`#10 GT-R R35 MFD`](instrument/cfw_sport_v3/previews/theme_6.png) · [`#16 BMW iD8.5 M Live`](instrument/cfw_sport_v3/previews/theme_7.png)
+
 ## Verification Status (Fact vs. Pending)
 
 | Component | Status | Concrete Evidence |
@@ -114,6 +122,14 @@ flowchart LR
     IPC --> ECU["DME 0x12 · EGS 0x18<br/>DSC 0x29 · KOMBI 0x60"]
     APP -.->|"被动推送 (0 总线耗时)"| PUSH["CFW:231 车速 · CFW:234 加速度"]
 ```
+
+## E84 Sport v3.0.0 — 8 套 1:1 C99 主题（QEMU SH-4 实机预览）
+
+可复现源码位于 [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/)（`app_e84_sport_v3.c`、`e84_math.c`、`app.ver`、`build_cfw_app.sh`）。由 `qnx6-sh4-gcc 13.5.0` 编译：`291,500 B`，SHA-256 `eb8b664cf3f69f4f61f4a79d3a3091764ce4268688356a8b4a37fcdfe0b09675`，`fpchg == 0`，零 `DT_NEEDED`。主油门改用 `12:22480B`（加速踏板）而非 `12:224600`（节气门蝶阀），`CFW:234` 按 `0.026 m/s²/raw` 换算，并内置后台 `e84_dsc_matrix.csv` 采集（`20,000` 行上限，含 `29:2102`/`29:2104` 全包及 `29:2106..211F` 扫频）。
+
+![E84 Sport v3.0.0 — 8 套 1:1 C99 主题（QEMU SH-4 QNX 6.3.2）](instrument/cfw_sport_v3/previews/e84_sport_v3_8themes_sheet.png)
+
+单张 `1280×480` 原图：[`#01 BMW iD7`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#04 AMG Supersport`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#06 Porsche 992 GT3（红线）`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#07 Audi RS Runway（红线）`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#08 Lexus LFA`](instrument/cfw_sport_v3/previews/theme_4.png) · [`#09 McLaren 720S`](instrument/cfw_sport_v3/previews/theme_5.png) · [`#10 GT-R R35 MFD`](instrument/cfw_sport_v3/previews/theme_6.png) · [`#16 BMW iD8.5 M Live`](instrument/cfw_sport_v3/previews/theme_7.png)
 
 ## 验证状态（事实与待测边界）
 
