@@ -598,6 +598,28 @@ void e84_fast_set_boost_trace(const uint8_t *hist, int32_t cnt, uint32_t seq,
     g_last_baro_mbar = baro_mbar;
 }
 
+void e84_fast_bg_subtle_grid(int32_t x0, int32_t y0, int32_t x1, int32_t y1,
+                             int32_t step, uint32_t col, uint32_t alpha) {
+    if (!g_b || step < 8) return;
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 > W) x1 = W;
+    if (y1 > H) y1 = H;
+    for (int32_t x = x0; x <= x1; x += step)
+        h_fill_rect_a(g_b->bg, W, x, y0, 1, y1 - y0, col, alpha);
+    for (int32_t y = y0; y <= y1; y += step)
+        h_fill_rect_a(g_b->bg, W, x0, y, x1 - x0, 1, col, alpha);
+    /* Crisp tiny crosshairs at grid intersections (matching #17/#18 blueprint look) */
+    uint32_t ca = alpha + 55u;
+    if (ca > 200u) ca = 200u;
+    for (int32_t y = y0 + step; y < y1; y += step * 2) {
+        for (int32_t x = x0 + step; x < x1; x += step * 2) {
+            h_fill_rect_a(g_b->bg, W, x - 3, y, 7, 1, E84_HEX(0x64748b), ca);
+            h_fill_rect_a(g_b->bg, W, x, y - 3, 1, 7, E84_HEX(0x64748b), ca);
+        }
+    }
+}
+
 static int32_t h_bake_quad_seg(const double px[4], const double py[4], uint32_t off_col, uint32_t off_a);
 
 /* ---- 1. Elantra N Tapered Boost Companion Dial (#06 GT3) ---- */

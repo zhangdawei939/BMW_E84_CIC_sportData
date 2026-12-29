@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build CFW 0.12.0 e84-sport v3.1.0 app.so (5 curated redesigned C99 themes, fpchg == 0, zero DT_NEEDED).
+# Build CFW 0.12.0 e84-sport v3.2.0 app.so (6 curated C99 themes, fpchg == 0, zero DT_NEEDED).
 # Requires qnx6-sh4-gcc 13.5.0 inside bwrap (Debian 12 sh4-linux-gnu-gcc 12.2 miscompiles -Os -fPIC).
 set -eu
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -27,9 +27,10 @@ bwrap --ro-bind "$OCI_ROOT" / \
     $CC $CF -De84_theme_entry_v1=theme_entry_09 -c /mnt/themes/theme_09_mclaren.c -o /tmp/t09.o
     $CC $CF -De84_theme_entry_v1=theme_entry_10 -c /mnt/themes/theme_10_gtr_mfd.c -o /tmp/t10.o
     $CC $CF -De84_theme_entry_v1=theme_entry_16 -c /mnt/themes/theme_16_bmw_live.c -o /tmp/t16.o
+    $CC $CF -De84_theme_entry_v1=theme_entry_17 -c /mnt/themes/theme_17_ferrari_corsa.c -o /tmp/t17.o
     $CC -m4 -ml -nostdlib -shared -Wl,-soname,app.so -Wl,--hash-style=sysv -Wl,--version-script,/tmp/app.ver \
       /tmp/app_e84_sport_v3.o /tmp/e84_math.o /tmp/f1_aa_font.o /tmp/f1_host_gfx_fast.o \
-      /tmp/t06.o /tmp/t07.o /tmp/t09.o /tmp/t10.o /tmp/t16.o \
+      /tmp/t06.o /tmp/t07.o /tmp/t09.o /tmp/t10.o /tmp/t16.o /tmp/t17.o \
       -lgcc -o /tmp/app.so
   '
 FPCHG=$(bwrap --ro-bind "$OCI_ROOT" / --bind "$OUT_DIR" /tmp --proc /proc --dev /dev \

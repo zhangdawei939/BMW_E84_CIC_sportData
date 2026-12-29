@@ -1,5 +1,6 @@
-/* E84 Sport v3.1.0 — CFW 0.12.0 isolated app hosting the 5 curated, holistically redesigned C99 themes
- * (#06 GT3 Boost, #07 RS Runway HUD, #09 McLaren Brow, #10 GT-R Trace, #16 BMW iD8.5 Live Trace).
+/* E84 Sport v3.2.0 — CFW 0.12.0 isolated app hosting 6 curated C99 themes
+ * (#06 GT3 Boost, #07 RS Runway HUD, #09 McLaren Brow, #10 GT-R Trace,
+ *  #16 BMW iD8.5 Live Trace, #17 Ferrari 296 Corsa).
  *
  * Performance & lifecycle hardened for SH-4A (QNX 6.3.2):
  *  - Native LVGL 0xFFRRGGBB direct canvas rendering (single g_lv_fb, zero g_fb / zero byte-shift copy).
@@ -108,14 +109,15 @@ extern void lv_obj_set_style_pad_top(lv_obj_t *obj, int16_t value, uint32_t sele
 extern void lv_obj_set_style_pad_bottom(lv_obj_t *obj, int16_t value, uint32_t selector);
 extern void lv_obj_invalidate_area(const lv_obj_t *obj, const lv_area_t *area_p);
 
-/* ---- 5 curated theme entry points ---- */
+/* ---- 6 curated theme entry points (5 redesigned v3.1 + #17 Ferrari 296 Corsa) ---- */
 extern const e84_theme_plugin_v1_t *theme_entry_06(void);
 extern const e84_theme_plugin_v1_t *theme_entry_07(void);
 extern const e84_theme_plugin_v1_t *theme_entry_09(void);
 extern const e84_theme_plugin_v1_t *theme_entry_10(void);
 extern const e84_theme_plugin_v1_t *theme_entry_16(void);
+extern const e84_theme_plugin_v1_t *theme_entry_17(void);
 
-#define THEME_COUNT 5
+#define THEME_COUNT 6
 
 static const e84_theme_plugin_v1_t *get_theme(int idx) {
     switch (idx) {
@@ -124,6 +126,7 @@ static const e84_theme_plugin_v1_t *get_theme(int idx) {
     case 2: return theme_entry_09();
     case 3: return theme_entry_10();
     case 4: return theme_entry_16();
+    case 5: return theme_entry_17();
     default: return theme_entry_06();
     }
 }
@@ -185,6 +188,7 @@ static int ecu_slot(unsigned ecu) {
 static uint32_t g_ecu_fail[3];
 static uint32_t g_ecu_next_ms[3];
 static uint8_t  g_ecu_backoff[3];
+static int      g_poll_did_query = 0;
 
 static int ecu_ready(unsigned ecu, uint32_t now) {
     int idx = ecu_slot(ecu);
@@ -198,6 +202,7 @@ static int query_1(unsigned ecu, const uint8_t *req, uint32_t rlen, uint32_t max
     uint32_t now = cfw_time_ms();
     if (!is_visible() || cfw_job_cancelled()) return -1;
     if (!ecu_ready(ecu, now)) return 2;
+    g_poll_did_query = 1;
     st.bytes = req;
     st.size = rlen;
     int rc = cfw_car_query(ecu, &st, 1u, max_age, QUERY_TIMEOUT_MS, rep);
@@ -251,6 +256,7 @@ static void poll_work(void *arg) {
             continue;
         }
         hide_since_ms = 0u;
+        g_poll_did_query = 0;
 
         /* 0. Read BARO BEFORE first MAP sample so high-altitude startup never skews initial boost */
         uint32_t now = cfw_time_ms();
@@ -402,6 +408,8 @@ static void poll_work(void *arg) {
             }
         }
         cycle++;
+        /* Prevent 100% CPU busy-spin starving LVGL/UI when all ECUs are in backoff */
+        if (!g_poll_did_query) cfw_sleep_ms(200u);
     }
     cfw_lock();
     g_poll_running = 0;

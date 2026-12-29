@@ -24,13 +24,13 @@ flowchart LR
     APP -.->|"Passive push (0 bus cost)"| PUSH["CFW:231 Speed · CFW:234 Accel"]
 ```
 
-## E84 Sport v3.1.0 — 5× Redesigned C99 Themes (QEMU SH-4 Preview)
+## E84 Sport v3.2.0 — 6× Curated C99 Themes (QEMU SH-4 Preview)
 
-Reproducible source lives in [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/) (`app_e84_sport_v3.c`, `f1_host_gfx_fast.c`, `e84_math.c`, `app.ver`, `build_cfw_app.sh`). Built with `qnx6-sh4-gcc 13.5.0`: `293,260 B`, SHA-256 `133498aa83eb6b973fdda0c6d477b3810f099ddb361cbffb6362546cf803b0e6`, `fpchg == 0`, zero `DT_NEEDED`, `.bss` `4,955,936 B` (`-2.71 MiB` vs prior `7.44 MiB`). Keeps 5 curated themes (`#06 GT3 Boost`, `#07 RS Runway HUD`, `#09 McLaren Brow`, `#10 GT-R Trace`, `#16 BMW iD8.5 Live Trace`; dropped `#01`, `#04`, `#08`), pure positive `0.00–1.50 bar` boost (`12:224205 − 12:224201`), `±360°` steering slider, pure gear `1..8/R/PN`, native LVGL `0xFFRRGGBB` direct canvas (zero `g_fb`), `15.15 Hz` (`66 ms`) + `lv_refr_now()`, PDC no-rebake resume, and app-side real polling throttles (`4402` 3s / `4201` 30s / `5881` 250ms, `250 ms` timeout + ECU backoff).
+Reproducible source lives in [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/) (`app_e84_sport_v3.c`, `f1_host_gfx_fast.c`, `e84_math.c`, `app.ver`, `build_cfw_app.sh`). Built with `qnx6-sh4-gcc 13.5.0`: `311,740 B`, SHA-256 `0805f83e1839ef1663c3c8b799eebfc5965122cbf54985f5438cfbc88ada67f3`, `fpchg == 0`, zero `DT_NEEDED`, `.bss` `4,956,744 B` (`+808 B` vs `v3.1.0`). Includes 6 curated themes: `#06 GT3 Boost`, `#07 RS Runway HUD`, `#09 McLaren Brow`, **`#10 GT-R MFD v2 Flat`** (pure 2D flat 3-dial, `0–7000 RPM`, outer amber `PEAK` triangle, no `boost_trace`/`MAP`, `bake 37 ms` / `r_max 6 ms`), `#16 BMW iD8.5 Live Trace`, and **`#17 Ferrari 296 Corsa`** (wide 7-block sweeping tach with white cursor + 20-seg slanted torque bar). Also fixes a **P0 100% CPU busy-spin bug** during full-ECU backoff (`cfw_sleep_ms(200u)` when a cycle sends zero queries).
 
-![E84 Sport v3.1.0 — 5× Redesigned C99 Themes (QEMU SH-4 QNX 6.3.2)](instrument/cfw_sport_v3/previews/e84_sport_v3_5themes_sheet.png)
+![E84 Sport v3.2.0 — 6× Curated C99 Themes (QEMU SH-4 QNX 6.3.2)](instrument/cfw_sport_v3/previews/e84_sport_v32_6themes_sheet.png)
 
-Individual `1280×480` renders: [`#06 Porsche 992 GT3 Boost`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#07 Audi RS Runway HUD (overboost)`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#07 Audi RS Runway HUD (normal)`](instrument/cfw_sport_v3/previews/theme_1_norm.png) · [`#09 McLaren 720S Brow`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#10 GT-R R35 MFD Trace`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#16 BMW iD8.5 M Live Trace`](instrument/cfw_sport_v3/previews/theme_4.png)
+Individual `1280×480` renders: [`#06 GT3 Boost`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#07 RS Runway HUD`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#07 overboost`](instrument/cfw_sport_v3/previews/theme_1_alarm.png) · [`#09 McLaren 720S`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#10 GT-R MFD v2 Flat`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#16 BMW iD8.5 Live`](instrument/cfw_sport_v3/previews/theme_4.png) · [`#17 Ferrari 296 Corsa`](instrument/cfw_sport_v3/previews/theme_5.png) · [`Wrap/Alarm/Stale/Recovery sheet`](instrument/cfw_sport_v3/previews/e84_sport_v32_edge_alarm_sheet.png)
 
 ## Verification Status (Fact vs. Pending)
 
@@ -123,13 +123,13 @@ flowchart LR
     APP -.->|"被动推送 (0 总线耗时)"| PUSH["CFW:231 车速 · CFW:234 加速度"]
 ```
 
-## E84 Sport v3.1.0 — 5 套重构 C99 主题（QEMU SH-4 实机预览）
+## E84 Sport v3.2.0 — 6 套精选 C99 主题（QEMU SH-4 实机预览）
 
-可复现源码位于 [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/)（`app_e84_sport_v3.c`、`f1_host_gfx_fast.c`、`e84_math.c`、`app.ver`、`build_cfw_app.sh`）。由 `qnx6-sh4-gcc 13.5.0` 编译：`293,260 B`，SHA-256 `133498aa83eb6b973fdda0c6d477b3810f099ddb361cbffb6362546cf803b0e6`，`fpchg == 0`，零 `DT_NEEDED`，`.bss` `4,955,936 B`（较前版 `7.44 MiB` 下降 `2.71 MiB`）。保留 5 套重构主题（`#06 GT3 Boost`、`#07 RS Runway HUD`、`#09 McLaren 眉弓`、`#10 GT-R 曲线`、`#16 BMW iD8.5 Live 曲线`；下线 `#01/#04/#08`），采用纯正压 `0.00–1.50 bar`（`12:224205 − 12:224201`）、`±360°` 方向盘滑条、纯档位 `1..8/R/PN`、原生 LVGL `0xFFRRGGBB` 直绘（删除 `g_fb`）、`15.15 Hz`（`66 ms`）+ `lv_refr_now()`、PDC 切回免重烘焙及应用层真节流（`4402` `3 s` / `4201` `30 s` / `5881` `250 ms`、`250 ms` 超时与 ECU 退避）。
+可复现源码位于 [`instrument/cfw_sport_v3/`](instrument/cfw_sport_v3/)（`app_e84_sport_v3.c`、`f1_host_gfx_fast.c`、`e84_math.c`、`app.ver`、`build_cfw_app.sh`）。由 `qnx6-sh4-gcc 13.5.0` 编译：`311,740 B`，SHA-256 `0805f83e1839ef1663c3c8b799eebfc5965122cbf54985f5438cfbc88ada67f3`，`fpchg == 0`，零 `DT_NEEDED`，`.bss` `4,956,744 B`（较 `v3.1.0` 仅 `+808 B`）。包含 6 套主题：`#06 GT3 Boost`、`#07 RS Runway HUD`、`#09 McLaren 眉弓`、**`#10 GT-R MFD v2 扁平版`**（纯 2D 扁平三圆表、`0–7000 RPM`、外缘琥珀金 `PEAK` 三角标、移除折线图与 `MAP`、`bake 37 ms` / `r_max 6 ms`）、`#16 BMW iD8.5 Live 曲线` 及 **`#17 Ferrari 296 Corsa`**（7 段修长宽弧 + 白色游标 + 20 段斜切扭矩条）；同时修复全 ECU 静默退避时的 **P0 `100%` CPU 忙等 bug**（整轮零请求时 `cfw_sleep_ms(200u)`）。
 
-![E84 Sport v3.1.0 — 5 套重构 C99 主题（QEMU SH-4 QNX 6.3.2）](instrument/cfw_sport_v3/previews/e84_sport_v3_5themes_sheet.png)
+![E84 Sport v3.2.0 — 6 套精选 C99 主题（QEMU SH-4 QNX 6.3.2）](instrument/cfw_sport_v3/previews/e84_sport_v32_6themes_sheet.png)
 
-单张 `1280×480` 原图：[`#06 Porsche 992 GT3 Boost`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#07 Audi RS Runway HUD（超增压）`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#07 Audi RS Runway HUD（常规）`](instrument/cfw_sport_v3/previews/theme_1_norm.png) · [`#09 McLaren 720S 眉弓`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#10 GT-R R35 MFD 曲线`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#16 BMW iD8.5 M Live 曲线`](instrument/cfw_sport_v3/previews/theme_4.png)
+单张 `1280×480` 原图：[`#06 GT3 Boost`](instrument/cfw_sport_v3/previews/theme_0.png) · [`#07 RS Runway HUD`](instrument/cfw_sport_v3/previews/theme_1.png) · [`#07 超增压`](instrument/cfw_sport_v3/previews/theme_1_alarm.png) · [`#09 McLaren 720S`](instrument/cfw_sport_v3/previews/theme_2.png) · [`#10 GT-R MFD v2 扁平版`](instrument/cfw_sport_v3/previews/theme_3.png) · [`#16 BMW iD8.5 Live`](instrument/cfw_sport_v3/previews/theme_4.png) · [`#17 Ferrari 296 Corsa`](instrument/cfw_sport_v3/previews/theme_5.png) · [`回环/告警/断联超时/恢复汇总`](instrument/cfw_sport_v3/previews/e84_sport_v32_edge_alarm_sheet.png)
 
 ## 验证状态（事实与待测边界）
 
