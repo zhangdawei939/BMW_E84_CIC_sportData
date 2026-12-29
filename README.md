@@ -8,7 +8,7 @@ Read-only sport telemetry stack for **BMW E84 X1 N20 (`CIC HIGH B1203-490-1143A 
 ![Headunit](https://img.shields.io/badge/Headunit-CIC%20HIGH%20Build%2072%20(QNX%206.3.2%20SH--4)-334155)
 ![Runtime](https://img.shields.io/badge/Base-CFW%200.12.0%20%2F%20LVGL%208.3-2ea043)
 ![Safety](https://img.shields.io/badge/Diagnostics-Read--Only%201A%2F21%2F22%20%7C%20Zero%20NOR-dc2626)
-![License](https://img.shields.io/badge/License-MIT--NC%20(Non--Commercial)-f59e0b)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 ---
 
@@ -99,7 +99,7 @@ flowchart LR
 | `deploy/usb_pack/` | Ready-to-copy FAT32 USB root (`copie_scr.sh`, `E84_MTP03_CFWDIAG/`, `plugins/e84-sport/` `v3.1.0`, `CFW/`, `E84ROLLBACK/`, `USB_DEPLOY_MANUAL.md`, `SHA256SUMS`) |
 | `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`, `src/build_usb_cfwdiag.py`, `receipts/` (`DONE`, `install.log`, `e84_matrix_v2.log`, `e84_matrix_v3.csv`) |
 | `docs/` | `E84_SIGNAL_MAPPING.md`, `e84_signal_mapping.json`, and `assets/` (5-theme QEMU renders) |
-| `LICENSE` | `MIT-NC` (MIT + Non-Commercial clause) |
+| `LICENSE` | `MITNC-1.1` (MIT + No Capture License, `LicenseRef-MITNC-1.1`) |
 
 - `deploy/usb_pack/plugins/e84-sport/` ships prebuilt SH-4 `app.so`, `plugin.ini`, and `receipt.json`; its reproducible C source is maintained on the `DEV` branch (`instrument/cfw_sport_v3/`).
 
@@ -115,7 +115,7 @@ Only read-only diagnostic services (`1A/21/22`) are allowed (`sdata_diag_allowed
 
 ## License
 
-Licensed under **[MIT-NC (MIT Non-Commercial License)](LICENSE)** — personal, educational, research, and non-commercial use/modification/distribution only. Commercial use, resale, or bundling into paid products/services is prohibited without prior written permission. Note that `MIT-NC` is a custom MIT-derived non-commercial license (not OSI-approved standard MIT); third-party components such as [CFW](https://github.com/josemalm32/cic-plugin-framework) and LVGL remain under their own upstream licenses.
+Licensed under the **[MIT + No Capture License (`MITNC-1.1`)](LICENSE)** (`SPDX-License-Identifier: LicenseRef-MITNC-1.1`, upstream: [`the-shop/mitnc`](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)). **`NC` means No Capture — NOT Non-Commercial**: use, modification, distribution, and commercial use are free for everyone except an Excluded Party as defined in Section 2 (entities whose Controlled Group trains general-purpose AI models on public works while imposing asymmetric research restrictions or VIP gating, with TDM rights reserved including EU Directive 2019/790 Art. 4(3)). `MITNC-1.1` is a source-available license (not OSI Open Source). Third-party components such as [CFW](https://github.com/josemalm32/cic-plugin-framework) and LVGL remain under their own upstream licenses. Use on real vehicles is strictly at your own risk.
 
 ---
 
@@ -212,7 +212,7 @@ flowchart LR
 | `deploy/usb_pack/` | 即拷即用 FAT32 U 盘根目录（`copie_scr.sh`、`E84_MTP03_CFWDIAG/`、`plugins/e84-sport/` `v3.1.0`、`CFW/`、`E84ROLLBACK/`、`USB_DEPLOY_MANUAL.md`、`SHA256SUMS`） |
 | `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`、`src/build_usb_cfwdiag.py`、`receipts/`（`DONE`、`install.log`、`e84_matrix_v2.log`、`e84_matrix_v3.csv`） |
 | `docs/` | `E84_SIGNAL_MAPPING.md`、`e84_signal_mapping.json` 及 `assets/`（5 套主题 QEMU 预览图） |
-| `LICENSE` | `MIT-NC`（MIT + 非商业使用条款） |
+| `LICENSE` | `MITNC-1.1`（MIT + No Capture 许可，`LicenseRef-MITNC-1.1`） |
 
 - `deploy/usb_pack/plugins/e84-sport/` 仅含预编译 SH-4 `app.so`、`plugin.ini` 与 `receipt.json`，其可复现 C 源码维护于 `DEV` 分支（`instrument/cfw_sport_v3/`）。
 
@@ -228,4 +228,4 @@ flowchart LR
 
 ## 开源协议
 
-本项目采用 **[MIT-NC（MIT 非商业许可协议）](LICENSE)** —— 仅限个人学习、研究与非商业用途使用、修改与分发；未经版权持有人书面许可，严禁任何形式的商业使用、收费转售或捆绑进商业产品/服务。*说明：`MIT-NC` 为基于 MIT 文本追加非商业限制的自定义协议，并非 OSI 认证的标准 MIT 协议；[CFW](https://github.com/josemalm32/cic-plugin-framework) 与 LVGL 等第三方组件仍遵循各自上游协议。*
+本项目采用 **[MIT + No Capture License（`MITNC-1.1`）](LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.1`，上游协议文本：[`the-shop/mitnc`](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)）。**这里的 `NC` 指 No Capture（非“非商业”）**：除第 2 条定义的受排除主体（使用公开作品训练通用 AI 模型、同时对公众施加不对称研究限制或 VIP 门槛的实体及其受控集团，同时保留包括 EU Directive 2019/790 Art. 4(3) 在内的文本与数据挖掘权利）外，其余个人与企业均享有自由使用、修改、分发及商用权利。*说明：`MITNC-1.1` 属于 source-available（源码可用）协议，并非 OSI 认证的标准开源协议；[CFW](https://github.com/josemalm32/cic-plugin-framework) 与 LVGL 等第三方组件仍遵循各自上游协议；实车使用风险自负。*
