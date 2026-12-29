@@ -94,6 +94,67 @@ int main(void) {
     assert(!snap.speed_updated_ms && !snap.gear_updated_ms && !snap.pdc_updated_ms);
     assert(!snap.rpm_updated_ms && !snap.g_updated_ms && !snap.coolant.updated_ms && !snap.oil.updated_ms);
 
+    e84_hmi_field_state_t states[E84_HMI_FIELD_COUNT];
+    e84_hmi_proxy_node_t proxies[4];
+    uint32_t head = 0;
+    uint8_t expect[8];
+    assert(e84_hmi_find_vehicle(read_fixture, &f) == VEHICLE);
+    assert(e84_hmi_vehicle_connected(read_fixture, &f, VEHICLE));
+
+    assert(e84_hmi_vehicle_vtable() == E84_VA_VTV_CPXY_VEHICLE + 8u);
+    assert(e84_hmi_proxy_list(read_fixture, &f, &head, proxies, 4) == 1);
+    assert(head == NODE && proxies[0].node == NODE && proxies[0].next == 0 &&
+           proxies[0].proxy == VEHICLE && proxies[0].proxy_read &&
+           proxies[0].vtable == E84_VA_VTV_CPXY_VEHICLE + 8u &&
+           proxies[0].fblock_id == E84_CPXY_VEHICLE_FBLOCK_ID &&
+           proxies[0].inst_id == E84_CPXY_VEHICLE_INST_ID_DEFAULT &&
+           proxies[0].conn_state == 2u);
+    f.head = 0;
+    assert(e84_hmi_proxy_list(read_fixture, &f, &head, proxies, 4) == 0 && head == 0);
+    f.head = NODE;
+    f.unreadable = E84_VA_SVC_CREATED_PROXIES;
+    assert(e84_hmi_proxy_list(read_fixture, &f, &head, proxies, 4) == 0 && head == 0);
+    f.unreadable = 0;
+    f.node[2] = 0;
+    assert(e84_hmi_proxy_list(read_fixture, &f, &head, proxies, 4) == 1);
+    assert(proxies[0].proxy == 0 && !proxies[0].proxy_read);
+    f.node[2] = VEHICLE;
+
+    assert(e84_hmi_find_vehicle_object(read_fixture, &f) == VEHICLE);
+    put32(f.vehicle + E84_CPXY_BASE_OFF_CONN_STATE, 0);
+    assert(e84_hmi_find_vehicle(read_fixture, &f) == 0);
+    assert(e84_hmi_find_vehicle_object(read_fixture, &f) == VEHICLE);
+    f.vehicle[E84_CPXY_BASE_OFF_FBLOCK_ID] = 0x06;
+    assert(e84_hmi_find_vehicle_object(read_fixture, &f) == 0);
+    f.vehicle[E84_CPXY_BASE_OFF_FBLOCK_ID] = E84_CPXY_VEHICLE_FBLOCK_ID;
+    put32(f.vehicle + E84_CPXY_BASE_OFF_CONN_STATE, 2u);
+    assert(e84_hmi_find_vehicle(read_fixture, &f) == VEHICLE);
+
+    assert(e84_hmi_field_probe(read_fixture, &f, VEHICLE, states, E84_HMI_FIELD_COUNT) ==
+           E84_HMI_FIELD_COUNT);
+    for (unsigned i = 0; i < E84_HMI_FIELD_COUNT; ++i) {
+        assert(states[i].name && states[i].size >= 1 && states[i].size <= sizeof(states[i].raw));
+        assert(states[i].read_ok && states[i].vtable_ok && states[i].id_ok && states[i].valid_flag);
+        assert(states[i].actual_vtable == e84_hmi_fields[i].vtable + 8u);
+        assert(states[i].actual_id == e84_hmi_fields[i].id);
+    }
+    put16(expect, 12000u);
+    assert(memcmp(states[E84_HMI_F_RPM].raw, expect, 2) == 0);
+    put16(expect, 6401u);
+    assert(memcmp(states[E84_HMI_F_SPEED].raw, expect, 2) == 0);
+    expect[0] = 128u;
+    assert(memcmp(states[E84_HMI_F_THR].raw, expect, 1) == 0);
+    put16(expect, 34000u);
+    assert(memcmp(states[E84_HMI_F_STEER].raw, expect, 2) == 0);
+    put16(expect, (uint16_t)-121);
+    assert(memcmp(states[E84_HMI_F_TORQUE].raw, expect, 2) == 0);
+    put32(expect, E84_GEARBOX_REVERSE);
+    assert(memcmp(states[E84_HMI_F_GEAR].raw, expect, 4) == 0);
+    expect[0] = 138u;
+    expect[1] = 158u;
+    assert(memcmp(states[E84_HMI_F_TEMP].raw, expect, 2) == 0);
+    assert(states[E84_HMI_F_ACCEL].size == 6);
+
     temp[1] = UINT8_MAX;
     put16(accel + 2, 0);
     put16(accel + 4, 16);
@@ -110,6 +171,16 @@ int main(void) {
     assert(e84_hmi_cache_sample(&cache, read_fixture, &f, &cfg, 2000u, true, &snap) == 3);
     assert(!snap.rpm_valid && !snap.speed_valid && !snap.thr_valid && !snap.steer_valid && !snap.oil.valid);
     assert(snap.coolant.valid && snap.g_max_x100 == 4);
+
+    assert(e84_hmi_field_probe(read_fixture, &f, VEHICLE, states, E84_HMI_FIELD_COUNT) ==
+           E84_HMI_FIELD_COUNT);
+    assert(!states[E84_HMI_F_RPM].read_ok);
+    assert(states[E84_HMI_F_SPEED].read_ok && !states[E84_HMI_F_SPEED].vtable_ok &&
+           states[E84_HMI_F_SPEED].id_ok && states[E84_HMI_F_SPEED].valid_flag);
+    assert(states[E84_HMI_F_THR].read_ok && states[E84_HMI_F_THR].vtable_ok &&
+           !states[E84_HMI_F_THR].id_ok && states[E84_HMI_F_THR].valid_flag);
+    assert(states[E84_HMI_F_STEER].read_ok && states[E84_HMI_F_STEER].vtable_ok &&
+           states[E84_HMI_F_STEER].id_ok && !states[E84_HMI_F_STEER].valid_flag);
 
     put32(f.vehicle + E84_CPXY_BASE_OFF_CONN_STATE, 0);
     assert(e84_hmi_cache_sample(&cache, read_fixture, &f, &cfg, 2016u, false, &snap) == 0);

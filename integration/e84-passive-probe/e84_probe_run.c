@@ -120,13 +120,28 @@ static unsigned long monotonic_sec(void)
     return clock_gettime(CLOCK_MONOTONIC, &now) == 0 ? (unsigned long)now.tv_sec : 0;
 }
 
-static int capture(char *pkg, char *base, char *tag, char *root, char *duration, bool ui)
+typedef enum { PROBE_MODE_NDR, PROBE_MODE_FIELDS } probe_mode_t;
+
+static const char *state_name(probe_mode_t mode, int rc)
+{
+    if (rc == 130) return "INTERRUPTED\n";
+    if (mode == PROBE_MODE_NDR)
+        return rc == 0 ? "NDR_CAPTURED\n" : rc == 4 ? "NDR_PARTIAL\n" :
+               rc == 3 ? "NDR_EMPTY\n" : "ERROR\n";
+    return rc == 0 ? "FIELDS_CAPTURED\n" : rc == 4 ? "FIELDS_PARTIAL\n" :
+           rc == 3 ? "FIELDS_EMPTY\n" : "ERROR\n";
+}
+
+static int capture(char *pkg, char *base, char *tag, char *root, char *duration, bool ui,
+                   probe_mode_t mode, long hmi_pid)
 {
     struct stat media;
-    char dir[PATH_MAX], ndr[128], display[128], progress[128], result[128];
-    int ndr_log = -1, rc = 1;
-    pid_t ndr_pid = -1, ui_pid = -1;
-    bool ndr_staged = false, ui_staged = false;
+    char dir[PATH_MAX], child[128], display[128], progress[128], result[128], pid[24];
+    const char *binary = mode == PROBE_MODE_NDR ? "e84_ndr_probe" : "e84_field_probe";
+    const char *log_name = mode == PROBE_MODE_NDR ? "NDR.LOG" : "FIELD.LOG";
+    int child_log = -1, rc = 1;
+    pid_t child_pid = -1, ui_pid = -1;
+    bool child_staged = false, ui_staged = false;
     const struct timespec pause = {0, 100000000L};
     if (tag && (lstat(tag, &media) != 0 || !S_ISREG(media.st_mode))) return 1;
     if (strlen(base) >= sizeof(dir) - 4) return 2;
@@ -139,14 +154,15 @@ static int capture(char *pkg, char *base, char *tag, char *root, char *duration,
         if (errno != EEXIST || i == 9) { perror(dir); return 1; }
     }
 
-    snprintf(ndr, sizeof(ndr), E84_PROBE_RAM "/e84-ndr-%ld", (long)getpid());
+    snprintf(child, sizeof(child), E84_PROBE_RAM "/%s-%ld",
+             mode == PROBE_MODE_NDR ? "e84-ndr" : "e84-fields", (long)getpid());
     snprintf(display, sizeof(display), E84_PROBE_RAM "/e84-ui-%ld", (long)getpid());
     snprintf(progress, sizeof(progress), E84_PROBE_RAM "/e84-progress-%ld", (long)getpid());
     snprintf(result, sizeof(result), E84_PROBE_RAM "/e84-result-%ld", (long)getpid());
     if (ui) unlink(result);
     if (ui) unlink(progress);
-    ndr_staged = stage(pkg, "e84_ndr_probe", ndr);
-    if (ui && ndr_staged) ui_staged = stage(pkg, "e84_probe_ui", display);
+    child_staged = stage(pkg, binary, child);
+    if (ui && child_staged) ui_staged = stage(pkg, "e84_probe_ui", display);
     if (!same_media(tag, &media) || chdir(dir) != 0) goto cleanup;
     struct stat output;
     if (tag && (stat(".", &output) != 0 || output.st_dev != media.st_dev)) goto cleanup;
@@ -163,43 +179,66 @@ static int capture(char *pkg, char *base, char *tag, char *root, char *duration,
     struct utsname machine;
     char snapshot[1024];
     int len = uname(&machine) == 0 ? snprintf(snapshot, sizeof(snapshot),
-        "system=%s release=%s machine=%s\nmode=passive_ndr cpxy=disabled uds=disabled\n"
+        "system=%s release=%s machine=%s\nmode=%s\n"
         "input_root=%s duration_s=%s output=%s\n", machine.sysname, machine.release,
-        machine.machine, root, duration, dir) : -1;
+        machine.machine,
+        mode == PROBE_MODE_NDR ? "passive_ndr cpxy=disabled uds=disabled"
+                               : "field_probe ndr=disabled uds=readonly_whitelist screen=disabled",
+        root, duration, dir) : -1;
     bool snapshot_written = len > 0 && (size_t)len < sizeof(snapshot) &&
                             write(system, snapshot, (size_t)len) == len;
-    if (!sync_close(system) || !snapshot_written || !ndr_staged) goto finish;
+    if (!sync_close(system) || !snapshot_written || !child_staged) goto finish;
 
     if (stopped || !same_media(tag, &media)) { rc = 130; goto finish; }
-    ndr_log = new_log("NDR.LOG");
-    if (ndr_log < 0) goto finish;
-    char *ndr_args[] = {ndr, "-q", "-W", "-d", duration, "-r", root, "-s", progress, NULL};
-    ndr_pid = launch(ndr, ndr_args, ndr_log);
-    if (ndr_pid < 0) goto finish;
+    child_log = new_log(log_name);
+    if (child_log < 0) goto finish;
+    char *child_args[12];
+    int arg_count = 0;
+    child_args[arg_count++] = child;
+    if (mode == PROBE_MODE_NDR) {
+        child_args[arg_count++] = "-q";
+        child_args[arg_count++] = "-W";
+        child_args[arg_count++] = "-d";
+        child_args[arg_count++] = duration;
+        child_args[arg_count++] = "-r";
+        child_args[arg_count++] = root;
+        child_args[arg_count++] = "-s";
+        child_args[arg_count++] = progress;
+    } else {
+        child_args[arg_count++] = "-d";
+        child_args[arg_count++] = duration;
+        if (hmi_pid > 0) {
+            snprintf(pid, sizeof(pid), "%ld", hmi_pid);
+            child_args[arg_count++] = "-H";
+            child_args[arg_count++] = pid;
+        }
+    }
+    child_args[arg_count] = NULL;
+    child_pid = launch(child, child_args, child_log);
+    if (child_pid < 0) goto finish;
     if (ui_staged && !stopped && same_media(tag, &media)) {
         char *args[] = {display, "-s", progress, "-f", result, tag ? "-t" : NULL, tag, NULL};
         ui_pid = launch(display, args, -1);
     }
 
     unsigned long start = monotonic_sec();
-    int ndr_status, waited;
-    while ((waited = reap(ndr_pid, &ndr_status, WNOHANG)) == 0) {
+    int child_status, waited;
+    while ((waited = reap(child_pid, &child_status, WNOHANG)) == 0) {
         if (stopped || !same_media(tag, &media)) { rc = 130; break; }
         if (monotonic_sec() - start >= (unsigned long)atoi(duration) + 5) break;
         nanosleep(&pause, NULL);
     }
-    if (waited != 0) ndr_pid = -1;
-    if (waited == 1 && WIFEXITED(ndr_status)) {
-        int child_rc = WEXITSTATUS(ndr_status);
+    if (waited != 0) child_pid = -1;
+    if (waited == 1 && WIFEXITED(child_status)) {
+        int child_rc = WEXITSTATUS(child_status);
         if (child_rc == 0 || child_rc == 3 || child_rc == 4 || child_rc == 130) rc = child_rc;
     }
 
 finish:
-    cancel(ndr_pid);
-    if (ndr_log >= 0 && !sync_close(ndr_log) && rc != 130) rc = 1;
+    cancel(child_pid);
+    if (child_log >= 0 && !sync_close(child_log) && rc != 130) rc = 1;
     if (stopped || !same_media(tag, &media)) rc = 130;
-    const char *state = rc == 0 ? "NDR_CAPTURED\n" : rc == 4 ? "NDR_PARTIAL\n" :
-                        rc == 3 ? "NDR_EMPTY\n" : rc == 130 ? "INTERRUPTED\n" : "ERROR\n";
+    const char *state = state_name(mode, rc);
     bool saved = false;
     if (same_media(tag, &media)) {
         status = new_log("STATUS.NEW");
@@ -232,7 +271,7 @@ finish:
 
 cleanup:
     cancel(ui_pid);
-    if (ndr_staged) unlink(ndr);
+    if (child_staged) unlink(child);
     if (ui_staged) unlink(display);
     unlink(progress);
     unlink(result);
@@ -243,8 +282,10 @@ int main(int argc, char **argv)
 {
     char *pkg = NULL, *base = NULL, *tag = NULL, *root = "/dev/ndr/name", *duration = "165";
     bool ui = true;
+    probe_mode_t mode = PROBE_MODE_NDR;
+    long hmi_pid = 0;
     int opt;
-    while ((opt = getopt(argc, argv, "p:o:t:r:d:n")) != -1) {
+    while ((opt = getopt(argc, argv, "p:o:t:r:d:nfH:")) != -1) {
         switch (opt) {
         case 'p': pkg = optarg; break;
         case 'o': base = optarg; break;
@@ -252,14 +293,17 @@ int main(int argc, char **argv)
         case 'r': root = optarg; break;
         case 'd': duration = optarg; break;
         case 'n': ui = false; break;
+        case 'f': mode = PROBE_MODE_FIELDS; ui = false; break;
+        case 'H': hmi_pid = atol(optarg); break;
         default: return 2;
         }
     }
     if (!pkg || !base || !*base || root[0] != '/' || (tag && tag[0] != '/') || optind != argc ||
         !*duration || strlen(duration) > 3 || strspn(duration, "0123456789") != strlen(duration) ||
-        atoi(duration) < 1 || atoi(duration) > 600) {
+        atoi(duration) < 1 || atoi(duration) > 600 || hmi_pid < 0 ||
+        (hmi_pid > 0 && mode != PROBE_MODE_FIELDS)) {
         fprintf(stderr, "Usage: %s -p package -o new_output_base [-t absolute_tag] "
-                        "[-r absolute_ndr_root] [-d seconds] [-n]\n", argv[0]);
+                        "[-r absolute_ndr_root] [-d seconds] [-n] [-f [-H hmi_pid]]\n", argv[0]);
         return 2;
     }
     signal(SIGHUP, stop);
@@ -270,7 +314,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "Cannot reserve E84 passive probe (already running or QNX name service unavailable)\n");
         return 5;
     }
-    int rc = capture(pkg, base, tag, root, duration, ui);
+    int rc = capture(pkg, base, tag, root, duration, ui, mode, hmi_pid);
     name_detach(owner, 0);
     return rc;
 }
