@@ -1,14 +1,14 @@
 {
   "id": "e84-sport",
-  "version": "3.1.0",
+  "version": "3.3.0",
   "files": {
-    "app.so": "133498aa83eb6b973fdda0c6d477b3810f099ddb361cbffb6362546cf803b0e6",
-    "plugin.ini": "5049a7e252863a75e6e451fe1825362e9cfdf9a6293ba6f8647714aa491a2db3"
+    "app.so": "b0da9433fc163791f6dee804dc7cbdad6d9a38ee516e16d22a633ca24d2531e9",
+    "plugin.ini": "9d69c2eae542c6ecf8192c3e7e5ca2326c934cc76101401140d579dd37a8e191"
   },
   "bytes": {
-    "app.so": 293260
+    "app.so": 311912
   },
   "fpchg": 0,
   "dt_needed": [],
-  "validation": "v3.1.0 5x redesigned C99 themes (#06 GT3 tapered boost, #07 RS HUD boost tape, #09 McLaren SF90 brow, #10 GT-R 20s trace, #16 BMW iD8.5 Live trace); pure positive 0.00-1.50 bar (12:224205 - 12:224201), +-360 deg steer, pure 1..8/R/PN gear, 0xFFRRGGBB direct LVGL canvas (BSS -2.71 MiB), 15Hz lv_refr_now(), app-side throttling (4402 3s / 4201 30s / 5881 250ms), 250ms timeout + ECU backoff; SH-4 QNX 6.3.2 QEMU verified (fpchg=0, zero DT_NEEDED, PDC_OK); real-car road validation pending"
+  "validation": "v3.3.0 real-car stability & UX update: default order #10 GT-R MFD v2 Flat -> #09 McLaren 720S -> #06 GT3 -> #07 RS HUD -> #16 BMW iD8.5 Live -> #17 Ferrari 296 Corsa with new CFW_DATA key theme_v33; 600ms QUERY_TIMEOUT_MS, skip <5 straight fails, 1.5s->3s backoff >=5/8 fails (instant clear on success), 15ms poll gap (200ms sleep when all ECUs in backoff), relaxed stale windows (fast 8s, temp 15s, oil 20s), CFW:231 speed held while parked at 0 km/h, DME 12:225881==0 directly refreshes PN so EGS 18:210A hiccups never blank PN, app_open diagnostic logging. SH-4 QNX 6.3.2 QEMU unit (UNIT_V33_DONE fail=0) + 5-shot E2E visual tests passed (fpchg=0, zero DT_NEEDED); real-car road validation pending"
 }
