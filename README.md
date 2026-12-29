@@ -2,7 +2,7 @@
 
 **English** | [简体中文](#简体中文)
 
-Real-car-grounded sport telemetry stack for **BMW E84 X1 N20 (`CIC HIGH B1203-490-1143A Build 72`, QNX 6.3.2 / Renesas SH7785)** built on **CFW 0.12.0** + native QNX **`mtp03`** read-only diagnostics (`cfwdiagd_mtp03`) + **`E84 Sport v2.0.0`** (9 lazy-loaded themes).
+Read-only sport telemetry stack for **BMW E84 X1 N20 (`CIC HIGH B1203-490-1143A Build 72`, QNX 6.3.2 / Renesas SH7785)** running on **CFW 0.12.0** (LVGL 8.3), native QNX **`mtp03`** diagnostics (`cfwdiagd_mtp03`), and the **`E84 Sport v2.0.0`** UI plugin.
 
 ![Vehicle](https://img.shields.io/badge/Vehicle-BMW%20E84%20X1%20N20%20(MEVD17.2.4%20%2F%208HP45)-1f6feb)
 ![Headunit](https://img.shields.io/badge/Headunit-CIC%20HIGH%20Build%2072%20(QNX%206.3.2%20SH--4)-334155)
@@ -11,9 +11,9 @@ Real-car-grounded sport telemetry stack for **BMW E84 X1 N20 (`CIC HIGH B1203-49
 
 ---
 
-## Real-Car Baseline Architecture
+## Architecture
 
-Stock CFW `cfwdiagd` (`18,296 B`) only connects to TCP `127.0.0.1:10200` (MOIP 1.2), which does not exist on E84 Build 72 (`TCP_10200_LISTENING=0`). This baseline keeps **CFW 0.12.0** intact and replaces only `/mnt/hbdebug/cicfw/cfwdiagd` on HDD with **`cfwdiagd_mtp03`** (`27,888 B`), talking directly to native QNX IPC `/dev/name/local/mtp03-{in,out}`.
+On E84 Build 72, stock CFW `cfwdiagd` (`18,296 B`) targets TCP `127.0.0.1:10200`, which is absent on this head unit (`TCP_10200_LISTENING=0`). This stack runs **`cfwdiagd_mtp03`** (`27,888 B`) at `/mnt/hbdebug/cicfw/cfwdiagd` while keeping CFW 0.12.0 intact, forwarding read-only `cfw_car_query()` requests over native QNX IPC `/dev/name/local/mtp03-{in,out}`.
 
 ```mermaid
 flowchart LR
@@ -24,75 +24,70 @@ flowchart LR
     APP -.->|"Passive push (0 bus cost)"| PUSH["CFW:231 Speed · CFW:234 Accel"]
 ```
 
-## Verification Status (Fact vs. Pending)
+## Verification Status
 
-| Component | Status | Concrete Evidence |
+| Component | Status | Evidence |
 | --- | --- | --- |
-| **Native `mtp03` diagnostic path** | **Verified on real car** | `E84_MTP03_PROBE` & `R2`: `DONE=OK`, 104 MOST registry entries, `00/60/12/18` `1A80 OK`, `TCP_10200_LISTENING=0` |
-| **HDD-only `cfwdiagd_mtp03` swap** | **Verified on real car** | [receipts/install.log](integration/e84-mtp03-cfwdiag/receipts/install.log): `DONE=OK`, `BACKUP_EXISTS=.../cfwdiagd.orig`, `SZ_SRC=27888 SZ_TMP=27888`, `MV_RC=0`, `INSTALLED_OK` |
-| **Signal mapping (`e84-matrix`)** | **Verified on real car** | `v0.1.1` video + `v0.2.0` `e84_matrix_v2.log` (`1,660` lines, `244.6s`, 4 aligned videos) + `v0.3.0` `e84_matrix_v3.csv` (`671` data rows, `691.3s`, `0–76.9 km/h`, `677–3866 rpm`, ZF 8HP45 G1–G8 ratios within `-0.6% ~ +1.7%`) |
-| **`plugins/e84-sport` v2.0.0** | **Verified in SH-4 QNX QEMU** | `app.so` (`41,992 B`, SHA-256 `7b9ab38a...`): 9 lazy-loaded themes + 10-query fast poll + 20 ms smoothing; real-car road validation of v2.0.0 UI is **pending** |
-| **Blank-unit cold install of `deploy/usb_pack/`** | **Not yet re-tested** | `deploy/usb_pack/copie_scr.sh` is the HDD-only `cfwdiagd_mtp03` swapper (see Prerequisites below) |
-| **Earlier dual-process stack (`instrument/`)** | **Host + QEMU only** | Standalone `e84_telemetry_d` + `e84_dash_ui` + 9 `.so` plugins archived in `archive/dual_process_usb_pack/`; not bound to `/dev/ipc` real K-CAN |
+| **`cfwdiagd_mtp03` HDD deployment** | **Verified on real car** | [receipts/DONE](integration/e84-mtp03-cfwdiag/receipts/DONE) (`OK`) and [receipts/install.log](integration/e84-mtp03-cfwdiag/receipts/install.log) (`BACKUP_EXISTS=.../cfwdiagd.orig`, `SZ_SRC=27888 SZ_TMP=27888 EXPECTED=27888`, `MV_RC=0`, `INSTALLED_OK`) |
+| **ECU signal mapping** | **Verified on real car** | [e84_matrix_v2.log](integration/e84-mtp03-cfwdiag/receipts/e84_matrix_v2.log) (`1,660` lines) and [e84_matrix_v3.csv](integration/e84-mtp03-cfwdiag/receipts/e84_matrix_v3.csv) (`671` data rows, `0–76.9 km/h`, `677–3866 rpm`, ZF 8HP45 G1–G8 ratio match `-0.6% ~ +1.7%`) |
+| **`plugins/e84-sport` v2.0.0** | **Verified in SH-4 QNX QEMU** | [receipt.json](deploy/usb_pack/plugins/e84-sport/receipt.json): `app.so` (`41,992 B`, SHA-256 `7b9ab38a...`), 9 lazy-loaded themes + 10-query fast poll + 20 ms smoothing; real-car road validation pending |
+| **Blank-unit install with `deploy/usb_pack/`** | **Requires CFW 0.12.0 prerequisite** | `deploy/usb_pack/copie_scr.sh` (`3,500 B`) performs HDD-only `cfwdiagd_mtp03` installation (zero NOR writes) and does not install CFW 0.12.0 onto a blank unit |
 
-## Real-Car Verified Signals (`docs/e84_signal_mapping.json`)
+## Signal Map Summary (`docs/e84_signal_mapping.json`)
 
-25 machine-readable entries (`19` locked, `1` `pn_only_caps_at_6`, `1` `unit_tbd`, `1` `scale_est`, `2` `redundant`, `1` `dsc_volt_raw`)—full byte offsets and formulas in [docs/E84_SIGNAL_MAPPING.md](docs/E84_SIGNAL_MAPPING.md):
+25 machine-readable entries (`19` `locked`, `1` `pn_only_caps_at_6`, `1` `unit_tbd`, `1` `scale_est`, `2` `redundant`, `1` `dsc_volt_raw`). Full offsets, byte order, and formulas are in [docs/E84_SIGNAL_MAPPING.md](docs/E84_SIGNAL_MAPPING.md).
 
 | Tier | Source / Request | Signals (Measured Range) |
 | --- | --- | --- |
 | **Passive push** (`0` bus cost) | `CFW:231`, `CFW:234` | `speed_kmh` (`0.0–76.9 km/h`), `accel_long_raw` (`-118 ~ +91`, unit TBD) |
-| **Fast** (`~150–250 ms`) | DME `12:224000` (43 B bundle) | `rpm` (`677–3866 rpm`), `torque_nm` (`-23.5 ~ +215.0 Nm`), `iat_c` (`15.7–33.0 °C`), `coolant_c` (`71.2–93.7 °C`) |
-| **Fast** (`~150–250 ms`) | DME `12:224600`, `12:225881` | `throttle_pct` (`0.0–86.9%`), `gear_dme` (P/N check only; caps at 6th gear) |
-| **Fast** (`~150–250 ms`) | EGS `18:210A` | `gear_egs` (real 8-speed `1..8`, `0x0A=R`; ZF 8HP45 ratio match `< 1%` on G2–G7) |
+| **Fast** (`~150–250 ms`) | DME `12:224000` (43 B) | `rpm` (`677–3866 rpm`), `torque_nm` (`-23.5 ~ +215.0 Nm`), `iat_c` (`15.7–33.0 °C`), `coolant_c` (`71.2–93.7 °C`) |
+| **Fast** (`~150–250 ms`) | DME `12:224600`, `12:225881` | `throttle_pct` (`0.0–86.9%`), `gear_dme` (P/N check only; caps at 6) |
+| **Fast** (`~150–250 ms`) | EGS `18:210A` | `gear_egs` (`1..8`, `0x0A=R`; ZF 8HP45 ratio error `< 1%` on G2–G7) |
 | **Fast** (`~150–250 ms`) | DSC `29:2102` | `steer_deg` (`-517.9° ~ +398.5°`), `brake_raw` (`37–6972`, bar scale est.), `dsc_volt_raw` (`158–189`) |
 | **Medium** (`300–500 ms`) | `12:22480B`, `12:224205`, `18:2103/04/05`, `29:2101/05` | `pedal_pct` (`0–39.6%`), `map_mbar` (`≤1344`), `egs_out_rpm`, `turbine_rpm`, 4-wheel speeds, `brake_switch`, `wheel_dir_fwd` |
 | **Slow** (`3–10 s`) | `12:224402`, `12:224201`, `18:2101`, `60:2121` | `oil_c` (`63.7–89.2 °C`), `baro_mbar` (`1020–1023`), `atf_c` (`46–62 °C`), `volt_v` (`12.81–15.03 V`) |
 
-## Known Real-Car Pitfalls
-1. **EGS `0x18` rejects UDS `22 xxxx`**: `22600C/22602E/22DA2E/226000` return `NRC 0x12`; use **KWP `18:21xx`**.
-2. **DME `12:225881` caps at gear 6**: G7/G8 report `6`; use **`18:210A`** for true 8-speed gear (with `12:225881 == 0` for P/N).
-3. **Standard OBD `22 F4xx` / `22 F150` & KOMBI `22 xxxx` are dead (`NRC 0x12`)**: Use `12:224000` (43 B bundle) and `60:2121`.
-4. **CFW plugin compiler bug**: Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` with `-Os -fPIC` drops `static` flag loads/tests (`SIGSEGV ip=0x08057454`). **Use `qnx6-sh4-gcc 13.5.0` or GCC 14+**, and keep `fpchg == 0`.
-5. **Minimal QNX 6.3.2 shell lacks `wc` / `tr`**: USB scripts use pure `ksh` + `ls -l` field 5 for binary size verification.
+## Known Real-Car Constraints
 
-## Quick Start — Real-Car USB Deployment (`deploy/usb_pack/`)
+1. **EGS `0x18` rejects UDS `22 xxxx`** (`NRC 0x12`): use KWP `18:21xx`.
+2. **DME `12:225881` caps at gear 6**: use `18:210A` for true 8-speed gear (`12:225881 == 0` for P/N).
+3. **Standard OBD `22 F4xx` / `22 F150` and KOMBI `22 xxxx` return `NRC 0x12`**: use `12:224000` and `60:2121`.
+4. **SH-4 plugin toolchain**: Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` with `-Os -fPIC` drops `static` flag checks (`SIGSEGV ip=0x08057454`). Compile CFW `app.so` with `qnx6-sh4-gcc 13.5.0` or GCC 14+, keeping `fpchg == 0`.
+5. **Minimal QNX 6.3.2 shell lacks `wc` / `tr`**: USB scripts use pure `ksh` and `ls -l` field 5 for size checks.
 
-**Prerequisite (blank head unit):** Enable `HU_CIC -> 3000 HMI -> REMOTE_HMI = aktiv` and install official **CFW 0.12.0** first. Current `deploy/usb_pack/copie_scr.sh` (`3,500 B`) is the **HDD-only `cfwdiagd_mtp03` swapper** (zero NOR writes; it does **not** install CFW 0.12.0 onto a blank unit).
+## USB Deployment (`deploy/usb_pack/`)
 
-1. Verify checksums on your computer:
+**Prerequisite (blank head unit):** Set `HU_CIC -> 3000 HMI -> REMOTE_HMI = aktiv` and install official **CFW 0.12.0** before using this USB pack.
+
+1. Verify checksums on PC:
    ```bash
    cd deploy/usb_pack && sha256sum -c SHA256SUMS
    ```
-2. Copy everything inside `deploy/usb_pack/` directly to the **root of a FAT32 USB drive** (`E84_MTP03_CFWDIAG/DONE` is intentionally omitted so first insertion executes the swap).
-3. Start the CIC and plug into the glovebox USB port; wait **10–15 s** for `copie_scr.sh` to replace `/mnt/hbdebug/cicfw/cfwdiagd` (`18,296 B → 27,888 B`, backing up `cfwdiagd.orig`) and write `E84_MTP03_CFWDIAG/DONE=OK`.
-4. Open **Settings → CFW → Install and manage apps → + E84 Sport**, then launch **Vehicle Information → E84 Sport**.
-5. **Rollback**: Remove plugin in CFW Settings, or create an empty file `E84_MTP03_CFWDIAG/rollback` on USB and re-insert to restore `cfwdiagd.orig`.
+2. Copy everything inside `deploy/usb_pack/` to the **root of a FAT32 USB drive** (`E84_MTP03_CFWDIAG/DONE` is absent so first insertion runs automatically).
+3. Start the CIC, plug into the glovebox USB port, and wait **10–15 s** for `copie_scr.sh` to install `cfwdiagd_mtp03` (`18,296 B → 27,888 B`, backing up `/mnt/hbdebug/cicfw/cfwdiagd.orig`) and write `E84_MTP03_CFWDIAG/DONE=OK`.
+4. Open **Settings → CFW → Install and manage apps → + E84 Sport**, then open **Vehicle Information → E84 Sport**.
+5. **Rollback**: Remove the plugin in CFW Settings; to restore stock `cfwdiagd.orig`, create an empty file `E84_MTP03_CFWDIAG/rollback` on the USB drive and re-insert.
 
-## Repository Layout & Branch Model
-| Path | Purpose |
+## Repository Layout & Build Notes
+
+| Path | Contents |
 | --- | --- |
-| `deploy/usb_pack/` | **PRD FAT32 USB root mirror** (`copie_scr.sh`, `E84_MTP03_CFWDIAG/`, `plugins/e84-sport/` v2.0.0, `CFW/`, `E84ROLLBACK/`, `USB_DEPLOY_MANUAL.md`, `SHA256SUMS`) |
-| `integration/e84-mtp03-cfwdiag/` | `cfwdiagd_mtp03.c` source, build scripts, `sprint2.2` USB snapshot, and real-car `receipts/` (`DONE`, `install.log`, `e84_matrix_v2.log`, `e84_matrix_v3.csv`) |
-| `integration/` | `e84-stage1-ui/`, `e84-passive-probe/`, `e84_ioc_capture.*`, `legacy-usb-dump/` |
-| `instrument/` | Core C99 dashboard source, host VM, SH-4 theme plugins, `audit_sh4_elf.sh`, and test suites (`LC_ALL=C make verify-all test-plugins`) |
-| `archive/dual_process_usb_pack/` | Archived earlier standalone dual-process SH-4 USB pack |
-| `docs/` | Signal mapping, handoff, parking handoff, architecture, and artifacts docs |
+| `deploy/usb_pack/` | Ready-to-copy FAT32 USB root (`copie_scr.sh`, `E84_MTP03_CFWDIAG/`, `plugins/e84-sport/`, `CFW/`, `E84ROLLBACK/`, `USB_DEPLOY_MANUAL.md`, `SHA256SUMS`) |
+| `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`, `src/build_usb_cfwdiag.py`, `receipts/` (`DONE`, `install.log`, `e84_matrix_v2.log`, `e84_matrix_v3.csv`) |
+| `docs/` | `E84_SIGNAL_MAPPING.md` and `e84_signal_mapping.json` |
 
-| Branch | Role | Tags |
-| --- | --- | --- |
-| **`main`** (PRD / default) | Real-car verified baseline + `deploy/usb_pack/`; `SIM_DEMO=0` / `passive_kcan` | `archive/sprint1`, `archive/sprint2`, `archive/sprint2.2` |
-| **`DEV`** | Active development (`SIM_DEMO=1` / `hybrid_uds`) + rescued `e84_moip_ro` & field-probe WIP | — |
+- `deploy/usb_pack/plugins/e84-sport/` ships prebuilt SH-4 `app.so`, `plugin.ini`, and `receipt.json`; its C source is not included in this repository.
+- Rebuilding `integration/e84-mtp03-cfwdiag/src/cfwdiagd_mtp03.c` requires external headers `sdata/moip_ro.h` and `sdata/plat.h`; running `src/build_usb_cfwdiag.py` requires external `encdec_sh.py` and the compiled `cfwdiagd_mtp03` binary.
 
 ## Documentation
-- [Signal Mapping (MD)](docs/E84_SIGNAL_MAPPING.md) · [Machine-Readable JSON](docs/e84_signal_mapping.json)
-- [PRD USB Deployment & Rollback Manual](deploy/usb_pack/USB_DEPLOY_MANUAL.md)
-- [Native `mtp03` & `cfwdiagd_mtp03` Notes](integration/e84-mtp03-cfwdiag/README.md)
-- [From-Scratch E84 CIC Handoff](docs/HANDOFF.md) · [Parking Handoff](docs/E84_PARKING_HANDOFF.md)
-- [Dual-Process Architecture (Legacy/Ref)](docs/architecture.md) · [Local Artifacts](docs/artifacts.md)
 
-## Safety Notice
-Only read-only diagnostic services (`1A/21/22`) are allowed—no writes, no `0x14` DTC clear, no `22F190` VIN read. OEM firmware dumps (`CICDUMP/`) and personal logs are excluded from Git. Always back up your head unit before modifying HDD files.
+- [Signal Mapping (MD)](docs/E84_SIGNAL_MAPPING.md) · [Signal Mapping (JSON)](docs/e84_signal_mapping.json)
+- [USB Deployment & Rollback Manual](deploy/usb_pack/USB_DEPLOY_MANUAL.md)
+- [`cfwdiagd_mtp03` Source & Receipts](integration/e84-mtp03-cfwdiag/README.md)
+
+## Safety
+
+Only read-only diagnostic services (`1A/21/22`) are allowed (`sdata_diag_allowed()`). No ECU writes, no `0x14` DTC clear, and no `22F190` VIN read.
 
 ---
 
@@ -100,11 +95,11 @@ Only read-only diagnostic services (`1A/21/22`) are allowed—no writes, no `0x1
 
 [English](#bmw-e84-cic-sport-data) | **简体中文**
 
-面向 **BMW E84 X1 N20（`CIC HIGH B1203-490-1143A Build 72`，QNX 6.3.2 / Renesas SH7785）** 的实车基线运动遥测方案：基于 **CFW 0.12.0** + 原生 QNX **`mtp03`** 只读诊断桥（`cfwdiagd_mtp03`）+ **`E84 Sport v2.0.0`**（9 套懒加载主题）。
+面向 **BMW E84 X1 N20（`CIC HIGH B1203-490-1143A Build 72`，QNX 6.3.2 / Renesas SH7785）** 的只读运动遥测方案：基于 **CFW 0.12.0**（LVGL 8.3）、原生 QNX **`mtp03`** 诊断守护进程（`cfwdiagd_mtp03`）与 **`E84 Sport v2.0.0`** 仪表插件。
 
-## 实车基线架构
+## 架构
 
-CFW 原版 `cfwdiagd`（`18,296 B`）仅连接 TCP `127.0.0.1:10200`（MOIP 1.2），但本车 Build 72 无 `10200` 监听（`TCP_10200_LISTENING=0`）。当前真机基线保持 **CFW 0.12.0** 不变，仅替换 HDD 上的 `/mnt/hbdebug/cicfw/cfwdiagd` 为 **`cfwdiagd_mtp03`**（`27,888 B`），直连原生 QNX IPC `/dev/name/local/mtp03-{in,out}`。
+E84 Build 72 不存在原版 CFW `cfwdiagd`（`18,296 B`）所连接的 TCP `127.0.0.1:10200`（`TCP_10200_LISTENING=0`）。本方案保持 CFW 0.12.0 不变，在 `/mnt/hbdebug/cicfw/cfwdiagd` 运行 **`cfwdiagd_mtp03`**（`27,888 B`），将只读 `cfw_car_query()` 请求直接转发至原生 QNX IPC `/dev/name/local/mtp03-{in,out}`。
 
 ```mermaid
 flowchart LR
@@ -115,72 +110,67 @@ flowchart LR
     APP -.->|"被动推送 (0 总线耗时)"| PUSH["CFW:231 车速 · CFW:234 加速度"]
 ```
 
-## 验证状态（事实与待测边界）
+## 验证状态
 
-| 模块 | 状态 | 实证依据 |
+| 组件 | 状态 | 依据 |
 | --- | --- | --- |
-| **原生 `mtp03` 诊断链路** | **实车已验证** | `E84_MTP03_PROBE` 与 `R2`：`DONE=OK`、104 项 MOST 注册表、`00/60/12/18` 四路 `1A80 OK`、`TCP_10200_LISTENING=0` |
-| **HDD 替换 `cfwdiagd_mtp03`** | **实车已验证** | [receipts/install.log](integration/e84-mtp03-cfwdiag/receipts/install.log)：`DONE=OK`、`BACKUP_EXISTS=.../cfwdiagd.orig`、`SZ_SRC=27888 SZ_TMP=27888`、`MV_RC=0`、`INSTALLED_OK` |
-| **信号标定（`e84-matrix`）** | **实车已验证** | `v0.1.1` 录像 + `v0.2.0` `e84_matrix_v2.log`（`1,660` 行，`244.6s`，4 段对齐视频）+ `v0.3.0` `e84_matrix_v3.csv`（`671` 条数据，`691.3s`，`0–76.9 km/h`，`677–3866 rpm`，ZF 8HP45 G1–G8 齿比误差 `-0.6% ~ +1.7%`） |
-| **`plugins/e84-sport` v2.0.0** | **SH-4 QNX QEMU 已验证** | `app.so`（`41,992 B`，SHA-256 `7b9ab38a...`）：9 套懒加载主题 + 10-query 快轮询 + 20 ms 平滑；**实车路试待验证** |
-| **空白车机整包冷装 `deploy/usb_pack/`** | **尚未复测** | 当前根目录 `copie_scr.sh` 为纯 HDD `cfwdiagd_mtp03` 替换脚本（见下方前置条件） |
-| **早期双进程方案（`instrument/`）** | **仅宿主 + QEMU** | 独立 `e84_telemetry_d` + `e84_dash_ui` + 9 个 `.so` 已归档至 `archive/dual_process_usb_pack/`，未接入实车 `/dev/ipc` K-CAN |
+| **`cfwdiagd_mtp03` HDD 部署** | **实车已验证** | [receipts/DONE](integration/e84-mtp03-cfwdiag/receipts/DONE)（`OK`）与 [receipts/install.log](integration/e84-mtp03-cfwdiag/receipts/install.log)（`BACKUP_EXISTS=.../cfwdiagd.orig`、`SZ_SRC=27888 SZ_TMP=27888 EXPECTED=27888`、`MV_RC=0`、`INSTALLED_OK`） |
+| **ECU 信号 Mapping** | **实车已验证** | [e84_matrix_v2.log](integration/e84-mtp03-cfwdiag/receipts/e84_matrix_v2.log)（`1,660` 行）与 [e84_matrix_v3.csv](integration/e84-mtp03-cfwdiag/receipts/e84_matrix_v3.csv)（`671` 行数据，`0–76.9 km/h`，`677–3866 rpm`，ZF 8HP45 G1–G8 齿比误差 `-0.6% ~ +1.7%`） |
+| **`plugins/e84-sport` v2.0.0** | **SH-4 QNX QEMU 已验证** | [receipt.json](deploy/usb_pack/plugins/e84-sport/receipt.json)：`app.so`（`41,992 B`，SHA-256 `7b9ab38a...`），9 套懒加载主题 + 10-query 快轮询 + 20 ms 平滑；实车路试待验证 |
+| **空白车机使用 `deploy/usb_pack/`** | **需前置 CFW 0.12.0** | `deploy/usb_pack/copie_scr.sh`（`3,500 B`）仅执行纯 HDD `cfwdiagd_mtp03` 安装（零 NOR 写入），不在空白车机上安装 CFW 0.12.0 |
 
-## 实车信号 Mapping 概览（`docs/e84_signal_mapping.json`）
+## 信号 Mapping 概览（`docs/e84_signal_mapping.json`）
 
-共 **25 条机读记录**（`19` 项 `locked`、`1` 项 `pn_only_caps_at_6`、`1` 项 `unit_tbd`、`1` 项 `scale_est`、`2` 项 `redundant`、`1` 项 `dsc_volt_raw`），完整字节偏移与公式见 [docs/E84_SIGNAL_MAPPING.md](docs/E84_SIGNAL_MAPPING.md)：
+共 **25 条机读记录**（`19` 项 `locked`、`1` 项 `pn_only_caps_at_6`、`1` 项 `unit_tbd`、`1` 项 `scale_est`、`2` 项 `redundant`、`1` 项 `dsc_volt_raw`）。完整字节偏移、端序与解码公式见 [docs/E84_SIGNAL_MAPPING.md](docs/E84_SIGNAL_MAPPING.md)。
 
-| 分层 | ECU / 请求 | 信号与实车范围 |
+| 分层 | ECU / 请求 | 信号与实测范围 |
 | --- | --- | --- |
 | **被动推送**（`0` 耗时） | `CFW:231`、`CFW:234` | `speed_kmh`（`0.0–76.9 km/h`）、`accel_long_raw`（`-118 ~ +91`，单位待精标） |
-| **高频**（`~150–250 ms`） | DME `12:224000`（43 B 一包多用） | `rpm`（`677–3866 rpm`）、`torque_nm`（`-23.5 ~ +215.0 Nm`）、`iat_c`（`15.7–33.0 °C`）、`coolant_c`（`71.2–93.7 °C`） |
+| **高频**（`~150–250 ms`） | DME `12:224000`（43 B） | `rpm`（`677–3866 rpm`）、`torque_nm`（`-23.5 ~ +215.0 Nm`）、`iat_c`（`15.7–33.0 °C`）、`coolant_c`（`71.2–93.7 °C`） |
 | **高频**（`~150–250 ms`） | DME `12:224600`、`12:225881` | `throttle_pct`（`0.0–86.9%`）、`gear_dme`（仅判 `P/N`，6 挡封顶） |
-| **高频**（`~150–250 ms`） | EGS `18:210A` | `gear_egs`（真实 8 挡 `1..8`、`0x0A=R`，G2–G7 齿比误差 `< 1%`） |
+| **高频**（`~150–250 ms`） | EGS `18:210A` | `gear_egs`（`1..8`、`0x0A=R`，G2–G7 齿比误差 `< 1%`） |
 | **高频**（`~150–250 ms`） | DSC `29:2102` | `steer_deg`（`-517.9° ~ +398.5°`）、`brake_raw`（`37–6972`，bar 比例为估算）、`dsc_volt_raw`（`158–189`） |
 | **中频**（`300–500 ms`） | `12:22480B`、`12:224205`、`18:2103/04/05`、`29:2101/05` | `pedal_pct`（`0–39.6%`）、`map_mbar`（`≤1344`）、`egs_out_rpm`、`turbine_rpm`、四轮轮速、`brake_switch`、`wheel_dir_fwd` |
 | **低频**（`3–10 s`） | `12:224402`、`12:224201`、`18:2101`、`60:2121` | `oil_c`（`63.7–89.2 °C`）、`baro_mbar`（`1020–1023`）、`atf_c`（`46–62 °C`）、`volt_v`（`12.81–15.03 V`） |
 
-## 实车已踩坑与避坑清单
-1. **EGS `0x18` 不支持 UDS `22 xxxx`**：`22600C/22602E/22DA2E/226000` 全返 `NRC 0x12`，必须用 **KWP `18:21xx`**。
-2. **DME `12:225881` 6 挡封顶**：7/8 挡仍报 `6`，主挡位必须用 **`18:210A`**（仅用 `12:225881 == 0` 判 `P/N`）。
-3. **标准 OBD `22 F4xx` / `22 F150` 与 KOMBI `22 xxxx` 全死（`NRC 0x12`）**：必须用 `12:224000`（43 B 打包）与 `60:2121`。
-4. **CFW 插件编译器缺陷**：Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` 在 `-Os -fPIC` 下会错误优化 `static` 标志导致 `SIGSEGV ip=0x08057454`。**必须用 `qnx6-sh4-gcc 13.5.0` 或 GCC 14+**，且保持 `fpchg == 0`。
-5. **QNX 6.3.2 极简环境无 `wc` / `tr`**：U 盘脚本已改用纯 `ksh` + `ls -l` 第 5 列校验文件大小。
+## 实车约束
 
-## 快速上手 — 实车 U 盘部署（`deploy/usb_pack/`）
+1. **EGS `0x18` 不支持 UDS `22 xxxx`**（`NRC 0x12`）：使用 KWP `18:21xx`。
+2. **DME `12:225881` 6 挡封顶**：主挡位使用 `18:210A`（`12:225881 == 0` 仅用于判别 `P/N`）。
+3. **标准 OBD `22 F4xx` / `22 F150` 与 KOMBI `22 xxxx` 返回 `NRC 0x12`**：使用 `12:224000` 与 `60:2121`。
+4. **SH-4 插件编译器**：Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` 在 `-Os -fPIC` 下会错误优化 `static` 标志检查（`SIGSEGV ip=0x08057454`）。编译 CFW `app.so` 须使用 `qnx6-sh4-gcc 13.5.0` 或 GCC 14+，且保持 `fpchg == 0`。
+5. **QNX 6.3.2 极简环境无 `wc` / `tr`**：U 盘脚本使用纯 `ksh` 与 `ls -l` 第 5 列校验文件大小。
 
-**前置条件（空白车机）：** 需先刷 `HU_CIC -> 3000 HMI -> REMOTE_HMI = aktiv` 并装好官方 **CFW 0.12.0** 底座。当前 `deploy/usb_pack/copie_scr.sh`（`3,500 B`）是 **纯 HDD `cfwdiagd_mtp03` 替换脚本**（零 NOR 写入，**不会**在空白车机上自动安装 CFW 0.12.0）。
+## U 盘部署（`deploy/usb_pack/`）
+
+**前置条件（空白车机）：** 先刷入 `HU_CIC -> 3000 HMI -> REMOTE_HMI = aktiv` 并安装官方 **CFW 0.12.0**。
 
 1. 电脑端校验完整性：
    ```bash
    cd deploy/usb_pack && sha256sum -c SHA256SUMS
    ```
-2. 将 `deploy/usb_pack/` **内全部文件直接拷入 FAT32 U 盘根目录**（包内刻意不含 `E84_MTP03_CFWDIAG/DONE`，确保首次插盘自动执行）。
-3. 车机启动后插入手套箱 USB，等待 **10–15 秒**，让 `copie_scr.sh` 自动将 `/mnt/hbdebug/cicfw/cfwdiagd` 替换为 `cfwdiagd_mtp03`（`18,296 B → 27,888 B`，保留 `cfwdiagd.orig` 备份）并生成 `E84_MTP03_CFWDIAG/DONE=OK`。
-4. 进 **`设置 → CFW → Install and manage apps → + E84 Sport`** 安装，回 **`车辆信息 → E84 Sport`** 打开。
-5. **回滚**：在 CFW 菜单移除插件；如需还原原版 `cfwdiagd`，在 U 盘 `E84_MTP03_CFWDIAG/` 下新建空文件 `rollback` 后重新插盘即可。
+2. 将 `deploy/usb_pack/` 内全部文件拷贝至 **FAT32 U 盘根目录**（包内不含 `E84_MTP03_CFWDIAG/DONE`，首次插盘自动执行）。
+3. 车机启动后插入手套箱 USB，等待 **10–15 秒**，`copie_scr.sh` 自动将 `cfwdiagd_mtp03` 部署到 `/mnt/hbdebug/cicfw/cfwdiagd`（`18,296 B → 27,888 B`，保留 `cfwdiagd.orig` 备份）并写入 `E84_MTP03_CFWDIAG/DONE=OK`。
+4. 进入 **`设置 → CFW → Install and manage apps → + E84 Sport`** 安装，回 **`车辆信息 → E84 Sport`** 打开。
+5. **回滚**：在 CFW 菜单移除插件；如需还原原版 `cfwdiagd.orig`，在 U 盘 `E84_MTP03_CFWDIAG/` 下创建空文件 `rollback` 后重新插盘。
 
-## 目录结构与分支模型
-| 路径 | 用途 |
+## 目录结构与构建说明
+
+| 路径 | 内容 |
 | --- | --- |
-| `deploy/usb_pack/` | **PRD FAT32 U 盘根目录镜像**（`copie_scr.sh`、`E84_MTP03_CFWDIAG/`、`plugins/e84-sport/` v2.0.0、`CFW/`、`E84ROLLBACK/`、`USB_DEPLOY_MANUAL.md`、`SHA256SUMS`） |
-| `integration/e84-mtp03-cfwdiag/` | `cfwdiagd_mtp03.c` 源码、构建脚本、`sprint2.2` U 盘快照及实车 `receipts/`（`DONE`、`install.log`、`e84_matrix_v2.log`、`e84_matrix_v3.csv`） |
-| `integration/` | `e84-stage1-ui/`、`e84-passive-probe/`、`e84_ioc_capture.*`、`legacy-usb-dump/` |
-| `instrument/` | 核心 C99 源码、宿主模拟器、SH-4 插件、`audit_sh4_elf.sh` 与测试套件（`LC_ALL=C make verify-all test-plugins`） |
-| `archive/dual_process_usb_pack/` | 归档的早期自研双进程 SH-4 U 盘包 |
-| `docs/` | 信号 Mapping、交接手册、驻车交接、架构说明与依赖文档 |
+| `deploy/usb_pack/` | 即拷即用 FAT32 U 盘根目录（`copie_scr.sh`、`E84_MTP03_CFWDIAG/`、`plugins/e84-sport/`、`CFW/`、`E84ROLLBACK/`、`USB_DEPLOY_MANUAL.md`、`SHA256SUMS`） |
+| `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`、`src/build_usb_cfwdiag.py`、`receipts/`（`DONE`、`install.log`、`e84_matrix_v2.log`、`e84_matrix_v3.csv`） |
+| `docs/` | `E84_SIGNAL_MAPPING.md` 与 `e84_signal_mapping.json` |
 
-| 分支 | 用途 | 归档 Tag |
-| --- | --- | --- |
-| **`main`**（PRD 默认主分支） | 实车验证基线 + `deploy/usb_pack/`；`SIM_DEMO=0` / `passive_kcan` | `archive/sprint1`、`archive/sprint2`、`archive/sprint2.2` |
-| **`DEV`**（活跃开发分支） | `SIM_DEMO=1` / `hybrid_uds`，含抢救的 `e84_moip_ro` 与现场探针 WIP | — |
+- `deploy/usb_pack/plugins/e84-sport/` 仅含预编译 SH-4 `app.so`、`plugin.ini` 与 `receipt.json`，仓库内不含其 C 源码。
+- 重编 `integration/e84-mtp03-cfwdiag/src/cfwdiagd_mtp03.c` 依赖外部头文件 `sdata/moip_ro.h` 与 `sdata/plat.h`；运行 `src/build_usb_cfwdiag.py` 依赖外部 `encdec_sh.py` 与已编译的 `cfwdiagd_mtp03` 二进制。
 
 ## 文档导航
-- [实车信号 Mapping（MD）](docs/E84_SIGNAL_MAPPING.md) · [机读 JSON](docs/e84_signal_mapping.json)
-- [PRD U 盘部署与回滚手册](deploy/usb_pack/USB_DEPLOY_MANUAL.md)
-- [原生 `mtp03` 与 `cfwdiagd_mtp03` 说明](integration/e84-mtp03-cfwdiag/README.md)
-- [从零交接手册](docs/HANDOFF.md) · [驻车交接文档](docs/E84_PARKING_HANDOFF.md)
-- [双进程架构（历史/参考）](docs/architecture.md) · [本地依赖与大文件](docs/artifacts.md)
+
+- [信号 Mapping（MD）](docs/E84_SIGNAL_MAPPING.md) · [信号 Mapping（JSON）](docs/e84_signal_mapping.json)
+- [U 盘部署与回滚手册](deploy/usb_pack/USB_DEPLOY_MANUAL.md)
+- [`cfwdiagd_mtp03` 源码与实车回执](integration/e84-mtp03-cfwdiag/README.md)
 
 ## 安全声明
-仅允许只读诊断服务（`1A/21/22`），严禁写入、`0x14` 清码与 `22F190` VIN 读取。原厂固件转储（`CICDUMP/`）与个人隐私数据不入仓。修改 HDD 文件前请务必确认备份完整。
+
+仅允许只读诊断服务（`1A/21/22`，由 `sdata_diag_allowed()` 约束）；严禁 ECU 写入、`0x14` 清码与 `22F190` VIN 读取。
