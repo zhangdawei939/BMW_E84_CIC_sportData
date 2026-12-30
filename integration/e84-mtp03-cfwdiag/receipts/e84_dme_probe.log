@@ -1,0 +1,13 @@
+=== TEST1 MULTI-DID t=77259 ms ===
+READY rc=0 nrc=00 ms=1347 msg=mtp03 F7 OK (GMTP)
+S_4000 rc=0 nrc=00 sz=43 ms=59 data=62 40 00 FF FF FF FF 10 07 FF FF 00 00 0B 2A 0A F0 ED C6 02 49 75 AC FF D4 00 A2 00 8C FF FF A2 00 91 AD 03 67 01 40 01 77 02 1D 
+S_480B rc=0 nrc=00 sz=5 ms=29 data=62 48 0B 00 00 
+S_4205 rc=2 nrc=00 sz=0 ms=2519 data=<none>
+M_3DID rc=1 nrc=12 sz=0 ms=80 data=<none>
+M_2DID rc=1 nrc=12 sz=0 ms=64 data=<none>
+CHECK base_ms=2607 match3=0 match2=0
+=== TEST2 DYNAMIC 2C t=86855 ms ===
+READY rc=0 nrc=00 ms=0 msg=
+C_F303 rc=1 nrc=12 sz=0 ms=40 data=<none>
+D_F303 rc=1 nrc=12 sz=0 ms=50 data=<none>
+D_F304 rc=1 nrc=12 sz=0 ms=39 data=<none>

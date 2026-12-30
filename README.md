@@ -88,6 +88,7 @@ flowchart LR
 4. **`cfwdiagd_mtp03` has no server-side `max_age` cache**: `v3.3.0` enforces real app-side polling intervals, `15 ms` inter-cycle gap, `600 ms` per-query timeouts, skip `< 5` straight fails, `1.5s → 3s` backoff (`>= 5/8` fails) with `200 ms` idle sleep when all ECUs are in backoff, and `8s/15s/20s` stale windows (holding `CFW:231` speed while parked).
 5. **SH-4 plugin toolchain**: Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` with `-Os -fPIC` drops `static` flag checks (`SIGSEGV ip=0x08057454`). Compile CFW `app.so` with `qnx6-sh4-gcc 13.5.0` or GCC 14+, keeping `fpchg == 0`.
 6. **Minimal QNX 6.3.2 shell lacks `wc` / `tr`**: USB scripts use pure `ksh` and `ls -l` field 5 for size checks.
+7. **DME `MEVD17.2.4` rejects multi-DID `0x22` and dynamic DID `0x2C`**: Real-car probe ([e84_dme_probe.log](integration/e84-mtp03-cfwdiag/receipts/e84_dme_probe.log)) returned **`NRC 0x12`** in `39–80 ms` for `22 4000 480B 4205`, `22 480B 4205`, `2C 03 F303`, `2C 01 F303`, and `2C 01 F304`. Only single `0x22` requests (and factory bundles like `12:224000`, `59 ms` for `43 B`) are supported. Note that `12:224205` also dropped a single reply at `2519 ms` (`rc=2`) while immediately following queries answered in `64–80 ms`, validating `v3.3.0`'s `600 ms` timeout, skip `< 5` fails, and `8 s` stale hold.
 
 ## USB Deployment (`deploy/usb_pack/`)
 
@@ -106,7 +107,7 @@ flowchart LR
 | Path | Contents |
 | --- | --- |
 | `deploy/usb_pack/` | Ready-to-copy FAT32 USB root (`copie_scr.sh`, `E84_MTP03_CFWDIAG/`, `plugins/e84-sport/` `v3.3.0`, `CFW/`, `E84ROLLBACK/`, `USB_DEPLOY_MANUAL.md`, `SHA256SUMS`) |
-| `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`, `src/build_usb_cfwdiag.py`, `receipts/` (`DONE`, `install.log`, `e84_matrix_v2.log`, `e84_matrix_v3.csv`) |
+| `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`, `src/build_usb_cfwdiag.py`, `receipts/` (`DONE`, `install.log`, `e84_matrix_v2.log`, `e84_matrix_v3.csv`, `e84_dme_probe.log`) |
 | `docs/` | `E84_SIGNAL_MAPPING.md`, `e84_signal_mapping.json`, and `assets/` (6-theme QEMU renders + verification sheet + real-car GIF) |
 | `LICENSE` | `MITNC-1.1` (MIT + No Capture License, `LicenseRef-MITNC-1.1`) |
 
@@ -210,6 +211,7 @@ flowchart LR
 4. **`cfwdiagd_mtp03` 无服务端 `max_age` 缓存**：`v3.3.0` 已在应用层实现真实时间戳节流、`15 ms` 轮询间隙、`600 ms` 超时、`< 5` 次失败跳过、`>= 5/8` 次 `1.5s → 3s` 退避（含全退避 `200 ms` 休眠保护）及 `8s/15s/20s` 保质期（`CFW:231` 车速停车保活）。
 5. **SH-4 插件编译器**：Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` 在 `-Os -fPIC` 下会错误优化 `static` 标志检查（`SIGSEGV ip=0x08057454`）。编译 CFW `app.so` 须使用 `qnx6-sh4-gcc 13.5.0` 或 GCC 14+，且保持 `fpchg == 0`。
 6. **QNX 6.3.2 极简环境无 `wc` / `tr`**：U 盘脚本使用纯 `ksh` 与 `ls -l` 第 5 列校验文件大小。
+7. **DME `MEVD17.2.4` 不支持多 DID `0x22` 合并读与 `0x2C` 动态 DID**：实车回执（[e84_dme_probe.log](integration/e84-mtp03-cfwdiag/receipts/e84_dme_probe.log)）中 `22 4000 480B 4205`、`22 480B 4205`、`2C 03 F303`、`2C 01 F303`、`2C 01 F304` 全部在 `39–80 ms` 秒回 **`NRC 0x12`**，无法合并发包（只能单发 `0x22` 并复用 `12:224000` 这类原厂 `43 B` 打包 DID，`59 ms`）。同时单条 `12:224205`（MAP）曾偶发丢包超时 **`2519 ms`**（`rc=2`），而紧接其后的查询立即正常应答（`64–80 ms`），直接印证了 `v3.3.0` 的 `600 ms` 超时、`< 5` 次跳过与 `8 s` 保质期设计。
 
 ## U 盘部署（`deploy/usb_pack/`）
 
@@ -228,7 +230,7 @@ flowchart LR
 | 路径 | 内容 |
 | --- | --- |
 | `deploy/usb_pack/` | 即拷即用 FAT32 U 盘根目录（`copie_scr.sh`、`E84_MTP03_CFWDIAG/`、`plugins/e84-sport/` `v3.3.0`、`CFW/`、`E84ROLLBACK/`、`USB_DEPLOY_MANUAL.md`、`SHA256SUMS`） |
-| `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`、`src/build_usb_cfwdiag.py`、`receipts/`（`DONE`、`install.log`、`e84_matrix_v2.log`、`e84_matrix_v3.csv`） |
+| `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`、`src/build_usb_cfwdiag.py`、`receipts/`（`DONE`、`install.log`、`e84_matrix_v2.log`、`e84_matrix_v3.csv`、`e84_dme_probe.log`） |
 | `docs/` | `E84_SIGNAL_MAPPING.md`、`e84_signal_mapping.json` 及 `assets/`（6 套主题 QEMU 预览图、验证汇总图与实车动图） |
 | `LICENSE` | `MITNC-1.1`（MIT + No Capture 许可，`LicenseRef-MITNC-1.1`） |
 
