@@ -43,9 +43,11 @@ static void t16_bake(void *st, const e84_host_api_t *api, uint32_t *canvas, int3
     /* Card 3: POWERTRAIN */
     api->fill_rr(api->buf->bg, E84_GFX_W, x2, y0, w, h0, 14, E84_HEX(0x0f1624), 228u, E84_HEX(0xffffff), 38u, 1);
     api->text_left(api->buf->bg, E84_GFX_W, x2 + 22, y0 + 28, E84_FONT_11B, "POWERTRAIN", E84_HEX(0x00a0e9));
-    api->text_left(api->buf->bg, E84_GFX_W, x2 + 22, y0 + 60, E84_FONT_11B, "TORQUE", E84_HEX(0x94a3b8));
-    api->text_left(api->buf->bg, E84_GFX_W, x2 + 22, y0 + 206, E84_FONT_11B, "ENGINE SPEED", E84_HEX(0x94a3b8));
-    api->text_left(api->buf->bg, E84_GFX_W, x2 + 22, y0 + 270, E84_FONT_11B, "VEHICLE SPEED", E84_HEX(0x94a3b8));
+    api->text_left(api->buf->bg, E84_GFX_W, x2 + 22, y0 + 61, E84_FONT_11B, "TORQUE", E84_HEX(0x94a3b8));
+    api->text_center(api->buf->bg, E84_GFX_W, x2 + 290, y0 + 61, E84_FONT_11B, "GEAR", E84_HEX(0x94a3b8));
+    api->text_left(api->buf->bg, E84_GFX_W, x2 + 161, y0 + 132, E84_FONT_16B, "Nm", E84_HEX(0x94a3b8));
+    api->text_left(api->buf->bg, E84_GFX_W, x2 + 22, y0 + 211, E84_FONT_11B, "ENGINE SPEED", E84_HEX(0x94a3b8));
+    api->text_left(api->buf->bg, E84_GFX_W, x2 + 22, y0 + 274, E84_FONT_11B, "VEHICLE SPEED", E84_HEX(0x94a3b8));
     api->bg_m_stripes((double)(x2 + 22), (double)(y0 + h0 - 26), 24.0, 6.0, 4.0);
     api->reset_and_blit_bg(canvas, stride);
 }
@@ -56,12 +58,16 @@ static void bmw_live_temp(const e84_host_api_t *api, uint32_t *fb, int32_t strid
     char b[16];
     uint32_t c = valid ? api->temp_col(val, hot, warm, E84_HEX(0xf8fafc)) : E84_HEX(0x475569);
     const char *badge = !valid ? "N/A" : (val >= hot ? "HOT" : (val <= cold ? "COLD" : "OK"));
-    api->restore_box(fb, stride, dl, x2 + 126, ty - 12, 232, 34);
+    api->restore_box(fb, stride, dl, x2 + 126, ty - 15, 239, 32);
     api->fill_rr(fb, stride, x2 + 128, ty - 9, 46, 18, 9, E84_HEX(0xffffff), 16u, c, 200u, 1);
     api->text_center(fb, stride, x2 + 151, ty, E84_FONT_11B, badge, c);
-    if (valid) snprintf(b, sizeof(b), "%d~C", (int)val);
-    else snprintf(b, sizeof(b), "--");
-    api->text_right(fb, stride, x2 + w - 22, ty, E84_FONT_30B, b, c);
+    if (valid) {
+        snprintf(b, sizeof(b), "%d", (int)val);
+        api->text_right(fb, stride, x2 + w - 33, ty, E84_FONT_30B, b, c);
+        api->text_right(fb, stride, x2 + w - 12, ty - 4, E84_FONT_16B, "~C", c);
+    } else {
+        api->text_right(fb, stride, x2 + w - 33, ty, E84_FONT_30B, "--", c);
+    }
     api->restore_box(fb, stride, dl, x2 + 22, ty + 26, w - 44, 12);
     api->fill_rr(fb, stride, x2 + 22, ty + 28, w - 44, 8, 4, E84_HEX(0xffffff), 26u, 0u, 0u, 0);
     if (valid) {
@@ -88,57 +94,65 @@ static void t16_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
     int32_t flash = (shift_on && ((ctx->frame_seq & 2u) == 0u)) ? 1 : 0;
     (void)st;
 
+    if (!b->primed || ctx->force_full) {
+        api->restore_box(canvas, stride, dl, x2 + 230, y0 + 177, 126, 20);
+        snprintf(buf, sizeof(buf), "SCALE  %d Nm", (int)trq_max);
+        api->text_right(canvas, stride, x2 + w - 22, y0 + 187, E84_FONT_11B, buf, E84_HEX(0x94a3b8));
+    }
     if (!b->primed || ctx->force_full || b->gear_key != gk || b->shift_flash != flash) {
         api->fmt_gear(s, gtxt);
-        api->restore_box(canvas, stride, dl, x2 + 228, y0 + 44, 128, 104);
-        api->fill_rr(canvas, stride, x2 + 232, y0 + 48, 120, 96, 10,
+        api->restore_box(canvas, stride, dl, x2 + 224, y0 + 71, 132, 84);
+        api->fill_rr(canvas, stride, x2 + 228, y0 + 75, 124, 76, 9,
                      flash ? E84_HEX(0x2a0d12) : E84_HEX(0x0b1320), 255u,
                      flash ? E84_HEX(0xe2231a) : E84_HEX(0x00a0e9), 255u, 2);
-        api->text_center(canvas, stride, x2 + 292, y0 + 96, E84_FONT_72I, gtxt,
+        int32_t gcx = (gtxt[0] == 'P' && gtxt[1] == 'N') ? (x2 + 284) : (x2 + 286);
+        api->text_center(canvas, stride, gcx, y0 + 113, E84_FONT_72I, gtxt,
                          !s->gear_valid ? E84_HEX(0x475569) : (flash ? E84_HEX(0xe2231a) : E84_HEX(0xf8fafc)));
     }
     if (!b->primed || ctx->force_full || b->torque != trq_k) {
-        api->restore_box(canvas, stride, dl, x2 + 18, y0 + 74, 186, 56);
+        api->restore_box(canvas, stride, dl, x2 + 18, y0 + 80, 140, 66);
         if (s->torque_valid) snprintf(buf, sizeof(buf), "%d", (int)trq_k);
         else snprintf(buf, sizeof(buf), "--");
-        api->text_left(canvas, stride, x2 + 22, y0 + 102, E84_FONT_52I, buf, s->torque_valid ? E84_HEX(0xf8fafc) : E84_HEX(0x475569));
-        snprintf(buf, sizeof(buf), "Nm / %d", (int)trq_max);
-        api->text_left(canvas, stride, x2 + 121, y0 + 108, E84_FONT_13B, buf, E84_HEX(0x94a3b8));
+        e84_font_id_t tfid = (buf[0] != 0 && buf[1] != 0 && buf[2] != 0 && buf[3] != 0) ? E84_FONT_52I : E84_FONT_72I;
+        api->text_left(canvas, stride, x2 + 22, y0 + 113, tfid, buf,
+                       s->torque_valid ? E84_HEX(0xf8fafc) : E84_HEX(0x475569));
 
-        api->restore_box(canvas, stride, dl, x2 + 20, y0 + 156, 334, 14);
-        api->fill_rr(canvas, stride, x2 + 22, y0 + 158, 330, 10, 5, E84_HEX(0xffffff), 26u, 0u, 0u, 0);
+        api->restore_box(canvas, stride, dl, x2 + 20, y0 + 163, 334, 14);
+        api->fill_rr(canvas, stride, x2 + 22, y0 + 165, 330, 10, 5, E84_HEX(0xffffff), 26u, 0u, 0u, 0);
         if (s->torque_valid && trq_k > 0) {
             int32_t bw = (330 * trq_k) / trq_max;
             if (bw > 330) bw = 330;
-            api->fill_rr(canvas, stride, x2 + 22, y0 + 158, bw < 10 ? 10 : bw, 10, 5, E84_HEX(0x00a0e9), 255u, 0u, 0u, 0);
+            api->fill_rr(canvas, stride, x2 + 22, y0 + 165, bw < 10 ? 10 : bw, 10, 5, E84_HEX(0x00a0e9), 255u, 0u, 0u, 0);
         }
     }
     if (!b->primed || ctx->force_full || b->rpm != rpm_k) {
-        api->restore_box(canvas, stride, dl, x2 + 198, y0 + 192, 158, 30);
-        if (s->rpm_valid) snprintf(buf, sizeof(buf), "%u RPM", (unsigned)s->rpm);
-        else snprintf(buf, sizeof(buf), "-- RPM");
-        api->text_right(canvas, stride, x2 + w - 22, y0 + 206, E84_FONT_24B, buf,
+        api->restore_box(canvas, stride, dl, x2 + 198, y0 + 197, 158, 28);
+        if (s->rpm_valid) snprintf(buf, sizeof(buf), "%u", (unsigned)s->rpm);
+        else snprintf(buf, sizeof(buf), "--");
+        api->text_right(canvas, stride, x2 + 306, y0 + 211, E84_FONT_24B, buf,
                         shift_on ? E84_HEX(0xe2231a) : E84_HEX(0xf8fafc));
-        api->restore_box(canvas, stride, dl, x2 + 20, y0 + 218, 334, 12);
-        api->fill_rr(canvas, stride, x2 + 22, y0 + 220, 330, 8, 4, E84_HEX(0xffffff), 26u, 0u, 0u, 0);
+        api->text_right(canvas, stride, x2 + w - 22, y0 + 213, E84_FONT_16B, "RPM", E84_HEX(0x94a3b8));
+        api->restore_box(canvas, stride, dl, x2 + 20, y0 + 230, 334, 11);
+        api->fill_rr(canvas, stride, x2 + 22, y0 + 232, 330, 7, 3, E84_HEX(0xffffff), 26u, 0u, 0u, 0);
         if (s->rpm_valid && s->rpm > 0u) {
             int32_t bw = (330 * (int32_t)s->rpm) / 8000;
             if (bw > 330) bw = 330;
-            api->fill_rr(canvas, stride, x2 + 22, y0 + 220, bw < 8 ? 8 : bw, 8, 4,
+            api->fill_rr(canvas, stride, x2 + 22, y0 + 232, bw < 7 ? 7 : bw, 7, 3,
                          shift_on ? E84_HEX(0xe2231a) : C_L3_FILL, 255u, 0u, 0u, 0);
         }
     }
     if (!b->primed || ctx->force_full || b->speed != spd_k) {
-        api->restore_box(canvas, stride, dl, x2 + 198, y0 + 256, 158, 30);
-        if (s->speed_valid) snprintf(buf, sizeof(buf), "%u km/h", (unsigned)s->speed_kmh);
-        else snprintf(buf, sizeof(buf), "-- km/h");
-        api->text_right(canvas, stride, x2 + w - 22, y0 + 270, E84_FONT_24B, buf, E84_HEX(0xf8fafc));
-        api->restore_box(canvas, stride, dl, x2 + 20, y0 + 282, 334, 12);
-        api->fill_rr(canvas, stride, x2 + 22, y0 + 284, 330, 8, 4, E84_HEX(0xffffff), 26u, 0u, 0u, 0);
+        api->restore_box(canvas, stride, dl, x2 + 198, y0 + 260, 158, 28);
+        if (s->speed_valid) snprintf(buf, sizeof(buf), "%u", (unsigned)s->speed_kmh);
+        else snprintf(buf, sizeof(buf), "--");
+        api->text_right(canvas, stride, x2 + 306, y0 + 274, E84_FONT_24B, buf, E84_HEX(0xf8fafc));
+        api->text_right(canvas, stride, x2 + w - 22, y0 + 276, E84_FONT_16B, "km/h", E84_HEX(0x94a3b8));
+        api->restore_box(canvas, stride, dl, x2 + 20, y0 + 293, 334, 11);
+        api->fill_rr(canvas, stride, x2 + 22, y0 + 295, 330, 7, 3, E84_HEX(0xffffff), 26u, 0u, 0u, 0);
         if (s->speed_valid && s->speed_kmh > 0u) {
             int32_t bw = (330 * (int32_t)s->speed_kmh) / 260;
             if (bw > 330) bw = 330;
-            api->fill_rr(canvas, stride, x2 + 22, y0 + 284, bw < 8 ? 8 : bw, 8, 4, C_L3_FILL, 255u, 0u, 0u, 0);
+            api->fill_rr(canvas, stride, x2 + 22, y0 + 295, bw < 7 ? 7 : bw, 7, 3, C_L3_FILL, 255u, 0u, 0u, 0);
         }
     }
 
