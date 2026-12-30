@@ -33,7 +33,7 @@
 #define BARO_PERIOD_MS  600000u
 #define SLOW_RETRY_MS     3000u
 #define PN_PERIOD_MS      250u   /* real app-side throttle for 12:225881 (< 2 km/h) */
-#define PN_OVERRIDE_MS   1500u   /* max hold for Q_PN==0 overriding EGS 1..8 while stopped */
+#define PN_OVERRIDE_MS   4500u   /* covers real-car 4-round Q_PN cadence (~2.0-2.7s) + single glitch */
 #define POLL_GAP_MS       15u    /* yield between cycles so mtp03/ZGW is never flooded */
 #define POLL_IDLE_MS      200u
 #define BACKOFF_FAILS     5u     /* skip transient timeouts; back off only after 5 straight fails */
@@ -361,12 +361,15 @@ static void poll_work(void *arg) {
         if (speed >= 20) pn_valid = false;
 
         if (slot == 0u) {
-            if (now - oil_at >= oil_interval && query_ready(Q_OIL, now))
-                aux = Q_OIL;
-            else if (speed < 20 && (!tried_pn || now - pn_attempt_ms >= PN_PERIOD_MS) && query_ready(Q_PN, now))
+            if (speed < 20 && (!tried_pn || now - pn_attempt_ms >= PN_PERIOD_MS) && query_ready(Q_PN, now))
                 aux = Q_PN;
-        } else if (slot == 2u && now - baro_at >= baro_interval && query_ready(Q_BARO, now)) {
-            aux = Q_BARO;
+            else if (now - oil_at >= oil_interval && query_ready(Q_OIL, now))
+                aux = Q_OIL;
+        } else if (slot == 2u) {
+            if (now - baro_at >= baro_interval && query_ready(Q_BARO, now))
+                aux = Q_BARO;
+            else if (speed < 20 && now - oil_at >= oil_interval && query_ready(Q_OIL, now))
+                aux = Q_OIL;
         }
 
         query_result_t result = query_1(aux, &rep);

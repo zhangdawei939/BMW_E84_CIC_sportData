@@ -56,7 +56,7 @@ void cfw_sleep_ms(uint32_t ms) {
             unsigned slot = rounds & 3u;
             assert(aux == poll_map[slot] ||
                    (slot == 0u && (aux == Q_OIL || aux == Q_PN)) ||
-                   (slot == 2u && aux == Q_BARO));
+                   (slot == 2u && (aux == Q_BARO || (g_target_spd < 20 && aux == Q_OIL))));
         }
         unsigned sent = attempt_count - round_start;
         assert((ms == POLL_IDLE_MS) == (sent == 0u));
