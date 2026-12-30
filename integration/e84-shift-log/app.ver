@@ -1,0 +1,4 @@
+{
+  global: cfw_app_query;
+  local: *;
+};
