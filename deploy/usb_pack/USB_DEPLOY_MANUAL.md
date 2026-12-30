@@ -13,7 +13,7 @@
 
 - `copie_scr.sh`：插盘自动执行入口（编码纯 `ksh` 脚本，对应 `E84_MTP03_CFWDIAG/copie_scr_plain.ksh`），将 `/mnt/hbdebug/cicfw/cfwdiagd` 安装为原生 `mtp03` 版本 `cfwdiagd_mtp03`（首次自动备份 `cfwdiagd.orig`，零 NOR 写入）。
 - `E84_MTP03_CFWDIAG/`：`cfwdiagd_mtp03`（`27,888 B`，SHA-256 `bc93b7ff...`）与明文脚本（不含 `DONE`，确保首次插盘自动执行）。
-- `plugins/e84-sport/`：`E84 Sport v3.3.0` 预编译 SH-4 插件（`app.so` `311,912 B`，SHA-256 `b0da9433...`，6 套 C99 主题，默认顺序 `#10 GT-R v2 扁平版 → #09 McLaren 720S → #06 GT3 Boost → #07 RS Runway HUD → #16 BMW iD8.5 Live → #17 Ferrari 296 Corsa`；纯正压 `0.00–1.50 bar`、`±360°` 方向盘滑条、纯档位 `1..8/R/PN`、原生 `0xFFRRGGBB` 直绘、`15.15 Hz` + `lv_refr_now()`、`600 ms` 超时、`< 5` 次失败跳过 / `>= 5` 次 `1.5s → 3s` 退避与全退避 `200 ms` 休眠保护、`15 ms` 轮询间隙、`fast 8s / temp 15s / oil 20s` 保质期、`CFW:231` 停车保速及 `DME 12:225881 == 0` 直刷 `PN`；`fpchg == 0`，零 `DT_NEEDED`，`menu=VehicleInformation`，`min_framework=7`）。
+- `plugins/e84-sport/`：`E84 Sport v3.4.0` 预编译 SH-4 插件（`DEV 5b54c3d`，`app.so` `314,400 B`，SHA-256 `f9027815...`，6 套 C99 主题，含 `concept-01` `#10 GT-R v2` / `#16 BMW Live` 避遮挡排版与 `#06 GT3` 放大 `128×76` 挡位框；Boost 优先轮询、8 请求独立退避、`query_ready()` 槽位回退、`BARO` 启动门禁、`MAP 500–3500 mbar` 校验、分通道 `EMA 25/40/25/120 ms`、停车 `Q_PN` 优先 + `4.5 s` 压制窗口及 `#10` 低温越界修复；`fpchg == 0`，零 `DT_NEEDED`，`menu=VehicleInformation`，`min_framework=7`）。
 - `CFW/`、`E84ROLLBACK/`、`LEEME.TXT`、`receipt.json`、`README.md`：CFW 0.12.0 运行包、回滚组件与说明文件。
 - `SHA256SUMS`：本目录 30 个文件的 SHA-256 校验清单。
 

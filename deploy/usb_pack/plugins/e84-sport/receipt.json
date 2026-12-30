@@ -1,14 +1,15 @@
 {
   "id": "e84-sport",
-  "version": "3.3.0",
+  "version": "3.4.0",
+  "dev_commit": "5b54c3d",
   "files": {
-    "app.so": "b0da9433fc163791f6dee804dc7cbdad6d9a38ee516e16d22a633ca24d2531e9",
+    "app.so": "f90278155201a59ed4591aaaf78d782fbd619d5323005daef2cec77b31fc0558",
     "plugin.ini": "9d69c2eae542c6ecf8192c3e7e5ca2326c934cc76101401140d579dd37a8e191"
   },
   "bytes": {
-    "app.so": 311912
+    "app.so": 314400
   },
   "fpchg": 0,
   "dt_needed": [],
-  "validation": "v3.3.0 real-car stability & UX update: default order #10 GT-R MFD v2 Flat -> #09 McLaren 720S -> #06 GT3 -> #07 RS HUD -> #16 BMW iD8.5 Live -> #17 Ferrari 296 Corsa with new CFW_DATA key theme_v33; 600ms QUERY_TIMEOUT_MS, skip <5 straight fails, 1.5s->3s backoff >=5/8 fails (instant clear on success), 15ms poll gap (200ms sleep when all ECUs in backoff), relaxed stale windows (fast 8s, temp 15s, oil 20s), CFW:231 speed held while parked at 0 km/h, DME 12:225881==0 directly refreshes PN so EGS 18:210A hiccups never blank PN, app_open diagnostic logging. SH-4 QNX 6.3.2 QEMU unit (UNIT_V33_DONE fail=0) + 5-shot E2E visual tests passed (fpchg=0, zero DT_NEEDED); real-car road validation pending"
+  "validation": "v3.4.0 (DEV 5b54c3d): concept-01 layout for #10 GT-R v2 (340px bracket-safe readouts, warn/hot blocks, 220-deg small dials, header PEAK BAR, P1 cold-temp band fix) & #16 BMW Live (72I torque, 3-digit temp clear of x=340) + #06 GT3 enlarged 128x76 72I gear box; Boost-first scheduler with 8-request independent backoff, BARO startup gate, MAP 500-3500mbar upper bound, EMA 25/40/25/120ms, query_ready slot fallback, and parked Q_PN priority + PN_OVERRIDE_MS=4500ms. Verified: real-car 1,442-sample latency trace (60s parked in P: '1' flash 6,586ms/12 flips -> 0ms/0 flips), test_sport_poll_scheduler PASS, SH-4 QNX 6.3.2 QEMU 9-shot visual verification PASS (fpchg=0, zero DT_NEEDED); real-car road validation pending."
 }
