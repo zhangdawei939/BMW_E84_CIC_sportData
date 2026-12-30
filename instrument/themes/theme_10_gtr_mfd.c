@@ -31,6 +31,8 @@ extern int32_t e84_fast_get_baro_mbar(void);
 #define C_RING    E84_HEX(0x7c8594)
 #define C_TICK    E84_HEX(0x9aa3b2)
 #define C_TABBG   E84_HEX(0x181c24)
+#define C_L3_FILL_HEX 0x5b6472u
+#define C_L3_FILL E84_HEX(C_L3_FILL_HEX)
 
 /* Shared 270-deg sweep LUT (135..405 deg, 180 steps -> 1.5 deg/step) */
 #define T10_STEPS 180
@@ -38,17 +40,17 @@ static int16_t g_cos[T10_STEPS + 1];
 static int16_t g_sin[T10_STEPS + 1];
 
 /* Dial geometries */
-#define RPM_CX    532
-#define RPM_CY    188
-#define RPM_R     82
+#define RPM_CX    530
+#define RPM_CY    194
+#define RPM_R     92
 
-#define TRQ_CX    728
-#define TRQ_CY    188
-#define TRQ_R     82
+#define TRQ_CX    730
+#define TRQ_CY    194
+#define TRQ_R     92
 
 #define BST_CX    1052
-#define BST_CY    272
-#define BST_R     154
+#define BST_CY    274
+#define BST_R     146
 
 typedef struct {
     e84_rect_t box;
@@ -291,7 +293,6 @@ static void t10_bake(void *st, const e84_host_api_t *api, uint32_t *canvas, int3
         api->text_left(api->buf->bg, E84_GFX_W, 40, ty, E84_FONT_11B, tl[i], C_GRAY);
         api->text_right(api->buf->bg, E84_GFX_W, 396, ty, E84_FONT_11B, tm[i], C_GRAY);
         api->fill_rect(api->buf->bg, E84_GFX_W, 40, ty + 14, 356, 10, C_SLOT);
-        bake_bar_ticks(api, 40, ty + 26, 356, 6);
     }
 
     bake_flat_card(api, 24, 270, 388, 196);
@@ -316,12 +317,10 @@ static void t10_bake(void *st, const e84_host_api_t *api, uint32_t *canvas, int3
     api->text_left(api->buf->bg, E84_GFX_W, 540, 84, E84_FONT_16B, "TORQUE", C_WHITE);
 
     /* RPM 0..7 (redline 6.5..7 = 6.5/7.0) */
-    bake_flat_dial(api, RPM_CX, RPM_CY, RPM_R, 7, 4, 6.5 / 7.0, rpm_lbl, 22, E84_FONT_11B);
-    api->text_center(api->buf->bg, E84_GFX_W, RPM_CX, 286, E84_FONT_11B, "ENGINE RPM", C_GRAY);
+    bake_flat_dial(api, RPM_CX, RPM_CY, RPM_R, 7, 4, 6.5 / 7.0, rpm_lbl, 16, E84_FONT_11B);
 
     /* Torque 0..350 Nm */
-    bake_flat_dial(api, TRQ_CX, TRQ_CY, TRQ_R, 7, 4, -1.0, trq_lbl, 25, E84_FONT_11B);
-    api->text_center(api->buf->bg, E84_GFX_W, TRQ_CX, 286, E84_FONT_11B, "TORQUE", C_GRAY);
+    bake_flat_dial(api, TRQ_CX, TRQ_CY, TRQ_R, 7, 4, -1.0, trq_lbl, 16, E84_FONT_11B);
 
     /* Mid-Bottom card: SPEED left, large red-bordered GEAR box right */
     bake_flat_card(api, 426, 314, 408, 152);
@@ -332,16 +331,16 @@ static void t10_bake(void *st, const e84_host_api_t *api, uint32_t *canvas, int3
     /* 4. Right Column: Full-Height Flat BOOST PRESSURE Dial (0.0 - 1.50 BAR) */
     bake_flat_card(api, 848, 64, 408, 402);
     api->text_left(api->buf->bg, E84_GFX_W, 864, 84, E84_FONT_16B, "BOOST PRESSURE", C_WHITE);
-    bake_flat_dial(api, BST_CX, BST_CY, BST_R, 6, 5, 1.10 / 1.50, bst_lbl, 34, E84_FONT_13B);
+    bake_flat_dial(api, BST_CX, BST_CY, BST_R, 6, 5, 1.10 / 1.50, bst_lbl, 30, E84_FONT_13B);
     /* Decorative open-bottom inner ring mirroring reference mockup */
-    api->bg_aa_arc((double)BST_CX, (double)BST_CY, 76.0, (132.0 * M_PI) / 180.0, (408.0 * M_PI) / 180.0, 1.2, C_RING, 200u);
+    api->bg_aa_arc((double)BST_CX, (double)BST_CY, 72.0, (132.0 * M_PI) / 180.0, (408.0 * M_PI) / 180.0, 1.2, C_RING, 200u);
     for (int i = 0; i <= 24; ++i) {
         double a = ((135.0 + (double)i * (270.0 / 24.0)) * M_PI) / 180.0;
-        api->bg_aa_line(BST_CX + cos(a) * 75.0, BST_CY + sin(a) * 75.0,
-                        BST_CX + cos(a) * 69.0, BST_CY + sin(a) * 69.0, 0.7, C_CROSS, 210u);
+        api->bg_aa_line(BST_CX + cos(a) * 71.0, BST_CY + sin(a) * 71.0,
+                        BST_CX + cos(a) * 65.0, BST_CY + sin(a) * 65.0, 0.7, C_CROSS, 210u);
     }
     api->text_center(api->buf->bg, E84_GFX_W, BST_CX, BST_CY + 52, E84_FONT_13B, "BOOST", C_GRAY);
-    api->text_center(api->buf->bg, E84_GFX_W, BST_CX, BST_CY + 122, E84_FONT_13B, "BAR", C_GRAY);
+    api->text_center(api->buf->bg, E84_GFX_W, BST_CX, BST_CY + 126, E84_FONT_13B, "BAR", C_GRAY);
 
     api->reset_and_blit_bg(canvas, stride);
 }
@@ -353,23 +352,59 @@ static void render_dial_center(const e84_host_api_t *api, uint32_t *fb, int32_t 
     api->text_center(fb, stride, cx, cy + 60, E84_FONT_11B, unit_s, C_GRAY);
 }
 
+/* kind: 0=cold, 1=normal, 2=warn, 3=hot; bands[i] = {lo, hi, kind} */
+static uint32_t draw_temp_band_bar(const e84_host_api_t *api, uint32_t *fb, int32_t stride,
+                                   int32_t x, int32_t y, int32_t w, int32_t h,
+                                   int32_t vmin, int32_t vmax, int32_t val, bool valid,
+                                   const int32_t bands[][3], int nbands) {
+    static const uint32_t tint_rgb[4] = {0x1b1f27u, 0x262b35u, 0x33291au, 0x33191du};
+    static const uint32_t fill_rgb[4] = {C_L3_FILL_HEX, C_L3_FILL_HEX, 0xf5a623u, 0xe60012u};
+    static const uint32_t text_rgb[4] = {0xf5f7fau, 0xf5f7fau, 0xf5a623u, 0xe60012u};
+    const int32_t span = vmax - vmin;
+    #define PX(v) (x + (((w) * ((v) - vmin) + span / 2) / span))
+    api->fill_rect(fb, stride, x, y, w, h, C_SLOT);
+    for (int i = 0; i < nbands; ++i) {
+        int32_t x0 = PX(bands[i][0]), x1 = PX(bands[i][1]);
+        api->fill_rect(fb, stride, x0, y, x1 - x0, h, E84_HEX(tint_rgb[bands[i][2]]));
+    }
+    int kind_now = bands[nbands - 1][2];
+    if (valid) {
+        if (val < bands[0][0]) {
+            kind_now = bands[0][2];
+        } else {
+            for (int i = 0; i < nbands; ++i) {
+                if (val >= bands[i][0] && val < bands[i][1]) { kind_now = bands[i][2]; break; }
+            }
+        }
+        for (int i = 0; i < nbands && val > bands[i][0]; ++i) {
+            int32_t hi = val < bands[i][1] ? val : bands[i][1];
+            int32_t sx0 = PX(bands[i][0]), sx1 = PX(hi);
+            if (sx1 > sx0)
+                api->fill_rect(fb, stride, sx0, y, sx1 - sx0, h, E84_HEX(fill_rgb[bands[i][2]]));
+        }
+        if (PX(val) - x < 4)
+            api->fill_rect(fb, stride, x, y, 4, h, E84_HEX(fill_rgb[kind_now]));
+    }
+    for (int i = 1; i < nbands; ++i) {
+        int32_t nx = PX(bands[i][0]);
+        if (bands[i][2] == 3) api->fill_rect_a(fb, stride, nx, y - 3, 1, h + 6, C_RED, 191u);
+        else                  api->fill_rect(fb, stride, nx, y - 3, 1, h + 6, C_CROSS);
+    }
+    #undef PX
+    return valid ? E84_HEX(text_rgb[kind_now]) : C_GRAY;
+}
+
 static void render_temp_flat(const e84_host_api_t *api, uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
-                             int32_t ty, int32_t lx, int32_t val, int32_t vmin, int32_t vmax, int32_t hot, bool valid) {
+                             int32_t ty, int32_t lx, int32_t val, int32_t vmin, int32_t vmax,
+                             const int32_t bands[][3], int nbands, bool valid) {
     char b[16];
-    bool is_hot = valid && val >= hot;
-    uint32_t col = !valid ? C_GRAY : (is_hot ? C_RED : C_WHITE);
-    api->restore_box(fb, stride, dl, lx, ty - 10, 82, 20);
+    api->restore_box(fb, stride, dl, lx - 2, ty - 8, 66, 17);
+    api->restore_box(fb, stride, dl, 38, ty + 10, 360, 19);
+    uint32_t col = draw_temp_band_bar(api, fb, stride, 40, ty + 14, 356, 10,
+                                      vmin, vmax, val, valid, bands, nbands);
     if (valid) snprintf(b, sizeof(b), "%d~C", (int)val);
     else snprintf(b, sizeof(b), "--");
     api->text_left(fb, stride, lx + 2, ty, E84_FONT_13B, b, col);
-
-    api->restore_box(fb, stride, dl, 40, ty + 14, 356, 10);
-    if (valid && val > vmin) {
-        int32_t fw = (356 * (val - vmin)) / (vmax - vmin);
-        if (fw < 4) fw = 4;
-        if (fw > 356) fw = 356;
-        api->fill_rect(fb, stride, 40, ty + 14, fw, 10, is_hot ? C_RED : C_WHITE);
-    }
 }
 
 static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, int32_t stride,
@@ -405,15 +440,18 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
 
     /* 2. Left Column: TEMPERATURES (1 Hz slow update) */
     if (!b->primed || ctx->force_full || ctx->do_slow) {
+        static const int32_t b_water[4][3]  = {{0, 60, 0}, {60, 105, 1}, {105, 115, 2}, {115, 120, 3}};
+        static const int32_t b_oil[4][3]    = {{50, 80, 0}, {80, 120, 1}, {120, 130, 2}, {130, 150, 3}};
+        static const int32_t b_intake[3][3] = {{0, 45, 1}, {45, 55, 2}, {55, 70, 3}};
         int32_t clt = s->coolant.valid ? (int32_t)s->coolant.value_c : -999;
         int32_t oil = s->oil.valid ? (int32_t)s->oil.value_c : -999;
         int32_t iat = s->iat.valid ? (int32_t)s->iat.value_c : -999;
         if (!b->primed || ctx->force_full || b->clt != clt)
-            render_temp_flat(api, canvas, stride, dl, 116, 98, clt, 0, 120, 105, s->coolant.valid);
+            render_temp_flat(api, canvas, stride, dl, 116, 98, clt, 0, 120, b_water, 4, s->coolant.valid);
         if (!b->primed || ctx->force_full || b->oil != oil)
-            render_temp_flat(api, canvas, stride, dl, 164, 72, oil, 50, 150, 115, s->oil.valid);
+            render_temp_flat(api, canvas, stride, dl, 164, 72, oil, 50, 150, b_oil, 4, s->oil.valid);
         if (!b->primed || ctx->force_full || b->iat != iat)
-            render_temp_flat(api, canvas, stride, dl, 212, 100, iat, 0, 70, 55, s->iat.valid);
+            render_temp_flat(api, canvas, stride, dl, 212, 100, iat, 0, 70, b_intake, 3, s->iat.valid);
     }
 
     /* 3. Left Column: DRIVER INPUT */
@@ -428,7 +466,7 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
         if (s->thr_valid && s->thr_pct > 0u) {
             int32_t fw = (356 * (int32_t)s->thr_pct) / 100;
             if (fw < 4) fw = 4;
-            api->fill_rect(canvas, stride, 40, 336, fw, 10, C_WHITE);
+            api->fill_rect(canvas, stride, 40, 336, fw, 10, C_L3_FILL);
         }
     }
     if (!b->primed || ctx->force_full || g_t10_brk != brk_k) {
@@ -457,8 +495,8 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
             int32_t deg = clamp_i(str_k / 10, -360, 360);
             int32_t len = (abs(deg) * 176) / 360;
             if (len < 3 && deg != 0) len = 3;
-            if (deg < 0) api->fill_rect(canvas, stride, 217 - len, 432, len, 10, C_WHITE);
-            else if (deg > 0) api->fill_rect(canvas, stride, 219, 432, len, 10, C_WHITE);
+            if (deg < 0) api->fill_rect(canvas, stride, 217 - len, 432, len, 10, C_L3_FILL);
+            else if (deg > 0) api->fill_rect(canvas, stride, 219, 432, len, 10, C_L3_FILL);
         }
     }
 
@@ -466,7 +504,7 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
     if (!b->primed || ctx->force_full || b->rpm != rpm_k || b->shift_flash != flash) {
         int32_t step = s->rpm_valid ? clamp_i((int32_t)((s->rpm * T10_STEPS) / 7000u), 0, T10_STEPS) : 0;
         e84_rect_t oldb = g_n_rpm.box;
-        e84_rect_t tb = {RPM_CX - 42, RPM_CY + 26, 84, 44};
+        e84_rect_t tb = {RPM_CX - 50, RPM_CY + 20, 100, 46};
         if (oldb.w > 0 && oldb.h > 0) {
             int32_t x0 = oldb.x < 0 ? 0 : oldb.x, y0 = oldb.y < 0 ? 0 : oldb.y;
             int32_t x1 = oldb.x + oldb.w, y1 = oldb.y + oldb.h;
@@ -493,7 +531,7 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
         int32_t tv = (s->torque_valid && trq_k > 0) ? clamp_i(trq_k, 0, trq_max) : 0;
         int32_t step = clamp_i((tv * T10_STEPS) / trq_max, 0, T10_STEPS);
         e84_rect_t oldb = g_n_trq.box;
-        e84_rect_t tb = {TRQ_CX - 42, TRQ_CY + 26, 84, 44};
+        e84_rect_t tb = {TRQ_CX - 62, TRQ_CY + 18, 124, 50};
         if (oldb.w > 0 && oldb.h > 0) {
             int32_t x0 = oldb.x < 0 ? 0 : oldb.x, y0 = oldb.y < 0 ? 0 : oldb.y;
             int32_t x1 = oldb.x + oldb.w, y1 = oldb.y + oldb.h;
@@ -508,7 +546,8 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
         e84_rect_t newb = draw_flat_needle(canvas, stride, TRQ_CX, TRQ_CY, 12, TRQ_R - 26, step, 4, 2);
         if (s->torque_valid) snprintf(buf, sizeof(buf), "%d", (int)trq_k);
         else snprintf(buf, sizeof(buf), "--");
-        render_dial_center(api, canvas, stride, TRQ_CX, TRQ_CY, buf, "Nm", s->torque_valid ? C_WHITE : C_GRAY);
+        api->text_center(canvas, stride, TRQ_CX, TRQ_CY + 42, E84_FONT_42I, buf, s->torque_valid ? C_WHITE : C_GRAY);
+        api->text_center(canvas, stride, TRQ_CX, TRQ_CY + 62, E84_FONT_11B, "Nm", C_GRAY);
         e84_rect_t uni = union_rect(union_rect(oldb, newb), tb);
         api->dirty_push(dl, uni.x, uni.y, uni.w, uni.h);
         g_n_trq.box = newb; g_n_trq.step = step;
@@ -519,13 +558,13 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
         api->restore_box(canvas, stride, dl, 444, 336, 208, 86);
         if (s->speed_valid) snprintf(buf, sizeof(buf), "%u", (unsigned)s->speed_kmh);
         else snprintf(buf, sizeof(buf), "--");
-        api->text_center(canvas, stride, 548, 378, E84_FONT_96I, buf, s->speed_valid ? C_WHITE : C_GRAY);
+        api->text_center(canvas, stride, 548, 378, E84_FONT_72I, buf, s->speed_valid ? C_WHITE : C_GRAY);
     }
     if (!b->primed || ctx->force_full || b->gear_key != gk || b->shift_flash != flash) {
         api->fmt_gear(s, gtxt);
-        api->restore_box(canvas, stride, dl, 684, 366, 124, 78);
+        api->restore_box(canvas, stride, dl, 680, 362, 132, 86);
         e84_font_id_t gfid = (gtxt[1] != 0) ? E84_FONT_72I : E84_FONT_96I;
-        api->text_center(canvas, stride, 746, 405, gfid, gtxt,
+        api->text_center(canvas, stride, 746, 402, gfid, gtxt,
                          !s->gear_valid ? C_GRAY : (flash ? C_RED : C_WHITE));
     }
 
@@ -534,7 +573,7 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
         int32_t bv = s->g_valid ? clamp_i((int32_t)s->g_total_x100, 0, 150) : 0;
         int32_t step = clamp_i((bv * T10_STEPS) / 150, 0, T10_STEPS);
         e84_rect_t oldb = g_n_bst.box;
-        e84_rect_t tb = {BST_CX - 66, BST_CY + 66, 132, 44};
+        e84_rect_t tb = {BST_CX - 68, BST_CY + 42, 136, 92};
         if (oldb.w > 0 && oldb.h > 0) {
             int32_t x0 = oldb.x < 0 ? 0 : oldb.x, y0 = oldb.y < 0 ? 0 : oldb.y;
             int32_t x1 = oldb.x + oldb.w, y1 = oldb.y + oldb.h;
@@ -550,7 +589,7 @@ static void t10_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
         e84_rect_t newb = draw_flat_needle(canvas, stride, BST_CX, BST_CY, 18, BST_R - 20, step, 5, 3);
         if (s->g_valid) snprintf(buf, sizeof(buf), "+%d.%02d", bv / 100, bv % 100);
         else snprintf(buf, sizeof(buf), "--");
-        api->text_center(canvas, stride, BST_CX, BST_CY + 88, E84_FONT_42I, buf,
+        api->text_center(canvas, stride, BST_CX, BST_CY + 92, E84_FONT_42I, buf,
                          !s->g_valid ? C_GRAY : (bv >= 110 ? C_RED : C_WHITE));
         e84_rect_t uni = union_rect(union_rect(oldb, newb), tb);
         api->dirty_push(dl, uni.x, uni.y, uni.w, uni.h);

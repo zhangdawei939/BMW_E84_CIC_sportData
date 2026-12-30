@@ -71,7 +71,7 @@ static void t06_bake(void *st, const e84_host_api_t *api, uint32_t *canvas, int3
     api->bake_needle_lut(a0, a1);
     api->bg_radial_disc(DIAL_CX, DIAL_CY, 15.0, E84_HEX(0x475569), E84_HEX(0x141820), E84_HEX(0x050608));
     api->bg_aa_arc(DIAL_CX, DIAL_CY, 15.0, 0.0, M_PI * 2.0, 1.2, E84_HEX(0xffffff), 72u);
-    api->text_center(api->buf->bg, E84_GFX_W, DIAL_CX, DIAL_CY + 84, E84_FONT_11B, "KM/H", E84_HEX(0xa1a1aa));
+    api->text_center(api->buf->bg, E84_GFX_W, DIAL_CX, DIAL_CY + 59, E84_FONT_11B, "KM/H", E84_HEX(0xa1a1aa));
     api->reset_and_blit_bg(canvas, stride);
 }
 
@@ -101,8 +101,8 @@ static void t06_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
             e84_rect_t old_nb = b->np_box;
             int32_t step = (int32_t)((s->rpm * E84_NEEDLE_STEPS) / 8000u);
             if (api->update_needle(canvas, stride, dl, DIAL_CX, DIAL_CY, 16, DIAL_R - 18, step, E84_HEX(0xf2c300), E84_HEX(0xffffff))) {
-                if (box_overlap(&old_nb, DIAL_CX - 64, DIAL_CY + 28, 128, 48) ||
-                    box_overlap(&b->np_box, DIAL_CX - 64, DIAL_CY + 28, 128, 48))
+                if (box_overlap(&old_nb, DIAL_CX - 50, DIAL_CY + 22, 100, 30) ||
+                    box_overlap(&b->np_box, DIAL_CX - 50, DIAL_CY + 22, 100, 30))
                     need_spd = true;
             }
         }
@@ -113,18 +113,18 @@ static void t06_render(void *st, const e84_host_api_t *api, uint32_t *canvas, in
                          shift_on ? (flash ? E84_HEX(0xff2d20) : E84_HEX(0xf2c300)) : E84_HEX(0xd4d4d8));
     }
     if (need_spd) {
-        api->restore_box(canvas, stride, dl, DIAL_CX - 64, DIAL_CY + 28, 128, 48);
+        api->restore_box(canvas, stride, dl, DIAL_CX - 50, DIAL_CY + 22, 100, 30);
         if (s->speed_valid) snprintf(buf, sizeof(buf), "%u", (unsigned)s->speed_kmh);
         else snprintf(buf, sizeof(buf), "--");
-        api->text_center(canvas, stride, DIAL_CX, DIAL_CY + 54, E84_FONT_52I, buf, s->speed_valid ? E84_HEX(0xffffff) : E84_HEX(0x52525b));
+        api->text_center(canvas, stride, DIAL_CX, DIAL_CY + 38, E84_FONT_24B, buf, s->speed_valid ? E84_HEX(0xffffff) : E84_HEX(0x52525b));
     }
     if (!b->primed || ctx->force_full || b->gear_key != gk || b->shift_flash != flash) {
         api->fmt_gear(s, gtxt);
-        api->restore_box(canvas, stride, dl, DIAL_CX - 36, DIAL_CY + 100, 72, 40);
-        api->fill_rr(canvas, stride, DIAL_CX - 34, DIAL_CY + 102, 68, 36, 4,
+        api->restore_box(canvas, stride, dl, DIAL_CX - 68, DIAL_CY + 72, 136, 84);
+        api->fill_rr(canvas, stride, DIAL_CX - 64, DIAL_CY + 76, 128, 76, 8,
                      flash ? E84_HEX(0xd5001c) : E84_HEX(0x141418), 255u,
                      flash ? E84_HEX(0xffffff) : E84_HEX(0xf2c300), 255u, 2);
-        api->text_center(canvas, stride, DIAL_CX, DIAL_CY + 121, E84_FONT_24B, gtxt,
+        api->text_center(canvas, stride, DIAL_CX, DIAL_CY + 114, E84_FONT_72I, gtxt,
                          s->gear_valid ? (flash ? E84_HEX(0xffffff) : E84_HEX(0xf2c300)) : E84_HEX(0x52525b));
     }
     if (!b->primed || ctx->force_full || ctx->do_slow) {

@@ -5,7 +5,7 @@
  * Performance & lifecycle hardened for SH-4A (QNX 6.3.2):
  *  - Native LVGL 0xFFRRGGBB direct canvas rendering (single g_lv_fb, zero g_fb / zero byte-shift copy).
  *  - 15.15 Hz steady cadence (RENDER_PERIOD_MS=66) aligned 1:1 with LVGL + explicit lv_refr_now().
- *  - PDC hide/resume skips re-bake when theme unchanged; flushes fresh timestamps & clears trace gap.
+ *  - PDC hide/resume skips re-bake when theme unchanged; clears the trace gap.
  *  - Real-car-tuned polling (600ms timeout, skip <5 fails, 1.5s->3s backoff >=5 fails, 15ms gap, relaxed stale).
  *  - DME 12:225881 == 0 refreshes PN directly so EGS 18:210A hiccups never blank PN; CFW:231 speed held while parked.
  *  - Theme index persisted via CFW_DATA ("theme_v33") in app_start()/app_stop(); fail-fast 1280x480 check in app_open().
@@ -21,17 +21,23 @@
 
 /* ---- Tunable runtime parameters ---- */
 #define RENDER_PERIOD_MS  66u    /* 15.15 Hz, 1:1 with LV_DISP_DEF_REFR_PERIOD (tunable: 50 / 33) */
-#define EMA_TAU_MS        120u   /* time-constant smoothing across real ECU samples */
+#define EMA_RPM_MS        25u
+#define EMA_TORQUE_MS     40u
+#define EMA_BOOST_MS      25u
+#define EMA_SPEED_MS     120u
 #define STALE_FAST_MS     8000u  /* mark polled fast channels '--' only if silent > 8s */
 #define STALE_TEMP_MS     15000u /* CLT / IAT stale limit */
 #define STALE_OIL_MS      20000u /* Oil temp stale limit */
 #define QUERY_TIMEOUT_MS  600u   /* covers real-car mtp03 452-563ms tail spikes */
-#define OIL_PERIOD_MS     3000u  /* real app-side throttle for 12:224402 */
-#define BARO_PERIOD_MS    30000u /* real app-side throttle for 12:224201 */
+#define OIL_PERIOD_MS    10000u
+#define BARO_PERIOD_MS  600000u
+#define SLOW_RETRY_MS     3000u
 #define PN_PERIOD_MS      250u   /* real app-side throttle for 12:225881 (< 2 km/h) */
+#define PN_OVERRIDE_MS   1500u   /* max hold for Q_PN==0 overriding EGS 1..8 while stopped */
 #define POLL_GAP_MS       15u    /* yield between cycles so mtp03/ZGW is never flooded */
+#define POLL_IDLE_MS      200u
 #define BACKOFF_FAILS     5u     /* skip transient timeouts; back off only after 5 straight fails */
-#define BACKOFF_MAX_FAILS 8u     /* step from 1.5s probe to 3s cap for offline ECUs */
+#define BACKOFF_MAX_FAILS 8u     /* step from 1.5s probe to 3s cap for failing requests */
 #define BACKOFF_INIT_MS   1500u
 #define BACKOFF_MAX_MS    3000u
 #define THEME_PREF_KEY    "theme_v33"
@@ -183,48 +189,83 @@ static int is_visible(void) {
     return v;
 }
 
-static int ecu_slot(unsigned ecu) {
-    if (ecu == 0x12u) return 0;
-    if (ecu == 0x18u) return 1;
-    if (ecu == 0x29u) return 2;
-    return -1;
+typedef enum {
+    Q_RPM_TRQ, Q_BOOST, Q_GEAR, Q_PEDAL, Q_DSC, Q_OIL, Q_BARO, Q_PN, Q_COUNT
+} query_id_t;
+
+typedef struct {
+    uint8_t ecu, size, min_reply;
+    uint8_t bytes[3];
+    uint32_t max_age_ms;
+} query_spec_t;
+
+static const query_spec_t queries[Q_COUNT] = {
+    [Q_RPM_TRQ] = {0x12, 3, 31, {0x22, 0x40, 0x00}, 0u},
+    [Q_BOOST]   = {0x12, 3,  5, {0x22, 0x42, 0x05}, 0u},
+    [Q_GEAR]    = {0x18, 2,  4, {0x21, 0x0A}, 0u},
+    [Q_PEDAL]   = {0x12, 3,  5, {0x22, 0x48, 0x0B}, 0u},
+    [Q_DSC]     = {0x29, 2, 12, {0x21, 0x02}, 0u},
+    [Q_OIL]     = {0x12, 3,  5, {0x22, 0x44, 0x02}, 3000u},
+    [Q_BARO]    = {0x12, 3,  5, {0x22, 0x42, 0x01}, 30000u},
+    [Q_PN]      = {0x12, 3,  4, {0x22, 0x58, 0x81}, 250u}
+};
+
+static const query_id_t poll_map[4] = {Q_GEAR, Q_PEDAL, Q_GEAR, Q_DSC};
+static uint8_t g_fail[Q_COUNT];
+static uint32_t g_next_ms[Q_COUNT];
+static bool g_poll_did_query;
+
+typedef enum { QUERY_SKIPPED, QUERY_FAILED, QUERY_VALID } query_result_t;
+
+static int32_t pressure_mbar(const CfwCarReply *rep, uint32_t divisor) {
+    return (int32_t)(((uint32_t)get_u16be(rep->bytes + 3) * 5u + divisor / 2u) / divisor);
 }
 
-static uint32_t g_ecu_fail[3];
-static uint32_t g_ecu_next_ms[3];
-static uint8_t  g_ecu_backoff[3];
-static int      g_poll_did_query = 0;
-
-static int ecu_ready(unsigned ecu, uint32_t now) {
-    int idx = ecu_slot(ecu);
-    if (idx < 0 || !g_ecu_backoff[idx]) return 1;
-    return ((int32_t)(now - g_ecu_next_ms[idx]) >= 0);
-}
-
-static int query_1(unsigned ecu, const uint8_t *req, uint32_t rlen, uint32_t max_age, CfwCarReply *rep) {
-    CfwCarStep st;
-    int idx = ecu_slot(ecu);
-    uint32_t now = cfw_time_ms();
-    if (!is_visible() || cfw_job_cancelled()) return -1;
-    if (!ecu_ready(ecu, now)) return 2;
-    g_poll_did_query = 1;
-    st.bytes = req;
-    st.size = rlen;
-    int rc = cfw_car_query(ecu, &st, 1u, max_age, QUERY_TIMEOUT_MS, rep);
-    if (idx >= 0) {
-        if (rc == 0 || rc == 1) {
-            g_ecu_fail[idx] = 0u;
-            g_ecu_backoff[idx] = 0u;
-        } else if (rc == 2 || rc < 0) {
-            uint32_t n = ++g_ecu_fail[idx];
-            if (n >= BACKOFF_FAILS) {
-                uint32_t wait_ms = (n >= BACKOFF_MAX_FAILS) ? BACKOFF_MAX_MS : BACKOFF_INIT_MS;
-                g_ecu_backoff[idx] = 1u;
-                g_ecu_next_ms[idx] = cfw_time_ms() + wait_ms;
-            }
-        }
+static bool reply_valid(query_id_t id, const query_spec_t *spec, const CfwCarReply *rep) {
+    if (rep->size < spec->min_reply || rep->size > sizeof(rep->bytes) ||
+        rep->bytes[0] != spec->bytes[0] + 0x40u ||
+        memcmp(rep->bytes + 1, spec->bytes + 1, spec->size - 1u) != 0)
+        return false;
+    if (id == Q_BARO) {
+        int32_t baro = pressure_mbar(rep, 128u);
+        return baro >= 700 && baro <= 1150;
     }
-    return rc;
+    if (id == Q_BOOST) {
+        int32_t map = pressure_mbar(rep, 64u);
+        return map >= 500 && map <= 3500;
+    }
+    return true;
+}
+
+static bool query_ready(query_id_t id, uint32_t now) {
+    return g_fail[id] < BACKOFF_FAILS || (int32_t)(now - g_next_ms[id]) >= 0;
+}
+
+static query_result_t query_1(query_id_t id, CfwCarReply *rep) {
+    const query_spec_t *spec = &queries[id];
+    CfwCarStep st = {spec->bytes, spec->size};
+    if (!query_ready(id, cfw_time_ms()))
+        return QUERY_SKIPPED;
+    if (!is_visible() || cfw_job_cancelled()) return QUERY_SKIPPED;
+
+    g_poll_did_query = true;
+    int rc = cfw_car_query(spec->ecu, &st, 1u, spec->max_age_ms, QUERY_TIMEOUT_MS, rep);
+    if (!is_visible() || cfw_job_cancelled()) return QUERY_SKIPPED;
+    if (rc == 0 && reply_valid(id, spec, rep)) {
+        g_fail[id] = 0u;
+        return QUERY_VALID;
+    }
+    if (g_fail[id] < BACKOFF_MAX_FAILS) g_fail[id]++;
+    if (g_fail[id] >= BACKOFF_FAILS) {
+        uint32_t wait_ms = g_fail[id] == BACKOFF_MAX_FAILS ? BACKOFF_MAX_MS : BACKOFF_INIT_MS;
+        g_next_ms[id] = cfw_time_ms() + wait_ms;
+    }
+    return QUERY_FAILED;
+}
+
+static uint32_t ema_alpha(uint32_t dt, uint32_t tau) {
+    uint32_t alpha = (dt * 256u) / (dt + tau);
+    return alpha < 32u ? 32u : alpha;
 }
 
 static int32_t smooth_step(int32_t cur, int32_t tgt, uint32_t alpha_256) {
@@ -235,52 +276,44 @@ static int32_t smooth_step(int32_t cur, int32_t tgt, uint32_t alpha_256) {
     return cur + step;
 }
 
-/* ---- Background polling job: real app-side throttling, full-speed Boost, early hide abort ---- */
+/* Each round starts with the two core requests and has one auxiliary slot. */
 static void poll_work(void *arg) {
     (void)arg;
-    static const uint8_t r_4000[3] = {0x22, 0x40, 0x00}; /* DME bundle: RPM, TRQ, CLT, IAT */
-    static const uint8_t r_480b[3] = {0x22, 0x48, 0x0B}; /* DME accelerator pedal */
-    static const uint8_t r_4205[3] = {0x22, 0x42, 0x05}; /* DME MAP boost pressure (mbar) */
-    static const uint8_t r_4201[3] = {0x22, 0x42, 0x01}; /* DME barometric pressure (mbar) */
-    static const uint8_t r_5881[3] = {0x22, 0x58, 0x81}; /* DME P/N check (< 2 km/h only) */
-    static const uint8_t r_4402[3] = {0x22, 0x44, 0x02}; /* DME oil temp (3s throttle) */
-    static const uint8_t r_e0a[2]  = {0x21, 0x0A};       /* EGS real 8-speed gear */
-    static const uint8_t r_d02[2]  = {0x21, 0x02};       /* DSC steer / brake */
     CfwCarReply rep;
-    uint32_t cycle = 0;
-    uint32_t hide_since_ms = 0;
-    uint32_t last_oil_ms = 0, last_baro_ms = 0, last_5881_ms = 0;
-    int has_oil = 0, has_baro = 0, has_5881 = 0, gear_dme_valid = 0;
-    uint8_t gear_dme = 1;
+    uint32_t cycle = 0, hide_since_ms = 0;
+    uint32_t oil_at = 0, baro_at = 0, pn_attempt_ms = 0, pn_sample_ms = 0;
+    uint32_t oil_interval = 0, baro_interval = 0;
+    bool has_baro = false, tried_pn = false, pn_valid = false;
+    uint8_t pn_value = 1u;
 
     while (!cfw_job_cancelled()) {
         if (!is_visible()) {
-            uint32_t t = cfw_time_ms();
-            if (hide_since_ms == 0u) hide_since_ms = t;
-            cfw_sleep_ms((t - hide_since_ms > 1000u) ? 500u : 250u);
+            uint32_t now = cfw_time_ms();
+            if (hide_since_ms == 0u) hide_since_ms = now;
+            cfw_sleep_ms((now - hide_since_ms > 1000u) ? 500u : 250u);
             continue;
         }
         hide_since_ms = 0u;
-        g_poll_did_query = 0;
+        g_poll_did_query = false;
+        unsigned slot = cycle & 3u;
+        query_id_t aux = poll_map[slot];
 
-        /* 0. Read BARO BEFORE first MAP sample so high-altitude startup never skews initial boost */
-        uint32_t now = cfw_time_ms();
-        if (!has_baro || (now - last_baro_ms) >= BARO_PERIOD_MS) {
-            if (query_1(0x12, r_4201, 3, 30000u, &rep) == 0 && rep.size >= 5) {
-                int32_t baro = (int32_t)(((uint32_t)get_u16be(rep.bytes + 3) * 5u + 64u) / 128u);
-                if (baro >= 700 && baro <= 1150) {
+        /* Bootstrap before publishing gauge pressure. Retries use slot 2. */
+        if (baro_interval == 0u) {
+            query_result_t result = query_1(Q_BARO, &rep);
+            if (result != QUERY_SKIPPED) {
+                baro_at = cfw_time_ms();
+                baro_interval = result == QUERY_VALID ? BARO_PERIOD_MS : SLOW_RETRY_MS;
+                if (result == QUERY_VALID) {
                     cfw_lock();
-                    g_baro_mbar = baro;
+                    g_baro_mbar = pressure_mbar(&rep, 128u);
                     cfw_unlock();
+                    has_baro = true;
                 }
-                has_baro = 1;
-                last_baro_ms = cfw_time_ms();
             }
         }
-        if (!is_visible() || cfw_job_cancelled()) continue;
 
-        /* 1. Fast DME bundle: RPM, TRQ, CLT, IAT */
-        if (query_1(0x12, r_4000, 3, 0u, &rep) == 0 && rep.size >= 31) {
+        if (query_1(Q_RPM_TRQ, &rep) == QUERY_VALID) {
             uint32_t ts = cfw_time_ms();
             uint16_t rpm = (uint16_t)(get_u16be(rep.bytes + 13) >> 2);
             int16_t  iat = (int16_t)((int32_t)rep.bytes[21] * 3 / 4 - 48);
@@ -296,138 +329,129 @@ static void poll_work(void *arg) {
             cfw_unlock();
             if (cycle == 0u) cfw_log("POLL_4000 rpm=%u trq_x10=%d clt=%d iat=%d", (unsigned)rpm, (int)trq_x10, (int)clt, (int)iat);
         }
-        if (!is_visible() || cfw_job_cancelled()) continue;
 
-        /* 2. Accelerator pedal 12:22480B */
-        if (query_1(0x12, r_480b, 3, 0u, &rep) == 0 && rep.size >= 5) {
+        if (query_1(Q_BOOST, &rep) == QUERY_VALID && has_baro) {
             uint32_t ts = cfw_time_ms();
-            uint16_t praw = get_u16be(rep.bytes + 3);
-            uint32_t pct = ((uint32_t)praw * 100u + 32768u) >> 16;
-            if (pct > 100u) pct = 100u;
+            int32_t map_mbar = pressure_mbar(&rep, 64u);
             cfw_lock();
-            g_live.thr_pct = (uint8_t)pct;
-            g_live.thr_valid = true;
-            g_live.thr_updated_ms = ts;
+            int32_t b_mbar = map_mbar - g_baro_mbar;
+            if (b_mbar < 0) b_mbar = 0;
+            int32_t b_x100 = (b_mbar + 5) / 10;
+            if (b_x100 > 150) b_x100 = 150;
+            g_target_boost_x100 = b_x100;
+            if (b_x100 > g_boost_peak_x100) g_boost_peak_x100 = b_x100;
+            g_last_map_mbar = map_mbar;
+            if (g_boost_hist_cnt < 48) {
+                g_boost_hist[g_boost_hist_cnt++] = (uint8_t)b_x100;
+            } else {
+                memmove(g_boost_hist, g_boost_hist + 1, 47);
+                g_boost_hist[47] = (uint8_t)b_x100;
+            }
+            g_boost_hist_seq++;
+            g_boost_valid = 1;
+            g_live.g_updated_ms = ts;
             cfw_unlock();
         }
-        if (!is_visible() || cfw_job_cancelled()) continue;
 
-        /* 3. Boost 12:224205 EVERY cycle (full-speed boost + real-sample waveform) */
-        if (query_1(0x12, r_4205, 3, 0u, &rep) == 0 && rep.size >= 5) {
-            uint32_t ts = cfw_time_ms();
-            int32_t map_mbar = (int32_t)(((uint32_t)get_u16be(rep.bytes + 3) * 5u + 32u) / 64u);
-            if (map_mbar >= 500) {
-                cfw_lock();
-                int32_t b_mbar = map_mbar - g_baro_mbar;
-                if (b_mbar < 0) b_mbar = 0;
-                int32_t b_x100 = (b_mbar + 5) / 10;
-                if (b_x100 > 150) b_x100 = 150;
-                g_target_boost_x100 = b_x100;
-                if (b_x100 > g_boost_peak_x100) g_boost_peak_x100 = b_x100;
-                g_last_map_mbar = map_mbar;
-                if (g_boost_hist_cnt < 48) {
-                    g_boost_hist[g_boost_hist_cnt++] = (uint8_t)b_x100;
-                } else {
-                    memmove(g_boost_hist, g_boost_hist + 1, 47);
-                    g_boost_hist[47] = (uint8_t)b_x100;
-                }
-                g_boost_hist_seq++;
-                g_boost_valid = 1;
-                g_live.g_updated_ms = ts;
-                cfw_unlock();
-            }
-        }
         if (!is_visible() || cfw_job_cancelled()) continue;
-
-        /* 4. EGS real 8-speed gear EVERY cycle; locked speed read & safe gear_dme handling */
-        int32_t spd_x10;
+        uint32_t now = cfw_time_ms();
         cfw_lock();
-        spd_x10 = g_target_spd;
+        int32_t speed = g_target_spd;
         cfw_unlock();
-        if (spd_x10 >= 20) {
-            gear_dme = 1u; /* moving: definitively NOT P/N */
-            gear_dme_valid = 1;
-        } else {
-            now = cfw_time_ms();
-            if (!has_5881 || (now - last_5881_ms) >= PN_PERIOD_MS) {
-                if (query_1(0x12, r_5881, 3, 250u, &rep) == 0 && rep.size >= 4) {
-                    uint32_t ts = cfw_time_ms();
-                    gear_dme = rep.bytes[3];
-                    gear_dme_valid = 1;
-                    /* Refresh PN directly from DME so EGS 18:210A timeouts never drop PN to '-' */
-                    if (gear_dme == 0u) {
-                        cfw_lock();
-                        if (g_target_spd < 10) {
-                            g_live.gear_mode = GEAR_P;
-                            g_live.gear_num = 0;
-                            g_live.gear_valid = true;
-                            g_live.gear_updated_ms = ts;
-                        }
-                        cfw_unlock();
-                    }
-                }
-                has_5881 = 1;
-                last_5881_ms = cfw_time_ms();
+        if (speed >= 20) pn_valid = false;
+
+        if (slot == 0u) {
+            if (now - oil_at >= oil_interval && query_ready(Q_OIL, now))
+                aux = Q_OIL;
+            else if (speed < 20 && (!tried_pn || now - pn_attempt_ms >= PN_PERIOD_MS) && query_ready(Q_PN, now))
+                aux = Q_PN;
+        } else if (slot == 2u && now - baro_at >= baro_interval && query_ready(Q_BARO, now)) {
+            aux = Q_BARO;
+        }
+
+        query_result_t result = query_1(aux, &rep);
+        uint32_t ts = cfw_time_ms();
+        if (result != QUERY_SKIPPED) {
+            if (aux == Q_OIL) {
+                oil_at = ts;
+                oil_interval = result == QUERY_VALID ? OIL_PERIOD_MS : SLOW_RETRY_MS;
+            } else if (aux == Q_BARO) {
+                baro_at = ts;
+                baro_interval = result == QUERY_VALID ? BARO_PERIOD_MS : SLOW_RETRY_MS;
+            } else if (aux == Q_PN) {
+                tried_pn = true;
+                pn_attempt_ms = ts;
             }
         }
-        if (!is_visible() || cfw_job_cancelled()) continue;
 
-        if (query_1(0x18, r_e0a, 2, 0u, &rep) == 0 && rep.size >= 4) {
-            uint32_t ts = cfw_time_ms();
-            uint8_t ge = rep.bytes[3];
+        if (result == QUERY_VALID) {
             cfw_lock();
-            if (ge == 0x0Au) {
-                g_live.gear_mode = GEAR_R; g_live.gear_num = 0;
-                g_live.gear_valid = true;  g_live.gear_updated_ms = ts;
-            } else if (gear_dme_valid && gear_dme == 0u && g_target_spd < 10) {
-                g_live.gear_mode = GEAR_P; g_live.gear_num = 0;
-                g_live.gear_valid = true;  g_live.gear_updated_ms = ts;
-            } else if (ge >= 1u && ge <= 8u) {
-                g_live.gear_mode = GEAR_D; g_live.gear_num = ge;
-                g_live.gear_valid = true;  g_live.gear_updated_ms = ts;
-            } else if (!g_live.gear_valid) {
-                g_live.gear_mode = GEAR_UNKNOWN; g_live.gear_num = 0;
-                g_live.gear_valid = true;        g_live.gear_updated_ms = ts;
+            switch (aux) {
+            case Q_GEAR: {
+                uint8_t ge = rep.bytes[3];
+                if (ge == 0x0Au) {
+                    g_live.gear_mode = GEAR_R; g_live.gear_num = 0;
+                    g_live.gear_valid = true;  g_live.gear_updated_ms = ts;
+                } else if (pn_valid && pn_value == 0u && (ts - pn_sample_ms) <= PN_OVERRIDE_MS && g_target_spd < 10) {
+                    g_live.gear_mode = GEAR_P; g_live.gear_num = 0;
+                    g_live.gear_valid = true;  g_live.gear_updated_ms = ts;
+                } else if (ge >= 1u && ge <= 8u) {
+                    g_live.gear_mode = GEAR_D; g_live.gear_num = ge;
+                    g_live.gear_valid = true;  g_live.gear_updated_ms = ts;
+                } else if (!g_live.gear_valid) {
+                    g_live.gear_mode = GEAR_UNKNOWN; g_live.gear_num = 0;
+                    g_live.gear_valid = true;        g_live.gear_updated_ms = ts;
+                }
+                break;
             }
-            cfw_unlock();
-        }
-        if (!is_visible() || cfw_job_cancelled()) continue;
-
-        /* 5. DSC steer / brake every 2nd cycle (and cycle 0) */
-        if (cycle == 0u || (cycle & 1u) == 1u) {
-            if (query_1(0x29, r_d02, 2, 0u, &rep) == 0 && rep.size >= 12) {
-                uint32_t ts = cfw_time_ms();
+            case Q_PEDAL: {
+                uint16_t praw = get_u16be(rep.bytes + 3);
+                uint32_t pct = ((uint32_t)praw * 100u + 32768u) >> 16;
+                if (pct > 100u) pct = 100u;
+                g_live.thr_pct = (uint8_t)pct;
+                g_live.thr_valid = true;
+                g_live.thr_updated_ms = ts;
+                break;
+            }
+            case Q_DSC: {
                 int16_t str_x10 = get_s16le(rep.bytes + 2);
                 int16_t brk_raw = get_s16le(rep.bytes + 6);
-                cfw_lock();
                 g_live.steer_deg_x10 = str_x10;
                 g_live.steer_valid = true;
                 g_live.steer_updated_ms = ts;
                 g_live.brk_active = (brk_raw > 200);
                 g_live.brk_valid = true;
                 g_live.brk_updated_ms = ts;
-                cfw_unlock();
+                break;
             }
+            case Q_OIL:
+                g_live.oil.value_c = (int16_t)((int32_t)get_u16be(rep.bytes + 3) * 3 / 4 - 48);
+                g_live.oil.valid = true;
+                g_live.oil.updated_ms = ts;
+                break;
+            case Q_BARO:
+                g_baro_mbar = pressure_mbar(&rep, 128u);
+                has_baro = true;
+                break;
+            case Q_PN:
+                pn_value = rep.bytes[3];
+                pn_sample_ms = ts;
+                pn_valid = g_target_spd < 20;
+                if (pn_value == 0u && g_target_spd < 10) {
+                    g_live.gear_mode = GEAR_P;
+                    g_live.gear_num = 0;
+                    g_live.gear_valid = true;
+                    g_live.gear_updated_ms = ts;
+                }
+                break;
+            default:
+                break;
+            }
+            cfw_unlock();
         }
-        if (!is_visible() || cfw_job_cancelled()) continue;
 
-        /* 6. Real app-side 3s oil temp throttle */
-        now = cfw_time_ms();
-        if (!has_oil || (now - last_oil_ms) >= OIL_PERIOD_MS) {
-            if (query_1(0x12, r_4402, 3, 3000u, &rep) == 0 && rep.size >= 5) {
-                uint32_t ts = cfw_time_ms();
-                int16_t oil = (int16_t)((int32_t)get_u16be(rep.bytes + 3) * 3 / 4 - 48);
-                cfw_lock();
-                g_live.oil.value_c = oil; g_live.oil.valid = true; g_live.oil.updated_ms = ts;
-                cfw_unlock();
-                has_oil = 1;
-                last_oil_ms = ts;
-            }
-        }
         cycle++;
-        /* Sleep 200ms when all ECUs are in backoff (prevents 100% CPU busy-spin);
-         * otherwise yield 15ms so mtp03/ZGW is never flooded back-to-back. */
-        cfw_sleep_ms(g_poll_did_query ? POLL_GAP_MS : 200u);
+        cfw_sleep_ms(g_poll_did_query ? POLL_GAP_MS : POLL_IDLE_MS);
     }
     cfw_lock();
     g_poll_running = 0;
@@ -576,9 +600,6 @@ static void app_tick(uint32_t elapsed_ms) {
     uint32_t dt = (g_last_render_ms == 0u) ? RENDER_PERIOD_MS : (now - g_last_render_ms);
     if (dt < 1u) dt = 1u;
     if (dt > 500u) dt = 500u;
-    uint32_t alpha_256 = (dt * 256u) / (dt + EMA_TAU_MS);
-    if (alpha_256 < 32u) alpha_256 = 32u;
-    if (alpha_256 > 256u) alpha_256 = 256u;
     g_last_render_ms = now;
 
     telemetry_snapshot_t snap;
@@ -589,10 +610,10 @@ static void app_tick(uint32_t elapsed_ms) {
     g_force_widgets = 0;
 
     cfw_lock();
-    g_smooth_rpm = smooth_step(g_smooth_rpm, g_target_rpm, alpha_256);
-    g_smooth_spd = smooth_step(g_smooth_spd, g_target_spd, alpha_256);
-    g_smooth_trq = smooth_step(g_smooth_trq, g_target_trq, alpha_256);
-    g_smooth_boost_x100 = smooth_step(g_smooth_boost_x100, g_target_boost_x100, alpha_256);
+    g_smooth_rpm = smooth_step(g_smooth_rpm, g_target_rpm, ema_alpha(dt, EMA_RPM_MS));
+    g_smooth_spd = smooth_step(g_smooth_spd, g_target_spd, ema_alpha(dt, EMA_SPEED_MS));
+    g_smooth_trq = smooth_step(g_smooth_trq, g_target_trq, ema_alpha(dt, EMA_TORQUE_MS));
+    g_smooth_boost_x100 = smooth_step(g_smooth_boost_x100, g_target_boost_x100, ema_alpha(dt, EMA_BOOST_MS));
     snap = g_live;
     snap.rpm = (uint16_t)(g_smooth_rpm < 0 ? 0 : g_smooth_rpm);
     snap.speed_kmh = (uint16_t)(g_smooth_spd < 0 ? 0 : (g_smooth_spd + 5) / 10);
@@ -608,6 +629,7 @@ static void app_tick(uint32_t elapsed_ms) {
     if (hist_cnt > 0) memcpy(hist_copy, g_boost_hist, (size_t)hist_cnt);
     cfw_unlock();
 
+    now = cfw_time_ms();
     /* Expire stale polled values after prolonged ECU silence (show '--' instead of frozen old data).
      * CFW:231 speed is pushed over HmiMain's local pipe (not mtp03), so keep it valid while parked at 0 km/h. */
     if (snap.rpm_valid && (now - snap.rpm_updated_ms) > STALE_FAST_MS) snap.rpm_valid = false;
