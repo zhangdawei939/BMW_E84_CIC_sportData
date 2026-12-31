@@ -127,6 +127,7 @@ flowchart LR
 ## Documentation
 
 - [Signal Mapping (MD)](docs/E84_SIGNAL_MAPPING.md) · [Signal Mapping (JSON)](docs/e84_signal_mapping.json)
+- [Passive Channels & Real-Car `s01` Findings (MD)](docs/E84_PASSIVE_CHANNELS.md)
 - [USB Deployment & Rollback Manual](deploy/usb_pack/USB_DEPLOY_MANUAL.md)
 - [`cfwdiagd_mtp03` Source & Receipts](integration/e84-mtp03-cfwdiag/README.md)
 
@@ -258,6 +259,7 @@ flowchart LR
 ## 文档导航
 
 - [信号 Mapping（MD）](docs/E84_SIGNAL_MAPPING.md) · [信号 Mapping（JSON）](docs/e84_signal_mapping.json)
+- [被动通道实测结论与语义说明（`s01`）](docs/E84_PASSIVE_CHANNELS.md)
 - [U 盘部署与回滚手册](deploy/usb_pack/USB_DEPLOY_MANUAL.md)
 - [`cfwdiagd_mtp03` 源码与实车回执](integration/e84-mtp03-cfwdiag/README.md)
 
