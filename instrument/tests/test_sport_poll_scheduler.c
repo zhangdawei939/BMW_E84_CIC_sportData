@@ -6,7 +6,7 @@
 #include "../cfw_sport_v3/app_e84_sport_v3.c"
 
 typedef enum {
-    HEALTHY, BOOST_OUTAGE, BARO_OUTAGE, OIL_OUTAGE, WHOLE_OUTAGE, PARKED, HIDE, CANCEL
+    HEALTHY, BOOST_OUTAGE, BARO_OUTAGE, OIL_OUTAGE, WHOLE_OUTAGE, PARKED, HIDE, CANCEL, PASSIVE, LOST
 } scenario_t;
 
 typedef struct {
@@ -50,13 +50,16 @@ void cfw_sleep_ms(uint32_t ms) {
         assert(attempt_count - first <= 3u);
         if (scenario == HEALTHY || scenario == BARO_OUTAGE ||
             scenario == OIL_OUTAGE || scenario == PARKED) {
-            assert(attempt_count - first == 3u);
-            assert(attempts[first].id == Q_RPM_TRQ && attempts[first + 1u].id == Q_BOOST);
-            query_id_t aux = attempts[first + 2u].id;
             unsigned slot = rounds & 3u;
-            assert(aux == poll_map[slot] ||
-                   (slot == 0u && (aux == Q_OIL || aux == Q_PN)) ||
-                   (slot == 2u && (aux == Q_BARO || (g_target_spd < 20 && aux == Q_OIL))));
+            unsigned expect_aux = (poll_map[slot] != Q_COUNT) ? 1u : 0u;
+            assert(attempt_count - first == 2u + expect_aux);
+            assert(attempts[first].id == Q_RPM_TRQ && attempts[first + 1u].id == Q_BOOST);
+            if (expect_aux) {
+                query_id_t aux = attempts[first + 2u].id;
+                assert(aux == poll_map[slot] ||
+                       (slot == 0u && (aux == Q_OIL || aux == Q_PN)) ||
+                       (slot == 2u && (aux == Q_BARO || (g_target_spd < 20 && aux == Q_OIL))));
+            }
         }
         unsigned sent = attempt_count - round_start;
         assert((ms == POLL_IDLE_MS) == (sent == 0u));
@@ -64,7 +67,7 @@ void cfw_sleep_ms(uint32_t ms) {
         round_start = attempt_count;
         if (++rounds == stop_after) cancelled = true;
         if (scenario == PARKED) {
-            saw_park |= g_live.gear_valid && g_live.gear_mode == GEAR_P;
+            saw_park |= g_live.gear_valid && g_live.gear_mode == GEAR_PN;
             saw_reverse |= g_live.gear_valid && g_live.gear_mode == GEAR_R;
             if (rounds == 12u) gear_reply = 0x0au;
             if (rounds == 24u) {
@@ -143,18 +146,23 @@ int cfw_car_query(unsigned ecu, const CfwCarStep *steps, unsigned steps_count,
     }
 
     clock_ms += delay;
+    if (scenario == PASSIVE || (scenario == LOST && rounds < 10)) {
+        passive_data.raw = 3;
+        passive_data.gear_ms = clock_ms;
+    }
     entry->ended = clock_ms;
     return rc;
 }
 
 static void simulate(scenario_t next, unsigned limit, uint32_t start_clock) {
+    passive_reset();
     scenario = next;
     clock_ms = start_clock;
     stop_after = limit;
     attempt_count = rounds = round_start = jobs = idle_count = hidden_count = 0;
     cancelled = false;
     saw_park = saw_reverse = false;
-    g_target_spd = next == PARKED ? 0 : 400;
+    g_target_spd = (next == PARKED || next == PASSIVE || next == LOST) ? 0 : 400;
     gear_reply = next == PARKED ? 0 : 4;
     g_visible = g_poll_running = 0;
     g_boost_valid = g_boost_peak_x100 = g_boost_hist_cnt = 0;
@@ -183,7 +191,6 @@ static uint32_t next_attempt_gap(query_id_t id, unsigned after) {
 int main(void) {
     simulate(HEALTHY, 100u, UINT32_MAX - 500u);
     assert(count[Q_RPM_TRQ] == 100u && count[Q_BOOST] == 100u);
-    assert(count[Q_PEDAL] == 25u && count[Q_DSC] == 25u);
     assert(count[Q_GEAR] + count[Q_OIL] == 50u);
     assert(count[Q_BARO] == 1u && count[Q_PN] == 0);
     assert(g_target_boost_x100 == 90 && g_boost_peak_x100 == 90 && g_boost_hist_cnt == 48);
@@ -197,21 +204,21 @@ int main(void) {
     assert(next_attempt_gap(Q_BOOST, 9) < 1500u);
     assert(!g_fail[Q_BOOST] && g_live.rpm_valid && g_boost_valid);
 
-    simulate(BARO_OUTAGE, 5200u, UINT32_MAX - 3000u);
+    simulate(BARO_OUTAGE, 6000u, UINT32_MAX - 3000u);
     assert(next_attempt_gap(Q_BARO, 1) >= 3000u);
     assert(next_attempt_gap(Q_BARO, 2) >= 3000u);
     assert(next_attempt_gap(Q_BARO, 3) >= 600000u);
     assert(next_attempt_gap(Q_BARO, 4) >= 3000u && next_attempt_gap(Q_BARO, 4) < 4000u);
     assert(g_baro_mbar == 900 && g_target_boost_x100 == 90);
-    assert(count[Q_PEDAL] == 1300u && count[Q_DSC] == 1300u);
+    assert(count[Q_RPM_TRQ] == 6000u && count[Q_BOOST] == 6000u);
 
     simulate(OIL_OUTAGE, 250u, 100u);
     assert(next_attempt_gap(Q_OIL, 1) >= 10000u);
     assert(next_attempt_gap(Q_OIL, 2) >= 3000u && next_attempt_gap(Q_OIL, 2) < 4000u);
-    assert(count[Q_PEDAL] == 63u && count[Q_DSC] == 62u && g_live.oil.valid);
+    assert(count[Q_RPM_TRQ] == 250u && count[Q_BOOST] == 250u && g_live.oil.valid);
 
     simulate(WHOLE_OUTAGE, 250u, 100u);
-    assert(idle_count > 0 && g_live.rpm_valid && g_boost_valid && g_live.steer_valid);
+    assert(idle_count > 0 && g_live.rpm_valid && g_boost_valid);
     assert(!g_fail[Q_RPM_TRQ] && !g_fail[Q_BOOST] && !g_fail[Q_BARO]);
 
     simulate(PARKED, 60u, 100u);
@@ -224,6 +231,12 @@ int main(void) {
     assert(attempt_count == 3u && g_live.rpm_valid && !g_boost_valid && !g_fail[Q_BOOST]);
     assert(ema_alpha(66, EMA_RPM_MS) == 185u && ema_alpha(66, EMA_BOOST_MS) == 185u);
     assert(ema_alpha(66, EMA_TORQUE_MS) == 159u && ema_alpha(66, EMA_SPEED_MS) == 90u);
+    simulate(PASSIVE, 100, 0);
+    assert(!count[Q_GEAR] && !count[Q_PN] && count[Q_OIL]);
+    assert(count[Q_RPM_TRQ] == 100 && count[Q_BOOST] == 100);
+    printf("PASS: passive 100 rounds %u requests, gear=0 PN=0 pedal=0 dsc=0\n", attempt_count);
+    simulate(LOST, 100, 0);
+    assert(count[Q_PN] && count[Q_GEAR]);
     puts("PASS: static schedule, timeout/backoff, BARO/oil retry, outage recovery, P/N, hide/resume, cancellation, clock wrap, EMA");
     return 0;
 }

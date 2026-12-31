@@ -562,6 +562,20 @@ static uint32_t g_brow_col[24];
 static uint8_t  g_trace_row_a[256];
 static int32_t  g_trace_row_gh = 0;
 
+/* ---- Passive 0x500 G-force state & refined design shared widgets ---- */
+#define E84_G_TRAIL_MAX 24
+static int16_t  g_gf_lon_mg = 0, g_gf_lat_mg = 0;
+static int16_t  g_gf_tlon[E84_G_TRAIL_MAX], g_gf_tlat[E84_G_TRAIL_MAX];
+static int32_t  g_gf_tcnt = 0;
+static uint32_t g_gf_seq = 0, g_gf_drawn_seq = 0xFFFFFFFFu;
+static int32_t  g_gf_valid = 0, g_gf_drawn_valid = -1;
+static int32_t  g_mcl_base = -1, g_mcl_n = 0;
+static int32_t  g_mcl_val = -2, g_mcl_vld = -1;
+static int32_t  g_gt3_base = -1, g_gt3_n = 0;
+static int32_t  g_gt3_val = -2, g_gt3_vld = -1;
+static int32_t  g_bd_val = -2, g_bd_pk = -2, g_bd_vld = -1;
+static e84_rect_t g_bd_nbox, g_bd_pbox;
+
 void e84_fast_reset_boost_cache(void) {
     g_w_boost_val = -2;
     g_w_boost_pk = -2;
@@ -570,6 +584,13 @@ void e84_fast_reset_boost_cache(void) {
     g_bhist_drawn_seq = 0xFFFFFFFFu;
     g_tap_base = -1; g_tap_n = 0;
     g_brow_base = -1; g_brow_n = 0;
+    g_gf_drawn_seq = 0xFFFFFFFFu;
+    g_gf_drawn_valid = -1;
+    g_mcl_base = -1; g_mcl_n = 0; g_mcl_val = -2; g_mcl_vld = -1;
+    g_gt3_base = -1; g_gt3_n = 0; g_gt3_val = -2; g_gt3_vld = -1;
+    g_bd_val = -2; g_bd_pk = -2; g_bd_vld = -1;
+    memset(&g_bd_nbox, 0, sizeof(g_bd_nbox));
+    memset(&g_bd_pbox, 0, sizeof(g_bd_pbox));
 }
 
 static void draw_line_int(uint32_t *fb, int32_t stride, int32_t x0, int32_t y0,
@@ -621,6 +642,8 @@ void e84_fast_bg_subtle_grid(int32_t x0, int32_t y0, int32_t x1, int32_t y1,
 }
 
 static int32_t h_bake_quad_seg(const double px[4], const double py[4], uint32_t off_col, uint32_t off_a);
+void e84_fast_update_seg_group(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                               int32_t first, int32_t count, const uint32_t *cols);
 
 /* ---- 1. Elantra N Tapered Boost Companion Dial (#06 GT3) ---- */
 void e84_fast_bg_boost_tapered(int32_t cx, int32_t cy, int32_t r) {
@@ -1007,6 +1030,309 @@ void e84_fast_render_boost_trace(uint32_t *fb, int32_t stride, e84_dirty_list_t 
 int32_t e84_fast_get_map_mbar(void)  { return g_last_map_mbar; }
 int32_t e84_fast_get_baro_mbar(void) { return g_last_baro_mbar; }
 
+void e84_fast_set_gforce(int16_t lon_mg, int16_t lat_mg, bool valid,
+                         const int16_t *tlon, const int16_t *tlat,
+                         int32_t tcnt, uint32_t seq) {
+    if (tcnt < 0) tcnt = 0;
+    if (tcnt > E84_G_TRAIL_MAX) tcnt = E84_G_TRAIL_MAX;
+    g_gf_lon_mg = lon_mg;
+    g_gf_lat_mg = lat_mg;
+    g_gf_valid = valid ? 1 : 0;
+    g_gf_tcnt = tcnt;
+    if (tcnt > 0 && tlon && tlat) {
+        memcpy(g_gf_tlon, tlon, (size_t)tcnt * sizeof(int16_t));
+        memcpy(g_gf_tlat, tlat, (size_t)tcnt * sizeof(int16_t));
+    }
+    g_gf_seq = seq;
+}
+
+static void draw_disc_aa_solid(uint32_t *fb, int32_t stride, int32_t cx, int32_t cy,
+                               int32_t r, uint32_t col) {
+    int32_t r2 = r * r;
+    for (int32_t dy = -r; dy <= r; ++dy) {
+        int32_t py = cy + dy;
+        if ((unsigned)py >= (unsigned)H) continue;
+        uint32_t *row = fb + (size_t)py * (size_t)stride;
+        int32_t dy2 = dy * dy;
+        for (int32_t dx = -r; dx <= r; ++dx) {
+            if (dx * dx + dy2 <= r2) {
+                int32_t px = cx + dx;
+                if ((unsigned)px < (unsigned)W) row[px] = col;
+            }
+        }
+    }
+}
+
+void e84_fast_bg_gball(int32_t cx, int32_t cy, int32_t r, bool show_axes) {
+    if (!g_b) return;
+    /* 3 concentric rings: 0.2 / 0.4 / 0.6 G */
+    h_bg_aa_arc((double)cx, (double)cy, (double)r / 3.0, 0.0, M_PI * 2.0, 0.75, E84_HEX(0x394554), 255u);
+    h_bg_aa_arc((double)cx, (double)cy, (double)(r * 2) / 3.0, 0.0, M_PI * 2.0, 0.75, E84_HEX(0x394554), 255u);
+    h_bg_aa_arc((double)cx, (double)cy, (double)r, 0.0, M_PI * 2.0, 1.0, E84_HEX(0x5b6472), 255u);
+    /* 24 radial ticks (major every 45 deg) */
+    for (int i = 0; i < 24; ++i) {
+        double a = ((double)i * 15.0 * M_PI) / 180.0;
+        double tl = (i % 3 == 0) ? 6.0 : 3.0;
+        h_bg_aa_line((double)cx + cos(a) * (double)r, (double)cy + sin(a) * (double)r,
+                     (double)cx + cos(a) * ((double)r - tl), (double)cy + sin(a) * ((double)r - tl),
+                     0.6, (i % 3 == 0) ? E84_HEX(0x9daaba) : E84_HEX(0x5b6472), 255u);
+    }
+    h_bg_aa_line((double)(cx - r), (double)cy, (double)(cx + r), (double)cy, 0.6, E84_HEX(0x536277), 255u);
+    h_bg_aa_line((double)cx, (double)(cy - r), (double)cx, (double)(cy + r), 0.6, E84_HEX(0x536277), 255u);
+    draw_disc_aa_solid(g_b->bg, W, cx, cy, 2, E84_HEX(0xf5f7fb));
+    if (show_axes) {
+        h_text_center(g_b->bg, W, cx + r + 13, cy, E84_FONT_11B, "R", E84_HEX(0x9daaba));
+        h_text_center(g_b->bg, W, cx, cy - r - 12, E84_FONT_11B, "+", E84_HEX(0x9daaba));
+        h_text_center(g_b->bg, W, cx - r - 13, cy, E84_FONT_11B, "L", E84_HEX(0x9daaba));
+        h_text_center(g_b->bg, W, cx, cy + r + 12, E84_FONT_11B, "-", E84_HEX(0x9daaba));
+    }
+}
+
+static void gball_xy(int32_t cx, int32_t cy, int32_t r, int32_t lon_mg, int32_t lat_mg,
+                     int32_t *ox, int32_t *oy) {
+    int32_t dx = -(lat_mg * r) / 600;
+    int32_t dy = -(lon_mg * r) / 600;
+    int32_t maxr = (r > 7) ? (r - 7) : 0;
+    int32_t d2 = dx * dx + dy * dy;
+    if (d2 > maxr * maxr) {
+        double d = sqrt((double)d2);
+        dx = (int32_t)llround((double)dx * (double)maxr / d);
+        dy = (int32_t)llround((double)dy * (double)maxr / d);
+    }
+    *ox = cx + dx;
+    *oy = cy + dy;
+}
+
+void e84_fast_render_gball(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                           int32_t cx, int32_t cy, int32_t r, uint32_t accent) {
+    if (!g_b) return;
+    if (g_b->primed && g_gf_drawn_seq == g_gf_seq && g_gf_drawn_valid == g_gf_valid) return;
+    g_gf_drawn_seq = g_gf_seq;
+    g_gf_drawn_valid = g_gf_valid;
+
+    /* Restore circular interior disc from bg so diagonal outer ticks / peak triangles stay intact */
+    {
+        int32_t rr = r + 1;
+        int32_t rr2 = rr * rr;
+        for (int32_t dy = -rr; dy <= rr; ++dy) {
+            int32_t py = cy + dy;
+            if ((unsigned)py >= (unsigned)H) continue;
+            int32_t rem = rr2 - dy * dy;
+            int32_t dxm = (int32_t)sqrt((double)rem);
+            int32_t x0 = cx - dxm, x1 = cx + dxm;
+            if (x0 < 0) x0 = 0;
+            if (x1 >= W) x1 = W - 1;
+            if (x1 >= x0)
+                memcpy(fb + (size_t)py * (size_t)stride + x0,
+                       g_b->bg + (size_t)py * (size_t)W + x0,
+                       (size_t)(x1 - x0 + 1) * 4u);
+        }
+        h_dirty_push(dl, cx - rr, cy - rr, rr * 2 + 1, rr * 2 + 1);
+    }
+    if (!g_gf_valid) return;
+
+    /* Faded polyline trail */
+    if (g_gf_tcnt >= 2) {
+        int32_t px = 0, py = 0;
+        for (int32_t i = 0; i < g_gf_tcnt; ++i) {
+            int32_t qx = 0, qy = 0;
+            gball_xy(cx, cy, r, g_gf_tlon[i], g_gf_tlat[i], &qx, &qy);
+            if (i > 0) {
+                double f = (double)i / (double)(g_gf_tcnt - 1);
+                uint32_t tc = h_lerp(E84_HEX(0x161b22), accent, f * f);
+                draw_line_int(fb, stride, px, py, qx, qy, 3, tc);
+            }
+            px = qx; py = qy;
+        }
+    }
+
+    int32_t bx = cx, by = cy;
+    gball_xy(cx, cy, r, g_gf_lon_mg, g_gf_lat_mg, &bx, &by);
+    draw_disc_aa_solid(fb, stride, bx, by, 7, E84_HEX(0xf5f7fb));
+    draw_disc_aa_solid(fb, stride, bx, by, 5, accent);
+}
+
+/* ---- Segmented upward orange boost arc (#04 McLaren 720S refined) ---- */
+void e84_fast_bg_boost_arc_mcl(int32_t cx, int32_t cy, int32_t r) {
+    if (!g_b) return;
+    static const char *const lbl[4] = {"0", ".5", "1", "1.5"};
+    const int32_t n = 30;
+    g_mcl_base = g_b->seg_n;
+    g_mcl_n = n;
+    for (int32_t i = 0; i < n; ++i) {
+        double a0 = ((215.0 + (double)i * (110.0 / (double)n)) * M_PI) / 180.0;
+        double a1 = ((215.0 + (double)i * (110.0 / (double)n) + 2.92) * M_PI) / 180.0;
+        double r_in = (double)r - 7.5, r_out = (double)r + 7.5;
+        double px[4] = {cx + cos(a0) * r_in, cx + cos(a0) * r_out, cx + cos(a1) * r_out, cx + cos(a1) * r_in};
+        double py[4] = {cy + sin(a0) * r_in, cy + sin(a0) * r_out, cy + sin(a1) * r_out, cy + sin(a1) * r_in};
+        (void)h_bake_quad_seg(px, py, (i < 22) ? E84_HEX(0x343439) : E84_HEX(0x582226), 255u);
+    }
+    for (int i = 0; i < 4; ++i) {
+        double a = ((215.0 + (double)i * (110.0 / 3.0)) * M_PI) / 180.0;
+        h_text_center(g_b->bg, W,
+                      (int32_t)llround((double)cx + cos(a) * ((double)r + 18.0)),
+                      (int32_t)llround((double)cy + sin(a) * ((double)r + 18.0)),
+                      E84_FONT_11B, lbl[i], E84_HEX(0x9daaba));
+    }
+}
+
+void e84_fast_render_boost_arc_mcl(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                                   const telemetry_snapshot_t *s, uint32_t c_lo, uint32_t c_hot) {
+    if (!g_b || g_mcl_base < 0 || g_mcl_n <= 0) return;
+    int32_t val = s->g_valid ? clamp_i((int32_t)s->g_total_x100, 0, 150) : 0;
+    int32_t vld = s->g_valid ? 1 : 0;
+    if (g_b->primed && g_mcl_val == val && g_mcl_vld == vld) return;
+    g_mcl_val = val; g_mcl_vld = vld;
+    int32_t lit = vld ? (val * g_mcl_n + 75) / 150 : 0;
+    if (lit > g_mcl_n) lit = g_mcl_n;
+    uint32_t cols[30];
+    for (int32_t i = 0; i < g_mcl_n; ++i) {
+        cols[i] = (i >= lit) ? 0u : ((i >= 22) ? c_hot : c_lo);
+    }
+    e84_fast_update_seg_group(fb, stride, dl, g_mcl_base, g_mcl_n, cols);
+}
+
+/* ---- Right-side sweeping boost arc flanking GT3 big tach (#05 GT3 refined) ---- */
+void e84_fast_bg_boost_arc_gt3(int32_t cx, int32_t cy, int32_t r) {
+    if (!g_b) return;
+    static const char *const lbl[4] = {"0", ".5", "1", "1.5"};
+    const int32_t n = 24;
+    g_gt3_base = g_b->seg_n;
+    g_gt3_n = n;
+    for (int32_t i = 0; i < n; ++i) {
+        /* Bottom 396 deg = 0 bar, top 324 deg = 1.5 bar */
+        double a0 = ((396.0 - (double)i * (72.0 / (double)n)) * M_PI) / 180.0;
+        double a1 = ((396.0 - (double)(i + 1) * (72.0 / (double)n)) * M_PI) / 180.0;
+        double r_in = (double)r - 5.0, r_out = (double)r + 5.0;
+        double px[4] = {cx + cos(a0) * r_in, cx + cos(a0) * r_out, cx + cos(a1) * r_out, cx + cos(a1) * r_in};
+        double py[4] = {cy + sin(a0) * r_in, cy + sin(a0) * r_out, cy + sin(a1) * r_out, cy + sin(a1) * r_in};
+        (void)h_bake_quad_seg(px, py, (i >= 17) ? E84_HEX(0x4c2426) : E84_HEX(0x323038), 255u);
+    }
+    for (int i = 0; i < 4; ++i) {
+        double a = ((396.0 - (double)i * 24.0) * M_PI) / 180.0;
+        h_text_center(g_b->bg, W,
+                      (int32_t)llround((double)cx + cos(a) * ((double)r + 18.0)),
+                      (int32_t)llround((double)cy + sin(a) * ((double)r + 18.0)),
+                      E84_FONT_11B, lbl[i], E84_HEX(0xf5f7fb));
+    }
+}
+
+void e84_fast_render_boost_arc_gt3(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                                   const telemetry_snapshot_t *s, uint32_t c_lo, uint32_t c_hot) {
+    if (!g_b || g_gt3_base < 0 || g_gt3_n <= 0) return;
+    int32_t val = s->g_valid ? clamp_i((int32_t)s->g_total_x100, 0, 150) : 0;
+    int32_t vld = s->g_valid ? 1 : 0;
+    if (g_b->primed && g_gt3_val == val && g_gt3_vld == vld) return;
+    g_gt3_val = val; g_gt3_vld = vld;
+    int32_t lit = vld ? (val * g_gt3_n + 75) / 150 : 0;
+    if (lit > g_gt3_n) lit = g_gt3_n;
+    uint32_t cols[24];
+    for (int32_t i = 0; i < g_gt3_n; ++i) {
+        cols[i] = (i >= lit) ? 0u : ((i >= 17) ? c_hot : c_lo);
+    }
+    e84_fast_update_seg_group(fb, stride, dl, g_gt3_base, g_gt3_n, cols);
+}
+
+/* ---- Compact mechanical-style round boost dial (#03 Ferrari Corsa refined) ---- */
+static void draw_tri_poly(uint32_t *fb, int32_t stride,
+                          int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t x2, int32_t y2,
+                          uint32_t col, e84_rect_t *out) {
+    int32_t vx[3] = {x0, x1, x2}, vy[3] = {y0, y1, y2};
+    int32_t miny = vy[0], maxy = vy[0], minx = vx[0], maxx = vx[0];
+    for (int i = 1; i < 3; ++i) {
+        if (vy[i] < miny) miny = vy[i];
+        if (vy[i] > maxy) maxy = vy[i];
+        if (vx[i] < minx) minx = vx[i];
+        if (vx[i] > maxx) maxx = vx[i];
+    }
+    for (int32_t y = miny; y <= maxy; ++y) {
+        if ((unsigned)y >= (unsigned)H) continue;
+        int32_t xs[6], nx = 0;
+        for (int i = 0; i < 3; ++i) {
+            int j = (i + 1) % 3;
+            if ((vy[i] <= y && vy[j] > y) || (vy[j] <= y && vy[i] > y))
+                xs[nx++] = vx[i] + ((y - vy[i]) * (vx[j] - vx[i])) / (vy[j] - vy[i]);
+        }
+        if (nx >= 2) {
+            int32_t lx = xs[0] < xs[1] ? xs[0] : xs[1];
+            int32_t rx = xs[0] > xs[1] ? xs[0] : xs[1];
+            if (lx < 0) lx = 0;
+            if (rx >= W) rx = W - 1;
+            uint32_t *row = fb + (size_t)y * (size_t)stride;
+            for (int32_t x = lx; x <= rx; ++x) row[x] = col;
+        }
+    }
+    if (out) { out->x = minx - 2; out->y = miny - 2; out->w = (maxx - minx) + 4; out->h = (maxy - miny) + 4; }
+}
+
+void e84_fast_bg_boost_dial(int32_t cx, int32_t cy, int32_t r) {
+    if (!g_b) return;
+    static const char *const lbl[7] = {"0", ".25", ".50", ".75", "1.0", "1.25", "1.5"};
+    double a0 = (135.0 * M_PI) / 180.0, a1 = (405.0 * M_PI) / 180.0;
+    h_bg_aa_arc((double)cx, (double)cy, (double)r, a0, a1, 1.3, E84_HEX(0x708090), 255u);
+    h_bg_aa_arc((double)cx, (double)cy, (double)r - 2.0, (333.0 * M_PI) / 180.0, a1, 4.5, E84_HEX(0xae1827), 255u);
+    h_bg_aa_arc((double)cx, (double)cy, (double)r - 37.0, a0, a1, 0.8, E84_HEX(0x303b48), 255u);
+    for (int i = 0; i <= 30; ++i) {
+        double a = ((135.0 + 9.0 * (double)i) * M_PI) / 180.0;
+        bool maj = (i % 5 == 0);
+        double r0 = (double)r - 1.0, r1 = (double)r - (maj ? 11.0 : 6.0);
+        h_bg_aa_line(cx + cos(a) * r0, cy + sin(a) * r0, cx + cos(a) * r1, cy + sin(a) * r1,
+                     maj ? 1.0 : 0.55, maj ? E84_HEX(0xf5f7fb) : E84_HEX(0x5b6472), 255u);
+        if (maj) {
+            h_text_center(g_b->bg, W,
+                          (int32_t)llround(cx + cos(a) * ((double)r - 25.0)),
+                          (int32_t)llround(cy + sin(a) * ((double)r - 25.0)),
+                          E84_FONT_11B, lbl[i / 5], E84_HEX(0xf5f7fb));
+        }
+    }
+    h_text_center(g_b->bg, W, cx, cy + 44, E84_FONT_13B, "BAR", E84_HEX(0x9daaba));
+}
+
+void e84_fast_render_boost_dial(uint32_t *fb, int32_t stride, e84_dirty_list_t *dl,
+                                int32_t cx, int32_t cy, int32_t r,
+                                const telemetry_snapshot_t *s, uint32_t accent) {
+    if (!g_b) return;
+    int32_t val = s->g_valid ? clamp_i((int32_t)s->g_total_x100, 0, 150) : 0;
+    int32_t pk  = s->g_valid ? clamp_i((int32_t)s->g_max_x100, 0, 150) : 0;
+    int32_t vld = s->g_valid ? 1 : 0;
+    if (g_b->primed && g_bd_val == val && g_bd_pk == pk && g_bd_vld == vld) return;
+    g_bd_val = val; g_bd_pk = pk; g_bd_vld = vld;
+
+    if (g_bd_nbox.w > 0 && g_bd_nbox.h > 0)
+        h_restore_box(fb, stride, dl, g_bd_nbox.x, g_bd_nbox.y, g_bd_nbox.w, g_bd_nbox.h);
+    if (g_bd_pbox.w > 0 && g_bd_pbox.h > 0)
+        h_restore_box(fb, stride, dl, g_bd_pbox.x, g_bd_pbox.y, g_bd_pbox.w, g_bd_pbox.h);
+
+    if (vld && pk > 5) {
+        double ap = ((135.0 + (double)pk * 1.8) * M_PI) / 180.0;
+        double aL = ap - 0.045, aR = ap + 0.045;
+        draw_tri_poly(fb, stride,
+                      cx + (int32_t)llround(cos(ap) * (r + 2)), cy + (int32_t)llround(sin(ap) * (r + 2)),
+                      cx + (int32_t)llround(cos(aL) * (r + 13)), cy + (int32_t)llround(sin(aL) * (r + 13)),
+                      cx + (int32_t)llround(cos(aR) * (r + 13)), cy + (int32_t)llround(sin(aR) * (r + 13)),
+                      E84_HEX(0xffba27), &g_bd_pbox);
+        h_dirty_push(dl, g_bd_pbox.x, g_bd_pbox.y, g_bd_pbox.w, g_bd_pbox.h);
+    } else {
+        memset(&g_bd_pbox, 0, sizeof(g_bd_pbox));
+    }
+
+    double a = ((135.0 + (double)val * 1.8) * M_PI) / 180.0;
+    int32_t x0 = cx - (int32_t)llround(cos(a) * 12.0), y0 = cy - (int32_t)llround(sin(a) * 12.0);
+    int32_t x1 = cx + (int32_t)llround(cos(a) * (r - 10)), y1 = cy + (int32_t)llround(sin(a) * (r - 10));
+    draw_line_int(fb, stride, x0, y0, x1, y1, 5, E84_HEX(0xf5f7fb));
+    draw_line_int(fb, stride, x0, y0, x1, y1, 3, accent);
+    draw_disc_aa_solid(fb, stride, cx, cy, 6, E84_HEX(0xf5f7fb));
+    draw_disc_aa_solid(fb, stride, cx, cy, 4, accent);
+    int32_t bx0 = (x0 < x1 ? x0 : x1) - 8, by0 = (y0 < y1 ? y0 : y1) - 8;
+    int32_t bx1 = (x0 > x1 ? x0 : x1) + 9, by1 = (y0 > y1 ? y0 : y1) + 9;
+    if (cx - 8 < bx0) bx0 = cx - 8;
+    if (cy - 8 < by0) by0 = cy - 8;
+    if (cx + 9 > bx1) bx1 = cx + 9;
+    if (cy + 9 > by1) by1 = cy + 9;
+    g_bd_nbox.x = bx0; g_bd_nbox.y = by0; g_bd_nbox.w = bx1 - bx0; g_bd_nbox.h = by1 - by0;
+    h_dirty_push(dl, g_bd_nbox.x, g_bd_nbox.y, g_bd_nbox.w, g_bd_nbox.h);
+}
+
 static int32_t h_bake_quad_seg(const double px[4], const double py[4], uint32_t off_col, uint32_t off_a) {
     if (!g_b || g_b->seg_n >= E84_MAX_SEGS) return -1;
     double miny = py[0], maxy = py[0];
@@ -1159,8 +1485,9 @@ static void h_fmt_gear(const telemetry_snapshot_t *s, char out[4]) {
     int num = clamp_i((int)s->gear_num, 1, 8);
     if (!s->gear_valid) { out[0] = '-'; out[1] = 0; return; }
     switch (s->gear_mode) {
-        case GEAR_P:
-        case GEAR_N: out[0] = 'P'; out[1] = 'N'; out[2] = 0; break; /* Diagnostic bus cannot split P vs N */
+        case GEAR_P: out[0] = 'P'; out[1] = 0; break;
+        case GEAR_N: out[0] = 'N'; out[1] = 0; break;
+        case GEAR_PN: out[0] = 'P'; out[1] = 'N'; out[2] = 0; break; /* Diagnostic bus cannot split P vs N */
         case GEAR_R: out[0] = 'R'; out[1] = 0; break;
         case GEAR_D:
         case GEAR_S:

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build CFW 0.12.0 e84-sport v3.3.0 app.so (6 curated C99 themes, fpchg == 0, zero DT_NEEDED).
+# Build CFW 0.12.0 e84-sport v3.5.0 app.so (6 curated C99 themes, fpchg == 0, zero DT_NEEDED).
 # Requires qnx6-sh4-gcc 13.5.0 inside bwrap (Debian 12 sh4-linux-gnu-gcc 12.2 miscompiles -Os -fPIC).
 set -eu
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -7,7 +7,7 @@ INST_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 OCI_ROOT="${QNX_OCI_ROOT:-/home/zdw/ubuntu-cic-simulation.adOinx/community-sh4.IFSzCO/oci-root}"
 OUT_DIR="${OUT_DIR:-/tmp/e84_sport_v3_build}"
 mkdir -p "$OUT_DIR"
-cp "$SCRIPT_DIR/app_e84_sport_v3.c" "$SCRIPT_DIR/e84_math.c" \
+cp "$INST_DIR/../docs/research/e84-passive-telemetry/e84_telemetry_probe_spec.h" "$SCRIPT_DIR/app_e84_sport_v3.c" "$SCRIPT_DIR/e84_math.c" \
    "$SCRIPT_DIR/f1_host_gfx_fast.c" "$SCRIPT_DIR/app.ver" "$OUT_DIR/"
 
 bwrap --ro-bind "$OCI_ROOT" / \
@@ -17,7 +17,7 @@ bwrap --ro-bind "$OCI_ROOT" / \
   /bin/sh -c '
     set -eu
     CC=/opt/qnx6-sh4/bin/qnx6-sh4-gcc
-    CF="-m4 -ml -O2 -std=gnu99 -fPIC -ffreestanding -fno-stack-protector -I/mnt/include"
+    CF="-m4 -ml -O2 -std=gnu99 -fPIC -ffreestanding -fno-stack-protector -D_QNX_SOURCE -I/mnt/include -I/mnt/cfw_sport_v3 -I/tmp"
     $CC $CF -c /tmp/e84_math.c -o /tmp/e84_math.o
     $CC $CF -c /mnt/src/f1_aa_font.c -o /tmp/f1_aa_font.o
     $CC $CF -c /tmp/f1_host_gfx_fast.c -o /tmp/f1_host_gfx_fast.o

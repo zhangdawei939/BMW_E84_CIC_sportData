@@ -30,7 +30,8 @@ typedef enum {
     GEAR_N,
     GEAR_D,   /* D1..D8 */
     GEAR_S,   /* S1..S8 (never DS) */
-    GEAR_M    /* M1..M8 */
+    GEAR_M,   /* M1..M8 */
+    GEAR_PN   /* ambiguous diagnostic fallback */
 } gear_mode_t;
 
 typedef enum {

@@ -216,6 +216,7 @@ static inline int e84_subobj_unsubscribe(void *subobj, void *ctx, e84_proxy_cb_t
 #define E84_VEH_OFF_OIL_DIPSTICK              0x1194UL /* 0x22e COilDipstick */
 #define E84_VEH_OFF_OIL_DIPSTICK2             0x121cUL /* 0x22f COilDipstick2 */
 #define E84_VEH_OFF_ACCEL_VEHICLE             0x18c8UL /* 0x500 CAccelerationVehicle */
+#define E84_VEH_OFF_ANGULAR_VELOCITY          0x194cUL /* 0x501 CAngularVelocity */
 #define E84_VEH_OFF_STEERING_WHEEL_ANGLE      0x1a54UL /* 0x505 CSteeringWheelAngle */
 #define E84_VEH_OFF_STEERING_ANGLE_DRIVER     0x1be8UL /* 0x620 CSteeringAngleDriver */
 #define E84_VEH_OFF_CAR_SPEED2                0x1c70UL /* 0x621 CCarSpeed2 */

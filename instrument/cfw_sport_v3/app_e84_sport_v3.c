@@ -1,4 +1,4 @@
-/* E84 Sport v3.3.0 — CFW 0.12.0 isolated app hosting 6 curated C99 themes
+/* E84 Sport v3.5.0 — CFW 0.12.0 isolated app hosting 6 curated C99 themes
  * (#10 GT-R MFD v2 Flat default, #09 McLaren Brow, #06 GT3 Boost,
  *  #07 RS Runway HUD, #16 BMW iD8.5 Live Trace, #17 Ferrari 296 Corsa).
  *
@@ -162,6 +162,9 @@ static uint32_t g_last_render_ms = 0;
 /* ---- Host fast-gfx helper for waveform ring buffer ---- */
 extern void e84_fast_set_boost_trace(const uint8_t *hist, int32_t cnt, uint32_t seq,
                                      int32_t map_mbar, int32_t baro_mbar);
+extern void e84_fast_set_gforce(int16_t lon_mg, int16_t lat_mg, bool valid,
+                                const int16_t *tlon, const int16_t *tlat,
+                                int32_t tcnt, uint32_t seq);
 
 static telemetry_snapshot_t g_live;
 static int32_t g_target_rpm = 0, g_target_spd = 0, g_target_trq = 0, g_target_boost_x100 = 0;
@@ -176,7 +179,6 @@ static uint32_t g_boost_hist_seq = 0;
 
 static uint16_t get_u16be(const uint8_t *p) { return (uint16_t)(((uint16_t)p[0] << 8) | p[1]); }
 static int16_t  get_s16be(const uint8_t *p) { return (int16_t)get_u16be(p); }
-static int16_t  get_s16le(const uint8_t *p) { return (int16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8)); }
 static uint32_t get_u32be(const uint8_t *p) {
     return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
 }
@@ -189,8 +191,10 @@ static int is_visible(void) {
     return v;
 }
 
+#include "sport_passive.h"
+
 typedef enum {
-    Q_RPM_TRQ, Q_BOOST, Q_GEAR, Q_PEDAL, Q_DSC, Q_OIL, Q_BARO, Q_PN, Q_COUNT
+    Q_RPM_TRQ, Q_BOOST, Q_GEAR, Q_OIL, Q_BARO, Q_PN, Q_COUNT
 } query_id_t;
 
 typedef struct {
@@ -203,14 +207,13 @@ static const query_spec_t queries[Q_COUNT] = {
     [Q_RPM_TRQ] = {0x12, 3, 31, {0x22, 0x40, 0x00}, 0u},
     [Q_BOOST]   = {0x12, 3,  5, {0x22, 0x42, 0x05}, 0u},
     [Q_GEAR]    = {0x18, 2,  4, {0x21, 0x0A}, 0u},
-    [Q_PEDAL]   = {0x12, 3,  5, {0x22, 0x48, 0x0B}, 0u},
-    [Q_DSC]     = {0x29, 2, 12, {0x21, 0x02}, 0u},
     [Q_OIL]     = {0x12, 3,  5, {0x22, 0x44, 0x02}, 3000u},
     [Q_BARO]    = {0x12, 3,  5, {0x22, 0x42, 0x01}, 30000u},
     [Q_PN]      = {0x12, 3,  4, {0x22, 0x58, 0x81}, 250u}
 };
 
-static const query_id_t poll_map[4] = {Q_GEAR, Q_PEDAL, Q_GEAR, Q_DSC};
+/* Q_PEDAL (12:22480B) and Q_DSC (29:2102, steer/brake) dropped to speed up RPM & Boost. */
+static const query_id_t poll_map[4] = {Q_GEAR, Q_COUNT, Q_GEAR, Q_COUNT};
 static uint8_t g_fail[Q_COUNT];
 static uint32_t g_next_ms[Q_COUNT];
 static bool g_poll_did_query;
@@ -286,6 +289,7 @@ static void poll_work(void *arg) {
     bool has_baro = false, tried_pn = false, pn_valid = false;
     uint8_t pn_value = 1u;
 
+    passive_start();
     while (!cfw_job_cancelled()) {
         if (!is_visible()) {
             uint32_t now = cfw_time_ms();
@@ -357,11 +361,12 @@ static void poll_work(void *arg) {
         uint32_t now = cfw_time_ms();
         cfw_lock();
         int32_t speed = g_target_spd;
+        bool passive = gear_fresh(cfw_time_ms());
         cfw_unlock();
-        if (speed >= 20) pn_valid = false;
+        if (passive || speed >= 20) pn_valid = false;
 
         if (slot == 0u) {
-            if (speed < 20 && (!tried_pn || now - pn_attempt_ms >= PN_PERIOD_MS) && query_ready(Q_PN, now))
+            if (!passive && speed < 20 && (!tried_pn || now - pn_attempt_ms >= PN_PERIOD_MS) && query_ready(Q_PN, now))
                 aux = Q_PN;
             else if (now - oil_at >= oil_interval && query_ready(Q_OIL, now))
                 aux = Q_OIL;
@@ -372,7 +377,8 @@ static void poll_work(void *arg) {
                 aux = Q_OIL;
         }
 
-        query_result_t result = query_1(aux, &rep);
+        /* Leave empty and passive-gear slots unused so RPM and Boost start their next round earlier. */
+        query_result_t result = (aux == Q_COUNT || (passive && aux == Q_GEAR)) ? QUERY_SKIPPED : query_1(aux, &rep);
         uint32_t ts = cfw_time_ms();
         if (result != QUERY_SKIPPED) {
             if (aux == Q_OIL) {
@@ -396,7 +402,7 @@ static void poll_work(void *arg) {
                     g_live.gear_mode = GEAR_R; g_live.gear_num = 0;
                     g_live.gear_valid = true;  g_live.gear_updated_ms = ts;
                 } else if (pn_valid && pn_value == 0u && (ts - pn_sample_ms) <= PN_OVERRIDE_MS && g_target_spd < 10) {
-                    g_live.gear_mode = GEAR_P; g_live.gear_num = 0;
+                    g_live.gear_mode = GEAR_PN; g_live.gear_num = 0;
                     g_live.gear_valid = true;  g_live.gear_updated_ms = ts;
                 } else if (ge >= 1u && ge <= 8u) {
                     g_live.gear_mode = GEAR_D; g_live.gear_num = ge;
@@ -405,26 +411,6 @@ static void poll_work(void *arg) {
                     g_live.gear_mode = GEAR_UNKNOWN; g_live.gear_num = 0;
                     g_live.gear_valid = true;        g_live.gear_updated_ms = ts;
                 }
-                break;
-            }
-            case Q_PEDAL: {
-                uint16_t praw = get_u16be(rep.bytes + 3);
-                uint32_t pct = ((uint32_t)praw * 100u + 32768u) >> 16;
-                if (pct > 100u) pct = 100u;
-                g_live.thr_pct = (uint8_t)pct;
-                g_live.thr_valid = true;
-                g_live.thr_updated_ms = ts;
-                break;
-            }
-            case Q_DSC: {
-                int16_t str_x10 = get_s16le(rep.bytes + 2);
-                int16_t brk_raw = get_s16le(rep.bytes + 6);
-                g_live.steer_deg_x10 = str_x10;
-                g_live.steer_valid = true;
-                g_live.steer_updated_ms = ts;
-                g_live.brk_active = (brk_raw > 200);
-                g_live.brk_valid = true;
-                g_live.brk_updated_ms = ts;
                 break;
             }
             case Q_OIL:
@@ -441,7 +427,7 @@ static void poll_work(void *arg) {
                 pn_sample_ms = ts;
                 pn_valid = g_target_spd < 20;
                 if (pn_value == 0u && g_target_spd < 10) {
-                    g_live.gear_mode = GEAR_P;
+                    g_live.gear_mode = GEAR_PN;
                     g_live.gear_num = 0;
                     g_live.gear_valid = true;
                     g_live.gear_updated_ms = ts;
@@ -456,6 +442,7 @@ static void poll_work(void *arg) {
         cycle++;
         cfw_sleep_ms(g_poll_did_query ? POLL_GAP_MS : POLL_IDLE_MS);
     }
+    passive_stop();
     cfw_lock();
     g_poll_running = 0;
     cfw_unlock();
@@ -540,6 +527,7 @@ static int app_open(void *ui, int width, int height) {
 static void app_visible(int on) {
     cfw_lock();
     g_visible = on ? 1 : 0;
+    if (!on) passive_reset();
     if (on) {
         if (g_baked_theme_idx != g_theme_idx) {
             g_need_bake = 1;
@@ -582,7 +570,7 @@ static int app_key(const CicFwKeyEventV1 *k) {
 }
 
 static void app_data(uint32_t id, const uint8_t *bytes, unsigned size) {
-    if (!bytes || size < 8 || id != 231u) return;
+    if (!bytes || size < 8 || id != 231u || get_u32be(bytes + 4) > 3500u) return;
     uint32_t now = cfw_time_ms();
     cfw_lock();
     g_target_spd = (int32_t)get_u32be(bytes + 4); /* km/h * 10 */
@@ -609,18 +597,24 @@ static void app_tick(uint32_t elapsed_ms) {
     uint8_t hist_copy[48];
     int32_t hist_cnt, map_mb, baro_mb;
     uint32_t hist_seq;
+    int16_t glon = 0, glat = 0, tlon[PASSIVE_G_TRAIL_MAX], tlat[PASSIVE_G_TRAIL_MAX];
+    int32_t tcnt = 0;
+    uint32_t gseq = 0;
+    bool gvalid = false;
     int force_widgets = g_force_widgets;
     g_force_widgets = 0;
 
     cfw_lock();
+    now = cfw_time_ms();
     g_smooth_rpm = smooth_step(g_smooth_rpm, g_target_rpm, ema_alpha(dt, EMA_RPM_MS));
-    g_smooth_spd = smooth_step(g_smooth_spd, g_target_spd, ema_alpha(dt, EMA_SPEED_MS));
+    g_smooth_spd = smooth_step(g_smooth_spd, display_speed(now), ema_alpha(dt, EMA_SPEED_MS));
     g_smooth_trq = smooth_step(g_smooth_trq, g_target_trq, ema_alpha(dt, EMA_TORQUE_MS));
     g_smooth_boost_x100 = smooth_step(g_smooth_boost_x100, g_target_boost_x100, ema_alpha(dt, EMA_BOOST_MS));
     snap = g_live;
+    overlay_gear(&snap, now);
     snap.rpm = (uint16_t)(g_smooth_rpm < 0 ? 0 : g_smooth_rpm);
     snap.speed_kmh = (uint16_t)(g_smooth_spd < 0 ? 0 : (g_smooth_spd + 5) / 10);
-    snap.torque_raw_nm = (int16_t)((g_smooth_trq + 5) / 10);
+    snap.torque_raw_nm = (int16_t)((g_smooth_trq >= 0 ? g_smooth_trq + 5 : g_smooth_trq - 5) / 10);
     snap.torque_ema_x10 = g_smooth_trq;
     snap.g_total_x100 = (uint16_t)(g_smooth_boost_x100 < 0 ? 0 : g_smooth_boost_x100);
     snap.g_max_x100 = (uint16_t)(g_boost_peak_x100 < 0 ? 0 : g_boost_peak_x100);
@@ -630,23 +624,29 @@ static void app_tick(uint32_t elapsed_ms) {
     map_mb = g_last_map_mbar;
     baro_mb = g_baro_mbar;
     if (hist_cnt > 0) memcpy(hist_copy, g_boost_hist, (size_t)hist_cnt);
+    gvalid = gforce_fresh(now);
+    glon = passive_data.g_lon_mg;
+    glat = passive_data.g_lat_mg;
+    tcnt = (int32_t)passive_data.g_trail_cnt;
+    gseq = passive_data.g_seq;
+    if (tcnt > 0) {
+        memcpy(tlon, passive_data.g_trail_lon, (size_t)tcnt * sizeof(int16_t));
+        memcpy(tlat, passive_data.g_trail_lat, (size_t)tcnt * sizeof(int16_t));
+    }
     cfw_unlock();
 
-    now = cfw_time_ms();
     /* Expire stale polled values after prolonged ECU silence (show '--' instead of frozen old data).
      * CFW:231 speed is pushed over HmiMain's local pipe (not mtp03), so keep it valid while parked at 0 km/h. */
     if (snap.rpm_valid && (now - snap.rpm_updated_ms) > STALE_FAST_MS) snap.rpm_valid = false;
     if (snap.torque_valid && (now - snap.torque_updated_ms) > STALE_FAST_MS) snap.torque_valid = false;
     if (snap.gear_valid && (now - snap.gear_updated_ms) > STALE_FAST_MS) snap.gear_valid = false;
-    if (snap.thr_valid && (now - snap.thr_updated_ms) > STALE_FAST_MS) snap.thr_valid = false;
-    if (snap.brk_valid && (now - snap.brk_updated_ms) > STALE_FAST_MS) snap.brk_valid = false;
-    if (snap.steer_valid && (now - snap.steer_updated_ms) > STALE_FAST_MS) snap.steer_valid = false;
     if (snap.g_valid && (now - snap.g_updated_ms) > STALE_FAST_MS) snap.g_valid = false;
     if (snap.coolant.valid && (now - snap.coolant.updated_ms) > STALE_TEMP_MS) snap.coolant.valid = false;
     if (snap.iat.valid && (now - snap.iat.updated_ms) > STALE_TEMP_MS) snap.iat.valid = false;
     if (snap.oil.valid && (now - snap.oil.updated_ms) > STALE_OIL_MS) snap.oil.valid = false;
 
     e84_fast_set_boost_trace(hist_copy, hist_cnt, hist_seq, map_mb, baro_mb);
+    e84_fast_set_gforce(glon, glat, gvalid, tlon, tlat, tcnt, gseq);
 
     const e84_theme_plugin_v1_t *tp = get_theme(g_theme_idx);
     int full = 0;
