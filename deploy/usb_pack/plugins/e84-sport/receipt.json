@@ -1,15 +1,15 @@
 {
   "id": "e84-sport",
-  "version": "3.4.0",
-  "dev_commit": "5b54c3d",
+  "version": "3.5.0",
+  "dev_base": "5b54c3d + local changes (passive 0x228 gear + 0x500 G-force + NDR wheel, 6 refined themes, Q_PEDAL/Q_DSC removed)",
   "files": {
-    "app.so": "f90278155201a59ed4591aaaf78d782fbd619d5323005daef2cec77b31fc0558",
-    "plugin.ini": "9d69c2eae542c6ecf8192c3e7e5ca2326c934cc76101401140d579dd37a8e191"
+    "app.so": "27da3a72592c9bbc69c4cd761fe69d82ae60555a423d34d5716120a28ec84a9e",
+    "plugin.ini": "8476bd18eee2d96ea438ae2d9e2d4d803076cb158decca64904c12874537418c"
   },
   "bytes": {
-    "app.so": 314400
+    "app.so": 320668
   },
   "fpchg": 0,
   "dt_needed": [],
-  "validation": "v3.4.0 (DEV 5b54c3d): concept-01 layout for #10 GT-R v2 (340px bracket-safe readouts, warn/hot blocks, 220-deg small dials, header PEAK BAR, P1 cold-temp band fix) & #16 BMW Live (72I torque, 3-digit temp clear of x=340) + #06 GT3 enlarged 128x76 72I gear box; Boost-first scheduler with 8-request independent backoff, BARO startup gate, MAP 500-3500mbar upper bound, EMA 25/40/25/120ms, query_ready slot fallback, and parked Q_PN priority + PN_OVERRIDE_MS=4500ms. Verified: real-car 1,442-sample latency trace (60s parked in P: '1' flash 6,586ms/12 flips -> 0ms/0 flips), test_sport_poll_scheduler PASS, SH-4 QNX 6.3.2 QEMU 9-shot visual verification PASS (fpchg=0, zero DT_NEEDED); real-car road validation pending."
+  "validation": "ASan+UBSan+gcov (app 99.47%, passive 100%, 6 themes 100%, s01 27580x 0x500 + 721 gear + 6797 wheel replay); QEMU SH7785 QNX 6.3.2 Build 72 (CFW_HOST_EXIT=0, REPLAY_EXIT=0, PERF_EXIT=0, 6 themes bake 58-126ms / tick 0-2ms avg, HmiMain /proc/as 570us/cycle). Vehicle verification pending."
 }

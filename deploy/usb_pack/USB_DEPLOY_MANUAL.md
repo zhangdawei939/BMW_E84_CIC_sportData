@@ -13,7 +13,7 @@
 
 - `copie_scr.sh`：插盘自动执行入口（编码纯 `ksh` 脚本，对应 `E84_MTP03_CFWDIAG/copie_scr_plain.ksh`），将 `/mnt/hbdebug/cicfw/cfwdiagd` 安装为原生 `mtp03` 版本 `cfwdiagd_mtp03`（首次自动备份 `cfwdiagd.orig`，零 NOR 写入）。
 - `E84_MTP03_CFWDIAG/`：`cfwdiagd_mtp03`（`27,888 B`，SHA-256 `bc93b7ff...`）与明文脚本（不含 `DONE`，确保首次插盘自动执行）。
-- `plugins/e84-sport/`：`E84 Sport v3.4.0` 预编译 SH-4 插件（`DEV 5b54c3d`，`app.so` `314,400 B`，SHA-256 `f9027815...`，6 套 C99 主题，含 `concept-01` `#10 GT-R v2` / `#16 BMW Live` 避遮挡排版与 `#06 GT3` 放大 `128×76` 挡位框；Boost 优先轮询、8 请求独立退避、`query_ready()` 槽位回退、`BARO` 启动门禁、`MAP 500–3500 mbar` 校验、分通道 `EMA 25/40/25/120 ms`、停车 `Q_PN` 优先 + `4.5 s` 压制窗口及 `#10` 低温越界修复；`fpchg == 0`，零 `DT_NEEDED`，`menu=VehicleInformation`，`min_framework=7`）。
+- `plugins/e84-sport/`：`E84 Sport v3.5.0` 预编译 SH-4 插件（`app.so` `320,668 B`，SHA-256 `27da3a72...`，`plugin.ini` `version=3.5.0`，6 套精简 C99 主题取消方向盘/刹车/踏板，接入 Build 72 被动 `0x228` `P/R/N/1–8` 挡位、`0x500` `0.6 G` 惯性球与 NDR 轮脉冲车速辅助；移除 `Q_PEDAL`/`Q_DSC`，被动生效时每轮仅查 RPM/扭矩与 Boost，`7.87–8.33 Hz` 稳态；`fpchg == 0`，零 `DT_NEEDED`，`menu=VehicleInformation`，`min_framework=7`）。
 - `CFW/`、`E84ROLLBACK/`、`LEEME.TXT`、`receipt.json`、`README.md`：CFW 0.12.0 运行包、回滚组件与说明文件。
 - `SHA256SUMS`：本目录 30 个文件的 SHA-256 校验清单。
 

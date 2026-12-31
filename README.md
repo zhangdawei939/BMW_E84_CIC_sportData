@@ -2,7 +2,7 @@
 
 **English** | [简体中文](#简体中文)
 
-Read-only sport telemetry stack for **BMW E84 X1 N20 (`CIC HIGH B1203-490-1143A Build 72`, QNX 6.3.2 / Renesas SH7785)** running on **[CFW 0.12.0](https://github.com/josemalm32/cic-plugin-framework/releases/tag/v0.12.0)** (LVGL 8.3), native QNX **`mtp03`** diagnostics (`cfwdiagd_mtp03`), and the **`E84 Sport v3.4.0`** UI plugin.
+Read-only sport telemetry stack for **BMW E84 X1 N20 (`CIC HIGH B1203-490-1143A Build 72`, QNX 6.3.2 / Renesas SH7785)** running on **[CFW 0.12.0](https://github.com/josemalm32/cic-plugin-framework/releases/tag/v0.12.0)** (LVGL 8.3), native QNX **`mtp03`** diagnostics (`cfwdiagd_mtp03`), Build 72 read-only passive telemetry (`0x228` gear, `0x500` G-force, NDR wheel pulses), and the **`E84 Sport v3.5.0`** UI plugin.
 
 ![Vehicle](https://img.shields.io/badge/Vehicle-BMW%20E84%20X1%20N20%20(MEVD17.2.4%20%2F%208HP45)-1f6feb)
 ![Headunit](https://img.shields.io/badge/Headunit-CIC%20HIGH%20Build%2072%20(QNX%206.3.2%20SH--4)-334155)
@@ -12,39 +12,41 @@ Read-only sport telemetry stack for **BMW E84 X1 N20 (`CIC HIGH B1203-490-1143A 
 
 ---
 
-## Live Preview (`E84 Sport v3.4.0` — 6 Curated Themes, QEMU SH-4 QNX 6.3.2)
+## Live Preview (`E84 Sport v3.5.0` — 6 Refined Themes, Host C99 Render w/ Real `s01` G-Force Trail)
 
-![E84 Sport v3.4.0 — 6 Curated Themes (QEMU SH-4 QNX 6.3.2)](docs/assets/e84_sport_v34_6themes_sheet.png)
+![E84 Sport v3.5.0 — 6 Refined Themes (Real s01 0x500 G-Force Trail)](docs/assets/e84_sport_v35_6themes_sheet.png)
 
-| # | Theme | Layout & Boost Gauge (`0.00–1.50 bar`) | Individual `1280×480` Render |
+| # | Theme | Refined Layout (All Steering / Brake / Pedal Widgets Removed) | Individual `1280×480` Render |
 | :---: | --- | --- | --- |
-| 1/6 | **#10 Nissan GT-R R35 MFD v2 Flat** (default, `concept-01`) | `340 px` bracket-safe readouts at `x=374`, warn/hot blocks, `220°` aligned small dials (RPM/Speed `x=530`, Torque/Gear `x=730`), header `PEAK x.xx BAR` + outer amber triangle | [`normal`](docs/assets/theme_0.png) · [`parked PN`](docs/assets/theme_0_pn.png) · [`warn/hot`](docs/assets/theme_0_alarm.png) |
-| 2/6 | **#09 McLaren 720S** | Wide sweeping 24-segment brow (Papaya → Red) | [`theme_1.png`](docs/assets/theme_1.png) |
-| 3/6 | **#06 Porsche 992 GT3 Boost** (sole center dial) | Tapered ribbon arc (Gold → Crimson), enlarged `128×76` `72I` gear box + compact `24B` speed | [`theme_2.png`](docs/assets/theme_2.png) |
-| 4/6 | **#07 Audi RS Runway HUD** | Fighter-jet vertical tape (Cyan → Red overboost) | [`normal`](docs/assets/theme_3.png) · [`overboost`](docs/assets/theme_3_alarm.png) |
-| 5/6 | **#16 BMW iD8.5 M Live** (`concept-01`) | Left `THERMAL HEALTH` with 3-digit temps clear of `x=340`, middle M Cyan scrolling boost trace, right `POWERTRAIN` with `72I` torque aligned to gear box & `SCALE 350 Nm` | [`theme_4.png`](docs/assets/theme_4.png) |
-| 6/6 | **#17 Ferrari 296 Corsa** | Wide 7-block sweeping tach + 20-seg slanted torque bar + trace | [`theme_5.png`](docs/assets/theme_5.png) |
+| 1/6 | **#10 Nissan GT-R R35 MFD v2 Flat** (default) | Restored multi-band temp bars (`WATER`/`OIL`/`INTAKE` w/ warn/hot), `PRESSURE` (`BAROMETRIC mbar` + `PEAK BOOST bar`), `ENGINE` RPM dial + big `TORQUE Nm` + red-bordered `GEAR`, concentric `BOOST / BAR` scale + cyan `0.6 G` ball | [`normal`](docs/assets/theme_0.png) · [`parked P`](docs/assets/theme_0_pn.png) · [`warn/hot`](docs/assets/theme_0_alarm.png) |
+| 2/6 | **#09 McLaren 720S** | Top 34-cell orange RPM strip, left 3 segmented temp bars, orange-bordered `GEAR` + `SPEED`, big `TORQUE` + upward segmented orange `BOOST` arc, right orange `0.6 G` ball | [`theme_1.png`](docs/assets/theme_1.png) |
+| 3/6 | **#06 Porsche 992 GT3 Boost** (sole center dial) | Hero tach dial (throttle arc removed) + yellow-bordered `GEAR` + `SPEED`, right-side `BOOST BAR` arc, left 3 temp bars, right `TORQUE` + yellow `0.6 G` ball | [`theme_2.png`](docs/assets/theme_2.png) |
+| 4/6 | **#07 Audi RS Runway HUD** | Left 3 temp bars, center runway (`0..7000 RPM` calibrated) with only `GEAR` & `SPEED`, boost removed, right `TORQUE` + cyan corner-reticle `0.6 G` ball | [`normal`](docs/assets/theme_3.png) · [`redline`](docs/assets/theme_3_alarm.png) |
+| 5/6 | **#16 BMW iD8.5 M Live** | 3-card layout: `THERMAL HEALTH` (+ M stripes), `ENGINE` (28-seg LED RPM bar + `SPEED` + cyan `GEAR` + scrolling `BOOST HISTORY` trace), right `TORQUE` + cyan `0.6 G` ball | [`theme_4.png`](docs/assets/theme_4.png) |
+| 6/6 | **#17 Ferrari 296 Corsa** | Top 7-block curved yellow RPM tach, subtle blueprint grid, left `TEMPERATURES`, center-left yellow `0.6 G` ball, center wing-bracketed `GEAR` + `SPEED`, right `TORQUE` + round mechanical `BOOST` dial | [`theme_5.png`](docs/assets/theme_5.png) |
 
-Verification sheet (parked `PN` with `EGS=01/DME=00`, `#10` warn/hot blocks + `BRK ON`, `#07` overboost `+1.34 BAR`, `#16` `concept-01`): [`e84_sport_v34_verify_sheet.png`](docs/assets/e84_sport_v34_verify_sheet.png)
+Verification sheet (parked `P` via `0x228`, `#10` thermal warn/hot blocks + peak `1.42 bar`, `#07` redline shift-flash, empty `--` fallback): [`e84_sport_v35_verify_sheet.png`](docs/assets/e84_sport_v35_verify_sheet.png)
 
-### What's New in `v3.4.0` (from `DEV 5b54c3d`)
+> Rendered using the exact C99 `f1_host_gfx_fast.c` + `theme_*.c` renderer with real `s01` capture G-force trail (`409000..412680 ms`, `4850 RPM / 258 Nm / 118 km/h / 4 / 0.92 bar / peak 1.24 bar / 1013 mbar / OIL 102°C / CLT 90°C / IAT 28°C`).
 
-- **Refined `concept-01` ergonomics (`#10` & `#16`) + `#06` enlarged gear box**:
-  - **`#10 GT-R v2`**: Left readouts shifted past the `340 px` phone-mount zone; segmented temperature bars (`WATER 105/115`, `OIL 120/130`, `INTAKE 45/55 °C`) with cold-temp `< vmin` gray/white fix (P1); warn/hot pill blocks; aligned dual `220°` dials (`Torque 52I` vs `RPM 24B`); header `PEAK x.xx BAR`.
-  - **`#16 BMW Live`**: Swapped outer cards so `POWERTRAIN` sits unoccluded on the right (`72I` torque + `124×76` `72I` gear box + `SCALE 350 Nm`, gray L3 speed/RPM bars) while `THERMAL HEALTH` moves left with right-aligned `30B` digits clearing `x=340`.
-  - **`#06 GT3`**: Enlarged `128×76` fixed `72I` gear box in the needle-free bottom sector with compact `24B` speed (`0 px` corner wear across `0↔7950 RPM` sweeps).
-- **Boost-first polling & fault isolation (`app_e84_sport_v3.c`)**:
-  - Every cycle runs `Q_RPM_TRQ` → `Q_BOOST` → 1 auxiliary slot (`{GEAR, PEDAL, GEAR, DSC}`).
-  - Independent **per-request backoff** (`g_fail[8]` / `g_next_ms[8]`) with `query_ready()` fallback so backed-off `Q_OIL`/`Q_PN`/`Q_BARO` never waste `Q_GEAR` slots (`0/20` skipped).
-  - **BARO startup gate & bounds**: Boost/peak/waveform publish only after a valid `12:224201` reading (`700–1150 mbar`); `Q_BOOST` validates `500–3500 mbar` so a corrupted `0xFFFF` frame cannot lock `PEAK` at `1.50 BAR`.
-  - **Parked `PN` stability fix**: While `speed < 2 km/h`, `Q_PN` takes priority over `Q_OIL` on `slot 0` (`Q_OIL` moves to `slot 2`) and `PN_OVERRIDE_MS = 4500 ms` covers real-car `4`-round `Q_PN` intervals (`~2.1–2.6 s`), eliminating periodic `PN ↔ 1` flashes.
-  - **Per-channel EMA**: `RPM 25 ms` / `Torque 40 ms` / `Boost 25 ms` / `Speed 120 ms`.
+### What's New in `v3.5.0`
+
+- **Passive telemetry integration (zero diagnostic bus cost, Build 72 read-only `/proc/<pid>/as` + `/dev/ndr`)**:
+  - **Gear (`CPxy 0x228 CGearBox`)**: Background reader polls every `~40 ms`, displaying **`P / R / N / 1–8`** (real-car `s01` confirmed no `D/DS/M` mode bit exists; no fake prefix is drawn). Skips `EGS 18:210A` and `DME 12:225881` while fresh (`<= 250 ms`), automatically falling back to diagnostics (`PN / R / 1–8`) if lost.
+  - **G-force (`CPxy 0x500 CAccelerationVehicle`)**: Reuses the same `/proc/<pid>/as` fd (`12`-bit signed `× 0.025 m/s²` converted to `mg` with pure integer math, error `< 0.02%`), 24-sample faded trail + `600 ms` expiry, driving the `0.6 G` inertial ball across all 6 themes. Verified across all `27,580` `s01` rows (`27,578` valid, `lon -530..+280 mg`, `lat -265..+311 mg`).
+  - **Wheel-pulse speed assist (`/dev/ndr/name/sensor/WheelCounter/AllWheels`)**: `~300 ms` trailing window estimates `~10 Hz` speed corroborated against `CFW:231`, automatically deferring to `CFW:231` below `5 km/h`, when stale, or if delta exceeds `10 km/h`.
+- **Faster MTP03 polling (`Q_PEDAL` & `Q_DSC` dropped)**:
+  - Removed `12:22480B` (pedal) and `29:2102` (steering/brake); with passive gear active, driving rounds execute only `12:224000` (RPM/Torque/CLT/IAT) and `12:224205` (Boost/MAP) — **`202` requests per `100` rounds** (`-33.3%` bus load).
+  - Empirical `s01` latency model (`POLL_GAP_MS=15 ms`): **`5.62–5.99 Hz → 7.87–8.33 Hz` steady (`+39%–40%`)**, **`3.78 Hz → 5.13 Hz` incl. ~6% timeouts (`+35.7%`)**.
+- **6 Refined C99 themes + audit fixes**:
+  - Removed steering/brake/throttle widgets across all 6 themes; restored GT-R multi-band temperature bars and concentric `BOOST`/`G-FORCE` dial (widened `BST_R=154 / GBL_R=78` + circular dirty-rect restore so axis labels and peak triangle never collide or clip).
+  - Calibrated Audi RS runway RPM scale (`8000u → 7000u`), fixed GT3 invalid-RPM needle park & gear-box overlap redraw, added `72I` font fallback for 2-char `PN`, eliminated single-sample passive disconnect/flicker, made `g_seq` monotonic across `passive_reset()`, and unified `app_tick()` lock snapshot + symmetric negative-torque rounding.
 
 ### Real-Car Demo GIF (Original CIC on Retrofitted Android Screen)
 
 ![Real BMW E84 CIC theme cycling on a retrofitted Android screen (v3.0.0 GIF)](docs/assets/real_car_cic_android_themes_v3_0_0.gif)
 
-> **Note:** Captured on the actual BMW E84 X1 with an aftermarket Android screen retaining the **original CIC head unit** (`640×276`, 188 frames, `23.5 s`, `4.9 MiB`). Shows live theme switching on the earlier **`v3.0.0`** build. Current PRD `v3.4.0` hosts the 6 themes above with pure positive boost (`0.00–1.50 bar`) and `#10 GT-R v2 Flat` default; a `v3.4.0` real-car capture will be added after road flashing.
+> **Note:** Captured on the actual BMW E84 X1 with an aftermarket Android screen retaining the **original CIC head unit** (`640×276`, 188 frames, `23.5 s`, `4.9 MiB`). Shows live theme switching on the earlier **`v3.0.0`** build. Current PRD `v3.5.0` uses the 6 refined themes above with passive `0x228`/`0x500`/wheel telemetry; a `v3.5.0` real-car capture will be added after road validation.
 
 ## Prerequisites (Required Framework)
 
@@ -63,11 +65,11 @@ On E84 Build 72, stock CFW `cfwdiagd` (`18,296 B`) targets TCP `127.0.0.1:10200`
 
 ```mermaid
 flowchart LR
-    UI["E84 Sport v3.4.0 (app.so, 314,400 B)<br/>VehicleInformation · 6 Curated C99 Themes"] -->|"0xFFRRGGBB Direct<br/>LVGL 8.3 (15.15 Hz)"| APP["cicfw-app (CFW 0.12.0)"]
+    UI["E84 Sport v3.5.0 (app.so, 320,668 B)<br/>VehicleInformation · 6 Refined C99 Themes"] -->|"0xFFRRGGBB Direct<br/>LVGL 8.3 (15.15 Hz)"| APP["cicfw-app (CFW 0.12.0)"]
     APP -->|"cfw_car_query()<br/>TCP 127.0.0.1:10210 CQ/CR/CA"| D["cfwdiagd_mtp03 (27,888 B)<br/>Read-only sdata_diag_allowed()"]
     D -->|"GMTP v1, b[11]=0x01<br/>tester=0xF7"| IPC["/dev/name/local/mtp03-in / out"]
-    IPC --> ECU["DME 0x12 · EGS 0x18<br/>DSC 0x29"]
-    APP -.->|"Passive push (0 bus cost)"| PUSH["CFW:231 Speed"]
+    IPC --> ECU["DME 0x12 (RPM/TRQ/Boost/CLT/IAT/OIL)<br/>Fallback: EGS 0x18"]
+    APP -.->|"Passive push / RO mem (0 bus cost)"| PUSH["CFW:231 Speed · NDR Wheel ~10Hz<br/>CPxy 0x228 Gear · CPxy 0x500 G-Force"]
 ```
 
 ## Verification Status
@@ -75,31 +77,29 @@ flowchart LR
 | Component | Status | Evidence |
 | --- | --- | --- |
 | **`cfwdiagd_mtp03` HDD deployment** | **Verified on real car** | [receipts/DONE](integration/e84-mtp03-cfwdiag/receipts/DONE) (`OK`) and [receipts/install.log](integration/e84-mtp03-cfwdiag/receipts/install.log) (`BACKUP_EXISTS=.../cfwdiagd.orig`, `SZ_SRC=27888 SZ_TMP=27888 EXPECTED=27888`, `MV_RC=0`, `INSTALLED_OK`) |
-| **ECU signal mapping & road validation** | **Verified on real car** | [e84_matrix_v2.log](integration/e84-mtp03-cfwdiag/receipts/e84_matrix_v2.log) (`1,660` lines), [e84_matrix_v3.csv](integration/e84-mtp03-cfwdiag/receipts/e84_matrix_v3.csv) (`671` rows, `0/669` negative boost samples on N20 Valvetronic, ZF 8HP45 G1–G8 ratio match `-0.6% ~ +1.7%`), and `e84_dsc_matrix.csv` (`1,195` rows / `21.9 min`, pedal `0–100%`, steer `-525.6°..+514.3°`) |
-| **`plugins/e84-sport` v3.4.0** | **Verified in SH-4 QNX QEMU + real-car trace replay** | [receipt.json](deploy/usb_pack/plugins/e84-sport/receipt.json): `app.so` (`314,400 B`, SHA-256 `f9027815...`, `.bss 4,956,752 B`, `fpchg=0`, zero `DT_NEEDED`, built from `DEV 5b54c3d`). Real-car 1,442-sample latency replay (60 s parked in `P`, `EGS=01/DME=00`): `'1'` flash **`6,586 ms / 12 flips → 0 ms / 0 flips`**; `test_sport_poll_scheduler` `PASS`; QEMU SH-4 9-shot render check `PASS`; real-car road validation of `v3.4.0` pending |
+| **ECU & passive signal mapping** | **Verified on real car** | `e84_matrix_v2.log` (`1,660` lines), `e84_matrix_v3.csv` (`671` rows, `0/669` negative boost on N20 Valvetronic, ZF 8HP45 G1–G8 ratio match `-0.6% ~ +1.7%`), and `s01` passive capture (`27,580` `HmiMain` samples @ `40.53 Hz`, `0x228` `280/280` match, `0x500` `27,578/27,580` valid @ `9.10 Hz`, NDR wheel `9.99 Hz`) |
+| **`plugins/e84-sport` v3.5.0** | **Verified in Host ASan/UBSan/`gcov` + QEMU SH-4 QNX 6.3.2** | [receipt.json](deploy/usb_pack/plugins/e84-sport/receipt.json): `app.so` (`320,668 B`, SHA-256 `27da3a72...`, `fpchg=0`, zero `DT_NEEDED`, sole export `cfw_app_query`). ASan+UBSan 0 errors; `gcov`: `app_e84_sport_v3.c` `99.47%` lines / `99.40%` branches, `sport_passive.h` `100%`, all 6 themes `100%`. QEMU SH-4: `CFW_HOST_EXIT=0`, `REPLAY_EXIT=0`, `PERF_EXIT=0`; Build 72 `/proc/<pid>/as` `0.57 ms/cycle` (`1,754 Hz` cap), themes `bake 58–126 ms`, steady `tick 0–2 ms` avg (`2–4 ms` max). **Real-car road validation of `v3.5.0` pending** |
 | **Blank-unit install with `deploy/usb_pack/`** | **Requires CFW 0.12.0 prerequisite** | Install official `CFW-0.12.0-usb.zip` first (see [Prerequisites](#prerequisites-required-framework)) |
 
 ## Signal Map Summary (`docs/e84_signal_mapping.json`)
 
-25 machine-readable entries (`19` `locked`, `1` `pn_only_caps_at_6`, `1` `unit_tbd`, `1` `scale_est`, `2` `redundant`, `1` `dsc_volt_raw`). Full offsets, byte order, and formulas are in [docs/E84_SIGNAL_MAPPING.md](docs/E84_SIGNAL_MAPPING.md).
-
-| Tier | Source / Request | Signals (`v3.4.0` usage) |
+| Tier | Source / Request | Signals (`v3.5.0` usage) |
 | --- | --- | --- |
-| **Passive push** (`0` bus cost) | `CFW:231` | `speed_kmh` (`0.0–86.7 km/h` verified; held while parked) |
+| **Passive / RO mem** (`0` bus cost) | `CPxy 0x228`, `CPxy 0x500`, `CFW:231`, `NDR wheel` | `gear` (`P/R/N/1–8`), `lon/lat G` (`0.6 G` ball + 24-pt trail), `speed_kmh` (`CFW:231` + `~10 Hz` wheel pulse assist) |
 | **Every cycle** | DME `12:224000` (43 B) | `rpm`, `torque_nm`, `iat_c`, `coolant_c` |
 | **Every cycle** | DME `12:224205` | `map_mbar` (`500–3500 mbar` validated) → pure positive boost `0.00–1.50 bar` (`max(0, MAP − BARO)`, red `≥ 1.10`) |
-| **Aux slot `{0,1,2,3}`** | `0/2`: EGS `18:210A` · `1`: DME `12:22480B` · `3`: DSC `29:2102` | `gear_egs` (`1..8`, `0x0A=R`), `pedal_pct` (`0–100%`), `steer_deg` (`±360°` bar), `brake_raw > 200` |
-| **Throttled slot override** | `12:225881` (`250 ms`, `< 2 km/h`, priority on `slot 0`) · `12:224402` (`10 s`, `slot 2` when parked / `slot 0` moving) · `12:224201` (`600 s`, `slot 2`, gated before first Boost) | `gear_dme` (P/N override `4.5 s`), `oil_c`, `baro_mbar` (`700–1150 mbar`) |
+| **Aux fallback only** | `EGS 18:210A`, `DME 12:225881` (`< 2 km/h`, `250 ms`) | Used only when passive `0x228` is unavailable/stale (`> 250 ms`); displays `PN / R / 1–8` |
+| **Slow throttled** | `12:224402` (`10 s`) · `12:224201` (`600 s`, startup gate) | `oil_c`, `baro_mbar` (`700–1150 mbar`) |
 
 ## Known Real-Car Constraints
 
-1. **EGS `0x18` rejects UDS `22 xxxx`** (`NRC 0x12`): use KWP `18:21xx`.
-2. **Diagnostic bus cannot split `P` vs `N` or `D` vs `S` vs `M`**: `18:210A` + `12:225881` display pure `1..8`, `R`, or `PN`. In `P/N`, `18:210A` reports `01` (132/134 samples) or `02` (2/134), so `v3.4.0` prioritizes `12:225881` on `slot 0` while parked with a `4.5 s` override window.
-3. **N20 Valvetronic MAP reads positive gauge pressure only**: `0/669` samples were negative in `e84_matrix_v3.csv`, so the boost scale is `0.00–1.50 bar` without a vacuum half.
-4. **`cfwdiagd_mtp03` has no server-side `max_age` cache**: `v3.4.0` enforces real app-side polling intervals, `15 ms` inter-cycle gap, `600 ms` per-query timeouts, independent per-request backoff (`1.5 s → 3 s` at `>= 5/8` fails) with `200 ms` idle sleep when all requests back off, and `8s/15s/20s` stale windows.
-5. **SH-4 plugin toolchain**: Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` with `-Os -fPIC` drops `static` flag checks (`SIGSEGV ip=0x08057454`). Compile CFW `app.so` with `qnx6-sh4-gcc 13.5.0` or GCC 14+, keeping `fpchg == 0`.
-6. **Minimal QNX 6.3.2 shell lacks `wc` / `tr`**: USB scripts use pure `ksh` and `ls -l` field 5 for size checks.
-7. **DME `MEVD17.2.4` rejects multi-DID `0x22` and dynamic DID `0x2C`**: Real-car probe ([e84_dme_probe.log](integration/e84-mtp03-cfwdiag/receipts/e84_dme_probe.log)) returned **`NRC 0x12`** in `39–80 ms` for `22 4000 480B 4205`, `22 480B 4205`, `2C 03 F303`, `2C 01 F303`, and `2C 01 F304`. Only single `0x22` requests (and factory bundles like `12:224000`, `59 ms` for `43 B`) are supported. Note that `12:224205` also dropped a single reply at `2519 ms` (`rc=2`) while immediately following queries answered in `64–80 ms`, validating `v3.4.0`'s `600 ms` timeout, skip `< 5` fails, and `8 s` stale hold.
+1. **No `D / DS / M` mode flag on any verified source**: Real-car `s01` confirmed `CPxy 0x228` (`01/02/03/05..0C`), `EGS 18:210A`, `DME 12:225881`, and `NDR rev` carry no selector-mode bit; forward gears display `1–8` without a misleading `D`/`M` prefix.
+2. **EGS `0x18` rejects UDS `22 xxxx`** (`NRC 0x12`): fallback uses KWP `18:21xx`.
+3. **N20 Valvetronic MAP reads positive gauge pressure only**: `0/669` samples were negative in `e84_matrix_v3.csv`, so the boost scale is `0.00–1.50 bar`.
+4. **`cfwdiagd_mtp03` has no server-side `max_age` cache**: `v3.5.0` enforces app-side intervals, `15 ms` gap, `600 ms` timeout, per-request backoff (`1.5 s → 3 s` at `>= 5/8` fails), and `8s/15s/20s` stale windows.
+5. **SH-4 plugin toolchain**: Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` with `-Os -fPIC` drops `static` flag checks. Compile CFW `app.so` with `qnx6-sh4-gcc 13.5.0` or GCC 14+, keeping `fpchg == 0`.
+6. **Minimal QNX 6.3.2 shell lacks `wc` / `tr`**: USB scripts use pure `ksh` and `ls -l` field 5.
+7. **DME `MEVD17.2.4` rejects multi-DID `0x22` and dynamic DID `0x2C`** (`NRC 0x12`, see [e84_dme_probe.log](integration/e84-mtp03-cfwdiag/receipts/e84_dme_probe.log)).
 
 ## USB Deployment (`deploy/usb_pack/`)
 
@@ -117,9 +117,9 @@ flowchart LR
 
 | Path | Contents |
 | --- | --- |
-| `deploy/usb_pack/` | Ready-to-copy FAT32 USB root (`copie_scr.sh`, `E84_MTP03_CFWDIAG/`, `plugins/e84-sport/` `v3.4.0`, `CFW/`, `E84ROLLBACK/`, `USB_DEPLOY_MANUAL.md`, `SHA256SUMS`) |
+| `deploy/usb_pack/` | Ready-to-copy FAT32 USB root (`copie_scr.sh`, `E84_MTP03_CFWDIAG/`, `plugins/e84-sport/` `v3.5.0`, `CFW/`, `E84ROLLBACK/`, `USB_DEPLOY_MANUAL.md`, `SHA256SUMS`) |
 | `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`, `src/build_usb_cfwdiag.py`, `receipts/` (`DONE`, `install.log`, `e84_matrix_v2.log`, `e84_matrix_v3.csv`, `e84_dme_probe.log`) |
-| `docs/` | `E84_SIGNAL_MAPPING.md`, `e84_signal_mapping.json`, and `assets/` (6-theme `v3.4.0` QEMU renders + verification sheet + individual renders + real-car GIF) |
+| `docs/` | `E84_SIGNAL_MAPPING.md`, `e84_signal_mapping.json`, and `assets/` (6-theme `v3.5.0` previews + verification sheet + individual renders + real-car GIF) |
 | `LICENSE` | `MITNC-1.1` (MIT + No Capture License, `LicenseRef-MITNC-1.1`) |
 
 - `deploy/usb_pack/plugins/e84-sport/` ships prebuilt SH-4 `app.so`, `plugin.ini`, and `receipt.json`; its reproducible C source and unit tests are maintained on the `DEV` branch (`instrument/cfw_sport_v3/`, `instrument/themes/`, `instrument/tests/`).
@@ -132,7 +132,7 @@ flowchart LR
 
 ## Safety
 
-Only read-only diagnostic services (`1A/21/22`) are allowed (`sdata_diag_allowed()`). No ECU writes, no `0x14` DTC clear, and no `22F190` VIN read.
+Only read-only diagnostic services (`1A/21/22`) are allowed (`sdata_diag_allowed()`). Passive Build 72 reads use read-only `/proc/<pid>/as` with strict identity/vtable/FktID/conn-state guards. No ECU writes, no `0x14` DTC clear, and no `22F190` VIN read.
 
 ## License
 
@@ -144,41 +144,40 @@ Licensed under the **[MIT + No Capture License (`MITNC-1.1`)](LICENSE)** (`SPDX-
 
 [English](#bmw-e84-cic-sport-data) | **简体中文**
 
-面向 **BMW E84 X1 N20（`CIC HIGH B1203-490-1143A Build 72`，QNX 6.3.2 / Renesas SH7785）** 的只读运动遥测方案：基于 **[CFW 0.12.0](https://github.com/josemalm32/cic-plugin-framework/releases/tag/v0.12.0)**（LVGL 8.3）、原生 QNX **`mtp03`** 诊断守护进程（`cfwdiagd_mtp03`）与 **`E84 Sport v3.4.0`** 仪表插件。
+面向 **BMW E84 X1 N20（`CIC HIGH B1203-490-1143A Build 72`，QNX 6.3.2 / Renesas SH7785）** 的只读运动遥测方案：基于 **[CFW 0.12.0](https://github.com/josemalm32/cic-plugin-framework/releases/tag/v0.12.0)**（LVGL 8.3）、原生 QNX **`mtp03`** 诊断守护进程（`cfwdiagd_mtp03`）、Build 72 被动只读通道（`0x228` 挡位、`0x500` G 力、NDR 轮脉冲）与 **`E84 Sport v3.5.0`** 仪表插件。
 
-## 效果示意图（`E84 Sport v3.4.0` — 6 套精选主题，QEMU SH-4 QNX 6.3.2 实机渲染）
+## 效果示意图（`E84 Sport v3.5.0` — 6 套精简主题，主机 C99 渲染含实车 `s01` G 力轨迹）
 
-![E84 Sport v3.4.0 — 6 套精选主题（QEMU SH-4 QNX 6.3.2）](docs/assets/e84_sport_v34_6themes_sheet.png)
+![E84 Sport v3.5.0 — 6 套精简主题（实车 s01 0x500 G 力轨迹）](docs/assets/e84_sport_v35_6themes_sheet.png)
 
-| 序号 | 主题 | 布局与融合式增压表（`0.00–1.50 bar`） | `1280×480` 单图 |
+| 序号 | 主题 | 精简布局（全部取消方向盘 / 刹车 / 油门踏板） | `1280×480` 单图 |
 | :---: | --- | --- | --- |
-| 1/6 | **#10 Nissan GT-R R35 MFD v2 扁平版**（默认，`concept-01`） | 左列数值避开 `340 px` 手机支架区（`x=374`）、告警/高温底块、双 `220°` 同轴小表（RPM/车速 `x=530`，扭矩/挡位 `x=730`）、标题栏 `PEAK x.xx BAR` + 外缘琥珀三角标 | [`常规`](docs/assets/theme_0.png) · [`停车 PN`](docs/assets/theme_0_pn.png) · [`告警底块`](docs/assets/theme_0_alarm.png) |
-| 2/6 | **#09 McLaren 720S** | 宽幅 24 段浅弧眉弓（木瓜橙→红 + 峰值线） | [`theme_1.png`](docs/assets/theme_1.png) |
-| 3/6 | **#06 Porsche 992 GT3 Boost**（唯一保留中间大圆盘） | 渐宽能量弧（金→橙→GT3红）、放大 `128×76` `72I` 挡位框 + 紧凑 `24B` 车速 | [`theme_2.png`](docs/assets/theme_2.png) |
-| 4/6 | **#07 Audi RS Runway HUD** | 战机 HUD 竖向刻度尺（青→红超增压双态） | [`常规`](docs/assets/theme_3.png) · [`超增压`](docs/assets/theme_3_alarm.png) |
-| 5/6 | **#16 BMW iD8.5 M Live**（`concept-01`） | 左卡 `THERMAL HEALTH` 三位温度右移避开 `x=340`、中卡 M 青色增压曲线、右卡 `POWERTRAIN`（`72I` 扭矩与挡位框平齐、`SCALE 350 Nm`） | [`theme_4.png`](docs/assets/theme_4.png) |
-| 6/6 | **#17 Ferrari 296 Corsa** | 7 段修长宽弧转速 + 20 段斜切扭矩条 + 增压曲线 | [`theme_5.png`](docs/assets/theme_5.png) |
+| 1/6 | **#10 Nissan GT-R R35 MFD v2 扁平版**（默认） | 恢复原版多区间温度条（WATER/OIL/INTAKE 含告警/高温底块），左下改为气压与增压峰值，中间 RPM 表盘 + 大字扭矩 + 红框挡位，右侧同心 `BOOST / BAR` 刻度 + 青色 `0.6 G` 球 | [`常规`](docs/assets/theme_0.png) · [`驻车 P`](docs/assets/theme_0_pn.png) · [`告警/高温`](docs/assets/theme_0_alarm.png) |
+| 2/6 | **#09 McLaren 720S** | 顶部 34 格橙色转速条，左侧仅 3 条分段温度条，橙框挡位 + 车速，大字扭矩 + 向上分段橙色增压弧，右侧橙色 `0.6 G` 球 | [`theme_1.png`](docs/assets/theme_1.png) |
+| 3/6 | **#06 Porsche 992 GT3 Boost**（唯一保留中间大圆表） | 中央大圆表（取消油门弧）+ 黄框挡位 + 车速，右侧增压弧，左 3 条温度条，右扭矩 + 黄色 `0.6 G` 球 | [`theme_2.png`](docs/assets/theme_2.png) |
+| 4/6 | **#07 Audi RS Runway HUD** | 左 3 条温度条，中央跑道（`0..7000 RPM` 校准）仅留挡位与车速，取消增压，右扭矩 + 青色角标 `0.6 G` 球 | [`常规`](docs/assets/theme_3.png) · [`红线闪烁`](docs/assets/theme_3_alarm.png) |
+| 5/6 | **#16 BMW iD8.5 M Live** | 三卡片布局：`THERMAL HEALTH`（含 M 条纹）、`ENGINE`（28 段 LED 转速灯条 + 车速 + 青框挡位 + 增压历史曲线）、右上独立扭矩 + 青色 `0.6 G` 球 | [`theme_4.png`](docs/assets/theme_4.png) |
+| 6/6 | **#17 Ferrari 296 Corsa** | 顶部 7 段弯弧黄转速表、底纹网格、左温度区、中左黄色 `0.6 G` 球、中央翼框挡位 + 车速、右扭矩 + 机械风格圆形增压表 | [`theme_5.png`](docs/assets/theme_5.png) |
 
-验证汇总图（`#10` 停车 `PN`、`#10` 告警/高温底块 + `BRK ON`、`#07` 超增压 `+1.34 BAR`、`#16` `concept-01`）：[`e84_sport_v34_verify_sheet.png`](docs/assets/e84_sport_v34_verify_sheet.png)
+验证汇总图（`0x228` 驻车 `P`、`#10` 告警/高温底块 + 峰值 `1.42 bar`、`#07` 红线闪烁、全空 `--` 回退）：[`e84_sport_v35_verify_sheet.png`](docs/assets/e84_sport_v35_verify_sheet.png)
 
-### `v3.4.0` 主要更新（同步自 `DEV 5b54c3d`）
+### `v3.5.0` 主要更新
 
-- **全新 `concept-01` 排版（`#10` 与 `#16`）+ `#06` 放大挡位框**：
-  - **`#10 GT-R v2`**：左列项目名与数值避开左侧 `340 px` 支架遮挡区；分段温度条（水 `105/115`、油 `120/130`、进气 `45/55 °C`）并修复低温越界误报红警（P1）；越阈告警改底块突出；双 `220°` 小表同轴对齐（扭矩 `52I` vs 转速 `24B`）；标题栏直显 `PEAK x.xx BAR`。
-  - **`#16 BMW Live`**：左右卡对调——右卡无遮挡放 `POWERTRAIN`（`72I` 扭矩 + `124×76` `72I` 挡位框 + `SCALE 350 Nm` + 灰条 L3）；左卡保留原徽章风格并右移 `30B` 三位温度避开 `x=340`。
-  - **`#06 GT3`**：底部无针扇区放大 `128×76` 固定 `72I` 挡位框 + `24B` 车速（`0↔7950 RPM` 扫针前后像素差 `0 px`）。
-- **Boost 优先轮询与容灾加固（`app_e84_sport_v3.c`）**：
-  - 每轮固定 `Q_RPM_TRQ` → `Q_BOOST` → 1 个辅助槽（`{GEAR, PEDAL, GEAR, DSC}`）。
-  - **8 请求独立退避**（`g_fail[8]` / `g_next_ms[8]`），借槽前由 `query_ready()` 判退避，退避期直接回退 `Q_GEAR`（`slot 0` 空转浪费 `11/20 → 0/20`）。
-  - **BARO 启动门禁与压力上限**：首次拿到有效 `12:224201`（`700–1150 mbar`）后才发布 Boost/峰值/波形；`Q_BOOST` 增加 `500–3500 mbar` 校验，防止异常 `0xFFFF` 帧将峰值永久锁死 `1.50 BAR`。
-  - **修复停车 `PN` 周期性误闪 `1`**：停车（`< 2 km/h`）时 `slot 0` 优先调度 `Q_PN`（`Q_OIL` 移至 `slot 2`），`PN_OVERRIDE_MS = 4500 ms` 覆盖实车 4 轮延迟（`~2.1–2.6 s`），实车延迟 60 秒回放误显 `1` 从 `6,586 ms / 12 次` 降至 **`0 ms / 0 次`**。
-  - **分通道 EMA**：转速 `25 ms` / 扭矩 `40 ms` / 增压 `25 ms` / 车速 `120 ms`。
+- **被动数据源接入（零诊断总线耗时，Build 72 只读 `/proc/<pid>/as` + `/dev/ndr`）**：
+  - **挡位 `CPxy 0x228 CGearBox`**：后台线程每 ~40 ms 轮询，显示 **`P / R / N / 1–8`**（实车 `s01` 确认无 `D/DS/M` 模式位，不伪造前缀）；有效期内（`<= 250 ms`）跳过 `EGS 18:210A` 与 `DME 12:225881`，失联自动回退诊断源（`PN / R / 1–8`）。
+  - **G 力 `CPxy 0x500 CAccelerationVehicle`**：复用同一 `/proc/<pid>/as` 句柄，12 位有符号 × `0.025 m/s²` 纯整数转 `mg`（误差 `< 0.02%`），24 点渐隐轨迹 + `600 ms` 过期，驱动六套主题 `0.6 G` 惯性球。已全量回放 `s01` `27,580` 条原始载荷（`27,578` 有效，`lon -530..+280 mg`、`lat -265..+311 mg`）。
+  - **轮脉冲车速 `/dev/ndr/name/sensor/WheelCounter/AllWheels`**：~300 ms 窗口提供 `~10 Hz` 车速估计，经 `CFW:231` 交叉校验；低于 `5 km/h`、超时或偏差 `> 10 km/h` 时退回 `CFW:231`。
+- **主动 MTP03 提速（已移除 `Q_PEDAL` 与 `Q_DSC`）**：
+  - 删除 `12:22480B`（油门踏板）与 `29:2102`（方向盘/刹车）；被动挡位生效时每轮仅查 `12:224000` 与 `12:224205`，每 100 轮总请求 **`202` 次（-33.3%）**。
+  - 按实车 `s01` 延迟建模（`POLL_GAP_MS=15 ms`）：稳态刷新率 **`5.62–5.99 Hz → 7.87–8.33 Hz`（+39%–40%）**，含 ~6% 超时 **`3.78 Hz → 5.13 Hz`（+35.7%）**。
+- **六套主题精简与逻辑走查修复**：
+  - 全主题移除方向盘/刹车/踏板组件；GT-R 放大 `BST_R=154 / GBL_R=78` 且 G 力球改为圆形背景恢复，杜绝 `L/.25`、`R/1.25`、`+/.75` 碰撞与峰值三角擦伤；Audi RS 跑道量程修正为 `7000 RPM`；修复 GT3 失针滞留与挡位框擦伤、补 `PN` 72I 字号降级、消除被动通道单帧误断连与 `g_seq` 归零撞号、合并 `app_tick()` 单锁拷贝并修正负扭矩对称舍入。
 
 ### 实车刷写效果 GIF（改安卓大屏，保留原厂 CIC 主机）
 
 ![BMW E84 原厂 CIC 实车切主题动图（安卓大屏显示，v3.0.0 GIF）](docs/assets/real_car_cic_android_themes_v3_0_0.gif)
 
-> **说明：** 实车改装了安卓大屏，但**保留了原厂 BMW CIC 主机**，图为原厂 CIC 通道实机刷写与主题切换动图（`640×276`，188 帧，`23.5 s`，`4.9 MiB`）。本图拍于早期 **`v3.0.0`** 版本。当前 PRD `v3.4.0` 已升级为上方 6 套纯正压（`0.00–1.50 bar`）主题并默认直进 `#10 GT-R v2 扁平版`，后续实车刷入 `v3.4.0` 后再补充对应实拍。
+> **说明：** 实车改装了安卓大屏，但**保留了原厂 BMW CIC 主机**，图为原厂 CIC 通道实机刷写与主题切换动图（`640×276`，188 帧，`23.5 s`，`4.9 MiB`）。本图拍于早期 **`v3.0.0`** 版本。当前 PRD `v3.5.0` 已升级为上方 6 套精简主题 + 被动 `0x228`/`0x500`/轮脉冲数据源，待上车实测后再补充对应实拍。
 
 ## 前置框架与环境（必装）
 
@@ -197,11 +196,11 @@ E84 Build 72 不存在原版 CFW `cfwdiagd`（`18,296 B`）所连接的 TCP `127
 
 ```mermaid
 flowchart LR
-    UI["E84 Sport v3.4.0 (app.so, 314,400 B)<br/>车辆信息 · 6 套精选 C99 主题"] -->|"0xFFRRGGBB 直绘<br/>LVGL 8.3 (15.15 Hz)"| APP["cicfw-app (CFW 0.12.0)"]
+    UI["E84 Sport v3.5.0 (app.so, 320,668 B)<br/>车辆信息 · 6 套精简 C99 主题"] -->|"0xFFRRGGBB 直绘<br/>LVGL 8.3 (15.15 Hz)"| APP["cicfw-app (CFW 0.12.0)"]
     APP -->|"cfw_car_query()<br/>TCP 127.0.0.1:10210 CQ/CR/CA"| D["cfwdiagd_mtp03 (27,888 B)<br/>只读白名单 sdata_diag_allowed()"]
     D -->|"GMTP v1, b[11]=0x01<br/>tester=0xF7"| IPC["/dev/name/local/mtp03-in / out"]
-    IPC --> ECU["DME 0x12 · EGS 0x18<br/>DSC 0x29"]
-    APP -.->|"被动推送 (0 总线耗时)"| PUSH["CFW:231 车速"]
+    IPC --> ECU["DME 0x12 (RPM/扭矩/增压/温/油)<br/>回退: EGS 0x18"]
+    APP -.->|"被动推送/只读内存 (0 总线耗时)"| PUSH["CFW:231 车速 · NDR 轮脉冲 ~10Hz<br/>CPxy 0x228 挡位 · CPxy 0x500 G 力"]
 ```
 
 ## 验证状态
@@ -209,31 +208,29 @@ flowchart LR
 | 组件 | 状态 | 依据 |
 | --- | --- | --- |
 | **`cfwdiagd_mtp03` HDD 部署** | **实车已验证** | [receipts/DONE](integration/e84-mtp03-cfwdiag/receipts/DONE)（`OK`）与 [receipts/install.log](integration/e84-mtp03-cfwdiag/receipts/install.log)（`BACKUP_EXISTS=.../cfwdiagd.orig`、`SZ_SRC=27888 SZ_TMP=27888 EXPECTED=27888`、`MV_RC=0`、`INSTALLED_OK`） |
-| **ECU 信号 Mapping 与路试采集** | **实车已验证** | [e84_matrix_v2.log](integration/e84-mtp03-cfwdiag/receipts/e84_matrix_v2.log)（`1,660` 行）、[e84_matrix_v3.csv](integration/e84-mtp03-cfwdiag/receipts/e84_matrix_v3.csv)（`671` 行，N20 Valvetronic 增压 `0/669` 负压样本，ZF 8HP45 G1–G8 齿比误差 `-0.6% ~ +1.7%`）及 `e84_dsc_matrix.csv`（`1,195` 行 / `21.9 min`，踏板 `0–100%`、方向盘 `-525.6°..+514.3°`） |
-| **`plugins/e84-sport` v3.4.0** | **SH-4 QNX QEMU + 实车延迟回放已验证** | [receipt.json](deploy/usb_pack/plugins/e84-sport/receipt.json)：`app.so`（`314,400 B`，SHA-256 `f9027815...`，`.bss 4,956,752 B`，`fpchg=0`，零 `DT_NEEDED`，构建自 `DEV 5b54c3d`）。1,442 条实车延迟 60 秒挂 P 回放：误显 `1` 由 **`6,586 ms / 12 次 → 0 ms / 0 次`**；`test_sport_poll_scheduler` `PASS`；QEMU SH-4 9 张实机截图通过；`v3.4.0` 实车路试待复测 |
+| **ECU 与被动信号采集标定** | **实车已验证** | `e84_matrix_v2.log`（`1,660` 行）、`e84_matrix_v3.csv`（`671` 行，N20 Valvetronic 增压 `0/669` 负压样本，ZF 8HP45 G1–G8 齿比误差 `-0.6% ~ +1.7%`）及 `s01` 被动采集（`27,580` 次 `HmiMain` 采样 @ `40.53 Hz`，`0x228` `280/280` 一致，`0x500` `27,578/27,580` 有效 @ `9.10 Hz`，NDR 轮脉冲 `9.99 Hz`） |
+| **`plugins/e84-sport` v3.5.0** | **主机 ASan/UBSan/`gcov` + QEMU SH-4 QNX 6.3.2 已验证** | [receipt.json](deploy/usb_pack/plugins/e84-sport/receipt.json)：`app.so`（`320,668 B`，SHA-256 `27da3a72...`，`fpchg=0`，零 `DT_NEEDED`，唯一导出 `cfw_app_query`）。ASan+UBSan 0 错误；`gcov` 行覆盖 `app_e84_sport_v3.c` `99.47%`（分支 `99.40%`）、`sport_passive.h` `100%`、6 套主题 `100%`。QEMU SH-4：`CFW_HOST_EXIT=0`、`REPLAY_EXIT=0`、`PERF_EXIT=0`；实 `HmiMain` `/proc/<pid>/as` `0.57 ms/轮`（理论 `1,754 Hz`），6 主题 `bake 58–126 ms`、稳态 `tick 0–2 ms`（峰值 `2–4 ms`）。**`v3.5.0` 真车路试待验证** |
 | **空白车机使用 `deploy/usb_pack/`** | **需前置 CFW 0.12.0** | 请先安装官方 `CFW-0.12.0-usb.zip`（见 [前置框架与环境](#前置框架与环境必装)） |
 
 ## 信号 Mapping 概览（`docs/e84_signal_mapping.json`）
 
-共 **25 条机读记录**。完整字节偏移、端序与解码公式见 [docs/E84_SIGNAL_MAPPING.md](docs/E84_SIGNAL_MAPPING.md)。
-
-| 分层 | ECU / 请求 | 信号（`v3.4.0` 使用口径） |
+| 分层 | ECU / 请求 | 信号（`v3.5.0` 使用口径） |
 | --- | --- | --- |
-| **被动推送**（`0` 耗时） | `CFW:231` | `speed_kmh`（已实测 `0.0–86.7 km/h`，停车保速） |
+| **被动推送 / 只读内存**（`0` 耗时） | `CPxy 0x228`、`CPxy 0x500`、`CFW:231`、`NDR wheel` | `gear`（`P/R/N/1–8`）、前后/左右 G 力（`0.6 G` 球 + 24 点轨迹）、`speed_kmh`（`CFW:231` + `~10 Hz` 轮脉冲辅助） |
 | **每轮必采** | DME `12:224000`（43 B） | `rpm`、`torque_nm`、`iat_c`、`coolant_c` |
 | **每轮必采** | DME `12:224205` | `map_mbar`（`500–3500 mbar` 校验）→ 纯正压 `0.00–1.50 bar`（`max(0, MAP − BARO)`，红区 `≥ 1.10`） |
-| **4 槽轮换辅助** | `0/2`: EGS `18:210A` · `1`: DME `12:22480B` · `3`: DSC `29:2102` | `gear_egs`（`1..8`、`0x0A=R`）、`pedal_pct`（`0–100%`）、`steer_deg`（`±360°` 条）、`brake_raw > 200` |
-| **低频替槽** | `12:225881`（`250 ms`、`< 2 km/h`，`slot 0` 优先）· `12:224402`（`10 s`，停车走 `slot 2` / 行驶走 `slot 0`）· `12:224201`（`600 s`，`slot 2`，首采门禁） | `gear_dme`（`P/N` 压制 `4.5 s`）、`oil_c`、`baro_mbar`（`700–1150 mbar`） |
+| **仅回退使用** | `EGS 18:210A`、`DME 12:225881`（`< 2 km/h`、`250 ms`） | 仅在 `0x228` 不可用/超时（`> 250 ms`）时启用，显示 `PN / R / 1–8` |
+| **低频节流** | `12:224402`（`10 s`）· `12:224201`（`600 s`，首采门禁） | `oil_c`、`baro_mbar`（`700–1150 mbar`） |
 
 ## 实车约束
 
-1. **EGS `0x18` 不支持 UDS `22 xxxx`**（`NRC 0x12`）：使用 KWP `18:21xx`。
-2. **诊断总线无法区分 `P/N` 与 `D/S/M`**：统一显示纯挡位 `1..8`、`R` 或 `PN`。挂 `P/N` 时 `18:210A` 会报 `01`（132/134 条）或 `02`（2/134 条），因此 `v3.4.0` 停车优先查 `12:225881` 并使用 `4.5 s` 压制窗口。
-3. **N20 Valvetronic 进气压力传感仅测正表压**：`e84_matrix_v3.csv` 中 `0/669` 样本为负压，故增压表统一为 `0.00–1.50 bar` 无负压半区。
-4. **`cfwdiagd_mtp03` 无服务端 `max_age` 缓存**：`v3.4.0` 已在应用层实现真实时间戳节流、`15 ms` 轮询间隙、`600 ms` 超时、8 请求独立退避（`>= 5/8` 次 `1.5s → 3s` + 全退避 `200 ms` 休眠保护）及 `8s/15s/20s` 保质期。
-5. **SH-4 插件编译器**：Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` 在 `-Os -fPIC` 下会错误优化 `static` 标志检查（`SIGSEGV ip=0x08057454`）。编译 CFW `app.so` 须使用 `qnx6-sh4-gcc 13.5.0` 或 GCC 14+，且保持 `fpchg == 0`。
+1. **已验证通道无 `D / DS / M` 模式位**：实车 `s01` 确认 `CPxy 0x228`（`01/02/03/05..0C`）、`EGS 18:210A`、`DME 12:225881` 与 `NDR rev` 均无模式标志，前进挡保持显示 `1–8` 不伪造 `D`/`M` 前缀。
+2. **EGS `0x18` 不支持 UDS `22 xxxx`**（`NRC 0x12`）：回退使用 KWP `18:21xx`。
+3. **N20 Valvetronic 进气压力传感仅测正表压**：`e84_matrix_v3.csv` 中 `0/669` 样本为负压，增压表统一为 `0.00–1.50 bar`。
+4. **`cfwdiagd_mtp03` 无服务端 `max_age` 缓存**：`v3.5.0` 在应用层实现节流、`15 ms` 间隙、`600 ms` 超时、独立退避（`1.5s → 3s`）及 `8s/15s/20s` 保质期。
+5. **SH-4 插件编译器**：Debian 12 `sh4-linux-gnu-gcc 12.2.0-13` 在 `-Os -fPIC` 下会错误优化 `static` 标志检查。编译 CFW `app.so` 须使用 `qnx6-sh4-gcc 13.5.0` 或 GCC 14+，且保持 `fpchg == 0`。
 6. **QNX 6.3.2 极简环境无 `wc` / `tr`**：U 盘脚本使用纯 `ksh` 与 `ls -l` 第 5 列校验文件大小。
-7. **DME `MEVD17.2.4` 不支持多 DID `0x22` 合并读与 `0x2C` 动态 DID**：实车回执（[e84_dme_probe.log](integration/e84-mtp03-cfwdiag/receipts/e84_dme_probe.log)）中 `22 4000 480B 4205`、`22 480B 4205`、`2C 03 F303`、`2C 01 F303`、`2C 01 F304` 全部在 `39–80 ms` 秒回 **`NRC 0x12`**，无法合并发包（只能单发 `0x22` 并复用 `12:224000` 这类原厂 `43 B` 打包 DID，`59 ms`）。同时单条 `12:224205`（MAP）曾偶发丢包超时 **`2519 ms`**（`rc=2`），而紧接其后的查询立即正常应答（`64–80 ms`），直接印证了 `600 ms` 超时、`< 5` 次跳过与 `8 s` 保质期设计。
+7. **DME `MEVD17.2.4` 不支持多 DID `0x22` 合并读与 `0x2C` 动态 DID**（`NRC 0x12`，见 [e84_dme_probe.log](integration/e84-mtp03-cfwdiag/receipts/e84_dme_probe.log)）。
 
 ## U 盘部署（`deploy/usb_pack/`）
 
@@ -251,9 +248,9 @@ flowchart LR
 
 | 路径 | 内容 |
 | --- | --- |
-| `deploy/usb_pack/` | 即拷即用 FAT32 U 盘根目录（`copie_scr.sh`、`E84_MTP03_CFWDIAG/`、`plugins/e84-sport/` `v3.4.0`、`CFW/`、`E84ROLLBACK/`、`USB_DEPLOY_MANUAL.md`、`SHA256SUMS`） |
+| `deploy/usb_pack/` | 即拷即用 FAT32 U 盘根目录（`copie_scr.sh`、`E84_MTP03_CFWDIAG/`、`plugins/e84-sport/` `v3.5.0`、`CFW/`、`E84ROLLBACK/`、`USB_DEPLOY_MANUAL.md`、`SHA256SUMS`） |
 | `integration/e84-mtp03-cfwdiag/` | `src/cfwdiagd_mtp03.c`、`src/build_usb_cfwdiag.py`、`receipts/`（`DONE`、`install.log`、`e84_matrix_v2.log`、`e84_matrix_v3.csv`、`e84_dme_probe.log`） |
-| `docs/` | `E84_SIGNAL_MAPPING.md`、`e84_signal_mapping.json` 及 `assets/`（6 套主题 `v3.4.0` QEMU 预览图、验证汇总图、单图及实车动图） |
+| `docs/` | `E84_SIGNAL_MAPPING.md`、`e84_signal_mapping.json` 及 `assets/`（6 套主题 `v3.5.0` 预览图、验证汇总图、单图及实车动图） |
 | `LICENSE` | `MITNC-1.1`（MIT + No Capture 许可，`LicenseRef-MITNC-1.1`） |
 
 - `deploy/usb_pack/plugins/e84-sport/` 仅含预编译 SH-4 `app.so`、`plugin.ini` 与 `receipt.json`，其可复现 C 源码与单测维护于 `DEV` 分支（`instrument/cfw_sport_v3/`、`instrument/themes/`、`instrument/tests/`）。
@@ -266,7 +263,7 @@ flowchart LR
 
 ## 安全声明
 
-仅允许只读诊断服务（`1A/21/22`，由 `sdata_diag_allowed()` 约束）；严禁 ECU 写入、`0x14` 清码与 `22F190` VIN 读取。
+仅允许只读诊断服务（`1A/21/22`，由 `sdata_diag_allowed()` 约束）；Build 72 被动内存读取走只读 `/proc/<pid>/as` 并严格校验身份特征、vtable、FktID 与连接状态；严禁 ECU 写入、`0x14` 清码与 `22F190` VIN 读取。
 
 ## 开源协议
 
